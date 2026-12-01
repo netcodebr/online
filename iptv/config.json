@@ -1,0 +1,9 @@
+
+{
+  "request_timeout_seconds": 15,
+  "max_channels_per_source": 10000,
+  "max_test_channels": 500,
+  "test_streams": true,
+  "history_runs": 30,
+  "max_playlist_size_mb": 30
+}
