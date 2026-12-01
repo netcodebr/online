@@ -1,177 +1,85 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<meta name="theme-color" content="#101827">
-
-<title>Minha Central IPTV</title>
-
-<link rel="stylesheet" href="style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <title>Minha Central IPTV</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
-
 <body>
-
-<header class="top">
-
+  <header class="topo">
     <div>
-        <span class="eyebrow">CATÁLOGO AUTOMÁTICO</span>
-
-        <h1>Minha Central IPTV</h1>
-
-        <p>Reprodução M3U e M3U8</p>
+      <h1>📺 Minha Central IPTV</h1>
+      <p>Seu catálogo de canais em um só lugar</p>
     </div>
+    <button id="btnAtualizar">Atualizar</button>
+  </header>
 
-    <button id="reload" class="ghost">
-        ↻ Atualizar
-    </button>
-
-</header>
-
-
-<main>
-
-    <section class="stats">
-
-        <article>
-            <b id="total">0</b>
-            <span>Canais</span>
-        </article>
-
-        <article>
-            <b id="online">0</b>
-            <span>Online</span>
-        </article>
-
-        <article>
-            <b id="cats">0</b>
-            <span>Categorias</span>
-        </article>
-
-        <article>
-            <b id="updated">—</b>
-            <span>Última atualização</span>
-        </article>
-
+  <main>
+    <section class="estatisticas">
+      <article><span id="total">0</span><small>Canais</small></article>
+      <article><span id="online">0</span><small>Online</small></article>
+      <article><span id="cats">0</span><small>Categorias</small></article>
+      <article><span id="updated">--</span><small>Atualizado</small></article>
     </section>
 
-
-    <section class="player-wrap">
-
-        <div class="video-box">
-
-            <video
-                id="video"
-                controls
-                playsinline
-            ></video>
-
-            <div id="placeholder">
-                Selecione um canal para começar
-            </div>
-
+    <section class="player-area">
+      <div class="video-container">
+        <video id="video" controls playsinline></video>
+        <div id="placeholder" class="placeholder">
+          <div>▶</div>
+          <p>Selecione um canal para começar</p>
         </div>
+      </div>
 
-        <div class="now">
-
-            <strong id="playing">
-                Nenhum canal selecionado
-            </strong>
-
-            <span id="playingGroup">—</span>
-
-            <p id="playError"></p>
-
-        </div>
-
+      <div class="info-player">
+        <h2 id="nowPlaying">Nenhum canal selecionado</h2>
+        <p id="nowGroup">Escolha um canal na lista</p>
+        <p id="playerError" class="erro"></p>
+      </div>
     </section>
 
+    <section class="filtros">
+      <input id="search" type="search" placeholder="Pesquisar canais...">
 
-    <section class="filters">
+      <select id="category">
+        <option value="">Todas as categorias</option>
+      </select>
 
-        <input
-            id="search"
-            type="search"
-            placeholder="Buscar canal..."
-        >
-
-        <select id="category">
-
-            <option value="">
-                Todas as categorias
-            </option>
-
-        </select>
-
-        <select id="status">
-
-            <option value="">Todos os status</option>
-
-            <option value="online">Online</option>
-
-            <option value="indisponivel">Indisponível</option>
-
-            <option value="nao_verificado">Não verificado</option>
-
-            <option value="nao_testado">Não testado</option>
-
-        </select>
-
+      <select id="status">
+        <option value="">Todos os status</option>
+        <option value="online">Online</option>
+        <option value="offline">Offline</option>
+        <option value="nao_verificado">Não verificados</option>
+      </select>
     </section>
 
-
-    <div class="section-head">
-
-        <h2>Catálogo de canais</h2>
-
-        <span id="shown"></span>
-
-    </div>
-
-
-    <section id="channels" class="channels">
-
-        <p>Carregando catálogo...</p>
-
+    <section>
+      <div class="titulo-lista">
+        <h2>Canais disponíveis</h2>
+        <span id="count">0 resultados</span>
+      </div>
+      <div id="channels" class="channels">
+        <p class="mensagem">Carregando catálogo...</p>
+      </div>
     </section>
 
-
-    <details class="source-details">
-
-        <summary>
-            Fontes e histórico
-        </summary>
-
-        <div id="sources"></div>
-
-        <div id="history"></div>
-
+    <details class="detalhes">
+      <summary>Fontes e histórico de atualização</summary>
+      <h3>Fontes</h3>
+      <div id="sources"></div>
+      <h3>Histórico</h3>
+      <div id="history"></div>
     </details>
+  </main>
 
-</main>
+  <footer>
+    <p>Catálogo de transmissões públicas e autorizadas.</p>
+  </footer>
 
-
-<footer>
-
-    Minha Central IPTV
-
-    <p>
-        Utilize apenas transmissões públicas ou autorizadas.
-    </p>
-
-</footer>
-
-
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-
-<script src="app.js"></script>
-
+  <script src="./app.js"></script>
 </body>
-
 </html>
