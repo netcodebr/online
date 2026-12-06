@@ -201,3 +201,167 @@ console.log("CANAIS DE TV — BY NEL");
 console.log("Total de canais:", window.CANAIS.length);
 console.log("Primeiro canal:", window.CANAIS[0]);
 console.table(window.CANAIS);
+
+
+/* ==========================================
+   PLAYLISTS M3U / M3U8 — BY NEL
+   ========================================== */
+
+window.PLAYLISTS_M3U = [
+
+  {
+    id: "lista-tv-principal",
+    nome: "TV Ao Vivo — By Nel",
+    descricao: "Lista de canais ao vivo",
+    conteudo: `
+#EXTM3U
+#EXTINF:-1 group-title="Notícias",STV Plus
+https://d25usgadphhwvr.cloudfront.net/hls/stv-plus1920x1080/playlist.m3u8
+#EXTINF:-1 group-title="Notícias",SBT News
+https://sbtnews.maissbt.com/index.m3u8
+#EXTINF:-1 group-title="Notícias",Record News (Samsung TV Plus)
+https://rnw-rn-samsungtvplus.otteravision.com/rnw/rn/rnw_rn.m3u8
+#EXTINF:-1 group-title="TV Aberta",Globo HD
+http://138.204.86.4:8080/GLOBO_HD/index.m3u8
+#EXTINF:-1 group-title="TV Aberta",SBT Ao Vivo
+https://aovivo.maissbt.com/indexMobile.m3u8
+#EXTINF:-1 group-title="TV Aberta",TV Thathi Band
+https://tvthativcdn.multitv.tv.br:5444/TVThathi_Band/index.m3u8
+#EXTINF:-1 group-title="TV Aberta",Band / JMVStream
+https://cdn.live.br1.jmvstream.com/w/LVW-10841/LVW10841_mT77z9o2cP/playlist.m3u8
+#EXTINF:-1 group-title="TV Aberta",TV Pampa
+https://video04.logicahost.com.br/tvpampa/tvpampa/playlist.m3u8
+#EXTINF:-1 group-title="TV Aberta",TV Brasil
+https://tvbrasil-stream.ebc.com.br/index.m3u8
+#EXTINF:-1 group-title="TV Aberta",TV Cultura
+https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
+#EXTINF:-1 group-title="Esportes",Globo / GE Fast (TCL)
+https://amg00716-globo-amg00716c1-tcl-br-9495.playouts.now.amagi.tv/playlist1080p.m3u8
+#EXTINF:-1 group-title="Infantil",Nicktoons
+https://stmv2.srvif.com/nicktoons/nicktoons/playlist.m3u8
+#EXTINF:-1 group-title="Infantil",Tooncast
+http://170.83.16.50/TOONCAST/index.m3u8
+#EXTINF:-1 group-title="Infantil",Anime TV
+https://stmv1.srvif.com/anime/anime/playlist.m3u8
+#EXTINF:-1 group-title="Infantil",Retro TV
+https://stmv1.video.brstream.com.br/retrotv/retrotv/playlist.m3u8
+#EXTINF:-1 group-title="Infantil",Loading TV
+https://stmv1.srvif.com/loadingtv/loadingtv/playlist.m3u8
+#EXTINF:-1 group-title="Infantil",Gospel Cartoon
+https://stmv1.srvif.com/gospelcartoon/gospelcartoon/playlist.m3u8
+#EXTINF:-1 group-title="Infantil",DreamWorks
+https://cdn-aovivo-atualplay.nxtv.com.br/DREAMWORKS/index.m3u8?token=ff3ca6a3-1f5e-4ad2-a2fc-609daadc8b88
+#EXTINF:-1 group-title="Filmes e Séries",Gringo TV (Plex)
+https://amogonetworx-gringo-1-eu.plex.wurl.tv/playlist.m3u8
+#EXTINF:-1 group-title="Filmes e Séries",Multicanais
+https://srv2.painelvideocast.com.br/multicanais/multicanais/playlist.m3u8
+#EXTINF:-1 group-title="Filmes e Séries",MovieSphere Brazil
+https://amg00353-amg00353c29-plex-us-3205.playouts.now.amagi.tv/ts-us-e2-n2/playlist/amg00353-lionsgatevfast-moviespherebrazil-plexus/playlist.m3u8
+#EXTINF:-1 group-title="Filmes e Séries",Runtime Ação
+https://run-rt-ra.otteravision.com/run/rt_ra/rt_ra_720.m3u8
+#EXTINF:-1 group-title="Filmes e Séries",Sony One Clássicas
+https://spt-sonyoneclassicas-1-br.samsung.wurl.tv/playlist.m3u8
+#EXTINF:-1 group-title="Religioso",TV Aparecida / CloudFront
+https://d12e4o88jd8gex.cloudfront.net/out/v1/cea3de0b76ac4e82ab8ee0fd3f17ce12/index.m3u8
+#EXTINF:-1 group-title="Religioso",TV Pai Eterno
+https://video09.logicahost.com.br/paieterno/paieterno/playlist.m3u8
+#EXTINF:-1 group-title="Religioso",TV Novo Tempo
+https://streamtv.novotempo.com/CDN-TV-PT/smil:tvnovotempo.smil/playlist.m3u8
+#EXTINF:-1 group-title="Música e Variedades",Top TV
+https://isaocorp.cloudecast.com/toptv/index.m3u8
+#EXTINF:-1 group-title="Música e Variedades",Now 90s (Rakuten)
+https://lightning-now90s-rakuten.amagi.tv/playlist.m3u8
+#EXTINF:-1 group-title="Música e Variedades",Retro TV Music
+https://newstream.mediawork.cz/retrotv/smil:retrotv_new.smil/playlist.m3u8
+#EXTINF:-1 group-title="Música e Variedades",Trace Urban
+https://amg01076-lightningintern-traceurban-xiaomi-m78n3.amagi.tv/playlist/amg01076-lightningintern-traceurban-xiaomi/playlist.m3u8
+#EXTINF:-1 group-title="Música e Variedades",Trace Brazuca
+https://amg01131-tracetv-tracebrazuca-xiaomi-vv19.amagi.tv/playlist/amg01131-tracetv-tracebrazuca-xiaomi/playlist.m3u8
+`
+  }
+
+];
+
+
+/* ==========================================
+   LEITOR DE PLAYLISTS M3U
+   ========================================== */
+
+window.processarPlaylistM3U = function(conteudo) {
+
+  const linhas = conteudo
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .map(linha => linha.trim())
+    .filter(Boolean);
+
+  const canais = [];
+
+  let dados = {
+    nome: "",
+    categoria: "Outros",
+    logo: ""
+  };
+
+  for (const linha of linhas) {
+
+    if (linha.startsWith("#EXTINF:")) {
+
+      const separador = linha.lastIndexOf(",");
+
+      const metadados = separador >= 0
+        ? linha.substring(0, separador)
+        : linha;
+
+      dados.nome = separador >= 0
+        ? linha.substring(separador + 1).trim()
+        : "Canal sem nome";
+
+      dados.categoria =
+        metadados.match(/group-title="([^"]*)"/i)?.[1]
+        || "Outros";
+
+      dados.logo =
+        metadados.match(/tvg-logo="([^"]*)"/i)?.[1]
+        || "";
+
+    } else if (
+      !linha.startsWith("#") &&
+      /^https?:\/\//i.test(linha)
+    ) {
+
+      canais.push({
+        id: `m3u-${canais.length + 1}`,
+        nome: dados.nome || "Canal sem nome",
+        categoria: dados.categoria || "Outros",
+        logo: dados.logo,
+        url: linha
+      });
+
+      dados = {
+        nome: "",
+        categoria: "Outros",
+        logo: ""
+      };
+
+    }
+
+  }
+
+  return canais;
+};
+
+
+/* ==========================================
+   RESUMO DAS PLAYLISTS
+   ========================================== */
+
+console.log("PLAYLISTS M3U:", window.PLAYLISTS_M3U.length);
+
+window.PLAYLISTS_M3U.forEach(lista => {
+  const canais = window.processarPlaylistM3U(lista.conteudo);
+
+  console.log(
+    `${lista.nome}: ${canais.length} canais`
+  );
+});
