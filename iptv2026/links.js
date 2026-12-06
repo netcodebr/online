@@ -1,12 +1,13 @@
 
 /*
-  CONFIGURAÇÃO DOS LINKS
+  CANAIS DE TV — BY NEL
 
-  false = utiliza o endereço completo que você colou.
-  true  = extrai o último trecho e monta uma nova URL.
+  false = utiliza o endereço completo cadastrado.
+  true  = utiliza BASE_URL + último trecho do caminho.
 
-  Se utilizar true, configure BASE_URL para um endereço
-  de transmissão autorizado e compatível com o player.
+  Exemplo:
+  Original: https://reidoscanais.im/canal/adultswim
+  Resultado: https://rdcanais.cc/adultswim
 */
 
 const USAR_BASE_URL = true;
@@ -14,7 +15,7 @@ const USAR_BASE_URL = true;
 const BASE_URL = "https://rdcanais.cc/";
 
 
-/* COLE SEUS LINKS ABAIXO, UM POR LINHA */
+/* COLE SEUS LINKS ABAIXO */
 
 const linksTexto = `
 https://reidoscanais.im/canal/adultswim
@@ -59,7 +60,7 @@ https://reidoscanais.im/canal/fishtv
 https://reidoscanais.im/canal/foodnetwork
 https://reidoscanais.im/canal/futura
 https://reidoscanais.im/canal/getv
-https://reidoscanais.im/canal/globo
+https://reidoscanais.im/canal/globorj
 https://reidoscanais.im/canal/globonews
 https://reidoscanais.im/canal/globoplaynovelas
 https://reidoscanais.im/canal/gloob
@@ -150,7 +151,10 @@ function extrairUltimoTrecho(valor) {
       : "";
 
   } catch {
-    return valor.split(/[/?#]/).filter(Boolean).pop() || "";
+    return valor
+      .split(/[/?#]/)
+      .filter(Boolean)
+      .pop() || "";
   }
 }
 
@@ -158,12 +162,11 @@ function extrairUltimoTrecho(valor) {
 /* GERA O NOME DO CANAL */
 
 function tituloDoLink(valor) {
-  const trecho = extrairUltimoTrecho(valor)
+  return extrairUltimoTrecho(valor)
     .replace(/\.[a-z0-9]{2,5}$/i, "")
     .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, letra => letra.toUpperCase());
-
-  return trecho || "Canal sem nome";
+    .replace(/\b\w/g, letra => letra.toUpperCase())
+    || "Canal sem nome";
 }
 
 
@@ -190,3 +193,11 @@ window.CANAIS = linksTexto
 
   })
   .filter(canal => canal.url);
+
+
+/* VERIFICAÇÃO */
+
+console.log("CANAIS DE TV — BY NEL");
+console.log("Total de canais:", window.CANAIS.length);
+console.log("Primeiro canal:", window.CANAIS[0]);
+console.table(window.CANAIS);
