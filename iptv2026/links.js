@@ -136,6 +136,8 @@ https://reidoscanais.im/canal/usa
 https://reidoscanais.im/canal/warnertv
 https://reidoscanais.im/canal/woohoo
 https://reidoscanais.im/canal/xsports
+
+https://reidoscanais.im/canal/globosp
 `;
 
 
