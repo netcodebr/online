@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-11T23:20:37.721000+00:00",
+  "updated_at": "2026-12-12T22:05:10.608202+00:00",
   "summary": {
     "sources_total": 12,
     "sources_ok": 11,
-    "channels_total": 10513,
+    "channels_total": 10499,
     "online": 411,
     "categories_total": 192
   },
@@ -16,12 +16,12 @@
     {
       "url": "https://iptv-org.github.io/iptv/countries/br.m3u",
       "status": "ok",
-      "channels": 382
+      "channels": 383
     },
     {
       "url": "https://iptv-org.github.io/iptv/languages/por.m3u",
       "status": "ok",
-      "channels": 468
+      "channels": 469
     },
     {
       "url": "https://iptv-org.github.io/iptv/categories/news.m3u",
@@ -31,12 +31,12 @@
     {
       "url": "https://iptv-org.github.io/iptv/categories/movies.m3u",
       "status": "ok",
-      "channels": 738
+      "channels": 735
     },
     {
       "url": "https://iptv-org.github.io/iptv/categories/series.m3u",
       "status": "ok",
-      "channels": 462
+      "channels": 460
     },
     {
       "url": "https://iptv-org.github.io/iptv/categories/sports.m3u",
@@ -46,7 +46,7 @@
     {
       "url": "https://iptv-org.github.io/iptv/categories/music.m3u",
       "status": "ok",
-      "channels": 779
+      "channels": 774
     },
     {
       "url": "https://iptv-org.github.io/iptv/categories/kids.m3u",
@@ -56,7 +56,7 @@
     {
       "url": "https://iptv-org.github.io/iptv/categories/entertainment.m3u",
       "status": "ok",
-      "channels": 892
+      "channels": 891
     },
     {
       "url": "https://iptv-org.github.io/iptv/categories/documentary.m3u",
@@ -71,27 +71,27 @@
     }
   ],
   "categories": {
-    "Movies": 553,
-    "General": 2322,
-    "Shop": 67,
-    "Music": 693,
+    "Movies": 552,
+    "General": 2337,
+    "Shop": 68,
+    "Music": 688,
     "Entertainment;Family;General": 3,
-    "News": 943,
-    "Entertainment": 775,
+    "News": 944,
+    "Entertainment": 774,
     "Religious": 741,
     "Animation;Kids;Religious": 2,
     "Music;Religious": 6,
     "Public;Weather": 1,
     "News;Public": 8,
     "Classic;Comedy;Public;Series": 1,
-    "Undefined": 1104,
+    "Undefined": 1078,
     "Kids": 305,
-    "Series": 352,
+    "Series": 350,
     "Business": 59,
     "Sports": 428,
     "Documentary": 174,
     "Family": 32,
-    "Sem categoria": 508,
+    "Sem categoria": 504,
     "Entertainment;Kids": 1,
     "Lifestyle": 107,
     "Lifestyle;Relax": 1,
@@ -105,21 +105,21 @@
     "Business;News": 6,
     "Entertainment;General;Movies;Music": 1,
     "Science": 11,
-    "Education": 135,
-    "General;Public": 16,
+    "Education": 136,
+    "General;Public": 20,
     "Education;Kids": 10,
     "Movies;Religious": 1,
     "Legislative": 151,
     "Weather": 13,
     "General;Music": 7,
-    "Animation": 53,
+    "Animation": 52,
     "Kids;Sports": 1,
     "Relax": 5,
     "News;Sports": 2,
     "Education;Outdoor": 4,
     "Comedy;Family;Movies": 1,
     "Culture;Documentary;Entertainment;General;Movies;Music": 1,
-    "Cooking": 37,
+    "Cooking": 38,
     "Culture;Music": 5,
     "Comedy;Series": 7,
     "Classic": 37,
@@ -127,7 +127,7 @@
     "General;Religious": 6,
     "General;News": 16,
     "Classic;Movies": 12,
-    "Travel": 37,
+    "Travel": 40,
     "Documentary;Education": 2,
     "General;Legislative": 1,
     "Culture;General": 2,
@@ -673,7 +673,7 @@
       "tvg_id": "4DmasNoticiasTV.py@SD",
       "group": "News",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "bd615bd3f8436482",
@@ -903,7 +903,7 @@
       "tvg_id": "6eren.dk@SD",
       "group": "Documentary",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "38419601c37de2f9",
@@ -1266,16 +1266,6 @@
       "status": "online"
     },
     {
-      "id": "61db488f4f7cfebe",
-      "name": "12tv (1080p)",
-      "url": "https://cloud.streamingconnect.tv/hls/12tv/12tv2.m3u8",
-      "logo": "https://i.imgur.com/VSTgXsh.png",
-      "tvg_id": "12tv.es@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
-    },
-    {
       "id": "5668c89e6b767c93",
       "name": "12 TV Parma (540p) [Not 24/7]",
       "url": "https://5929b138b139d.streamlock.net/12TVParma/livestream/playlist.m3u8",
@@ -1303,7 +1293,7 @@
       "tvg_id": "13E.cl@SD",
       "group": "Entertainment",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "e4f81b722d337a14",
@@ -1554,16 +1544,6 @@
       "group": "News",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "offline"
-    },
-    {
-      "id": "5a4a6fa9699b0128",
-      "name": "28 kanala",
-      "url": "https://streaming.28kanala.eus/hls/z.m3u8",
-      "logo": "https://i.imgur.com/DyvK28q.png",
-      "tvg_id": "28kanala.es@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
     },
     {
       "id": "13f1e8e20335dfdd",
@@ -1913,7 +1893,7 @@
       "tvg_id": "100NEWS.ua@SD",
       "group": "Business;News",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "7be65e1f53355b9d",
@@ -1973,7 +1953,7 @@
       "tvg_id": "123TV.ve@SD",
       "group": "Kids",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "4e889d31cdfcfbb5",
@@ -2193,7 +2173,7 @@
       "tvg_id": "A1.ru@SD",
       "group": "Music",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "af5a1dcef71d8184",
@@ -2213,7 +2193,7 @@
       "tvg_id": "A2.ru@SD",
       "group": "Series",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "343113ddcd90ffa8",
@@ -3103,7 +3083,7 @@
       "tvg_id": "ABCTeleshow.pe@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "1ed4ec0e65c43d0a",
@@ -3223,7 +3203,7 @@
       "tvg_id": "AbejalesTV.ve@HD",
       "group": "Entertainment",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "ba58161f73a27227",
@@ -3513,7 +3493,7 @@
       "tvg_id": "Access4PAC.us@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "189b09e265ba2195",
@@ -3523,7 +3503,7 @@
       "tvg_id": "Access19.us@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "86ef2f41ab496817",
@@ -3563,7 +3543,7 @@
       "tvg_id": "AccessTuolumne.us@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "39e17dd82732cfc7",
@@ -3743,7 +3723,7 @@
       "tvg_id": "ACTV.be@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "fb9fffc67775dc73",
@@ -4251,7 +4231,7 @@
       "url": "https://cloudvideo.servers10.com:8081/8108/index.m3u8",
       "logo": "https://i.imgur.com/geVZYUA.png",
       "tvg_id": "AfortunadasTV.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "online"
     },
@@ -4483,7 +4463,7 @@
       "tvg_id": "AGRFMTV.py@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "e44c1e70a8828bdd",
@@ -4593,7 +4573,7 @@
       "tvg_id": "AguacateTV.ve@SD",
       "group": "Entertainment",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "2a74cccb0acca029",
@@ -4637,20 +4617,10 @@
     },
     {
       "id": "d90bba6758f2876b",
-      "name": "Ahora TV (Dominican Republic) (1080p) [Not 24/7]",
+      "name": "Ahora TV (1080p) [Not 24/7]",
       "url": "https://stream.haislin.com/ahoratv/index.m3u8",
       "logo": "https://i.imgur.com/dyJyuXc.png",
       "tvg_id": "AhoraTV.do@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
-    },
-    {
-      "id": "47aebe02d284e58b",
-      "name": "Ahora TV (Spain)",
-      "url": "https://tv.mediacp.eu/hls/ahoratv/ahoratv.m3u8",
-      "logo": "https://i.imgur.com/pJjzVb2.png",
-      "tvg_id": "AhoraTV.es@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "online"
@@ -5023,7 +4993,7 @@
       "tvg_id": "AlIraqia.iq@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "79e9d1df9e1e960e",
@@ -5273,7 +5243,7 @@
       "tvg_id": "AlQuranAlKareemTV.sa@SD",
       "group": "Religious",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
+      "status": "online"
     },
     {
       "id": "7415cfd557507a13",
@@ -5283,7 +5253,7 @@
       "tvg_id": "AlRasheedTV.iq@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
+      "status": "online"
     },
     {
       "id": "839f59ace78115d7",
@@ -5293,7 +5263,7 @@
       "tvg_id": "AlRayyanOldTV.qa@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
+      "status": "online"
     },
     {
       "id": "dd64bf18bc594e06",
@@ -6656,46 +6626,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "35be7081021e3d93",
-      "name": "America Estereo Guayaquil (360p)",
-      "url": "https://video.makrodigital.com/americaestereoguayaquil/americaestereoguayaquil/playlist.m3u8",
-      "logo": "https://i.imgur.com/gUqKymM.png",
-      "tvg_id": "AmericaEstereoGuayaquil.ec@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "967f102f87931acc",
-      "name": "America Estereo Ibarra (720p)",
-      "url": "https://video.makrodigital.com/americaestereoibarra/americaestereoibarra/playlist.m3u8",
-      "logo": "https://i.imgur.com/gUqKymM.png",
-      "tvg_id": "AmericaEstereoIbarra.ec@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "fe21691dc606301a",
-      "name": "America Estereo Quito (1080p)",
-      "url": "https://video.makrodigital.com/americaestereoquito/americaestereoquito/playlist.m3u8",
-      "logo": "https://i.imgur.com/gUqKymM.png",
-      "tvg_id": "AmericaEstereoQuito.ec@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "fe89771dfa320765",
-      "name": "America Estereo Tulcan (614p)",
-      "url": "https://video.makrodigital.com/americaestereotulcan/americaestereotulcan/playlist.m3u8",
-      "logo": "https://i.imgur.com/gUqKymM.png",
-      "tvg_id": "AmericaEstereoTulcan.ec@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "4dcabd3d017d7cd9",
       "name": "America Internacional (720p)",
       "url": "https://api-ott.americatv.com.pe/loggingmediaurlpassthrough/a.m3u8?ads.gdpr=0&ap=1&app_name=Whale+TV%2B&app_store=Browser&brand_name=&cb=&content_categories=IAB19-29%2CIAB12&content_custom_1_param=OTTera&content_custom_2_param=F%2CM&content_custom_3_param=18-20%2C21-24%2C25-29%2C30-34%2C35-39%2C40-44%2C45-49%2C50-54%2C55-59&content_episode=&content_genre=News&content_id=&content_livestream=1&content_producer_name=OTTera_AmericaTV_AmericaTelevision&content_season=&content_series=&content_title=&coppa=0&device_make=&device_model=&did=&dnt=&dur=&gdpr=1&gdpr_consent=&h=&ic=IAB1&id=10&ip=&language=&lmt=&max_dur=30&min_dur=5&mute=0&partner=whaletv&placement=1&rating=12%2B&skip=0&tag_id=139913&tv_language=&tv_model=&tv_vendor=&ua=&url=&us_privacy=1YNN&version=12&w=&wtv_channel_id=0470",
@@ -7146,16 +7076,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "aca2c042009690f8",
-      "name": "Andromeda",
-      "url": "https://jmp2.uk/plu-6850335b5965a2fd49f7e36d.m3u8",
-      "logo": "https://i.imgur.com/6ot2lmd.png",
-      "tvg_id": "Andromeda.us@Spain",
-      "group": "Series",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "bb5d91e119cc2f87",
       "name": "Andromeda Italy (720p)",
       "url": "https://jmp2.uk/plu-60802d37ee238e0007c94e64.m3u8",
@@ -7486,16 +7406,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "9053f77a3d3f91b5",
-      "name": "Animax Asia Taiwan",
-      "url": "http://125.227.210.55:3056/VideoInput/play.ts",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Animax.png/960px-Animax.png",
-      "tvg_id": "AnimaxAsia.sg@Taiwan",
-      "group": "Animation",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "8cdddbaa7bd28e5b",
       "name": "Anime Vision (1080p)",
       "url": "https://d1ujfw1zyymzyd.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-a6fukwkbxmex8/live/fast-channel-animevision-64527ec0/fast-channel-animevision-64527ec0.m3u8",
@@ -7812,16 +7722,6 @@
       "logo": "https://i.imgur.com/1sAgSME.png",
       "tvg_id": "AntenaTV.mx@SD",
       "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "6ee406a0c5cf1394",
-      "name": "Antena Uno Radiovideo (360p)",
-      "url": "https://tvdatta.com:3578/live/antenaunolive.m3u8",
-      "logo": "https://i.imgur.com/PCN6iZJ.png",
-      "tvg_id": "AntenaUnoRadiovideo.ec@SD",
-      "group": "Undefined",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -8471,16 +8371,6 @@
       "url": "https://ncdn.telewebion.ir/ara/live/playlist.m3u8",
       "logo": "https://i.ibb.co/dwSHt2SG/Ara.png",
       "tvg_id": "AraTV.ir@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "cb6e79ac3c6be61f",
-      "name": "Arabi TV (1080p)",
-      "url": "https://streamtv2.elitecomunicacion.cloud:3628/live/arabitv2025live.m3u8",
-      "logo": "https://i.ibb.co/9Vp9Ghg/LOGO-WEB-ARABI-TV-3.png",
-      "tvg_id": "ArabiTV.es@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
@@ -11241,7 +11131,7 @@
       "url": "http://cpd.bailen.tv:8080/Playlist_CANAL_24H/playlist.m3u8",
       "logo": "https://i.imgur.com/a64hwzq.png",
       "tvg_id": "BailenTV.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -12566,16 +12456,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "160ddaaa4341a550",
-      "name": "like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160\" group-title=\"News\",BDN (1080p)",
-      "url": "https://liveingesta318.cdnmedia.tv/badalonatvlive/smil:live.smil/playlist.m3u8",
-      "logo": "https://i.imgur.com/ktasO33.png",
-      "tvg_id": "BDN.es@SD",
-      "group": "Sem categoria",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "21074a5e56b59089",
       "name": "Beach TV Florida & Alabama (720p)",
       "url": "http://media4.tripsmarter.com:1935/LiveTV/DTVHD/playlist.m3u8",
@@ -13411,7 +13291,7 @@
       "url": "https://cdnapisec.kaltura.com/p/2346171/sp/234617100/playManifest/entryId/1_vfibi2fe/protocol/https/format/applehttp/a.m3u8?referrer=aHR0cHM6Ly9iZXRldmUuY2F0",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Logotip_betev%C3%A9.svg/960px-Logotip_betev%C3%A9.svg.png",
       "tvg_id": "Beteve.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -16346,16 +16226,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "95766e96bc6014d2",
-      "name": "Cadena Elite (720p) [Not 24/7]",
-      "url": "https://cloudvideo.servers10.com:8081/8004/index.m3u8",
-      "logo": "https://i.imgur.com/3yeGDTP.png",
-      "tvg_id": "CadenaElite.es@SD",
-      "group": "Music",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "8a89120a9ed29e85",
       "name": "Cadena TV (720p) [Not 24/7]",
       "url": "https://tv.bitstreaming.net:3789/live/cdntvlive.m3u8",
@@ -16991,7 +16861,7 @@
       "url": "https://5924d3ad0efcf.streamlock.net/canal4/canal4live/playlist.m3u8",
       "logo": "https://i.imgur.com/t3O3O9M.png",
       "tvg_id": "Canal4ManchaCentro.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -17041,7 +16911,7 @@
       "url": "https://videoserver.tmcreativos.com:19360/hkbpjryheu/hkbpjryheu.m3u8",
       "logo": "https://i.imgur.com/Egymir4.png",
       "tvg_id": "Canal4Tenerife.es@Main",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -17521,7 +17391,7 @@
       "url": "https://ventdelnord.tv:8080/escala/directe.m3u8",
       "logo": "https://i.imgur.com/ojQ6wzX.png",
       "tvg_id": "Canal10Emporda.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -17946,16 +17816,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "1d75eeec2d1308cd",
-      "name": "Canal 25 TV (1080p)",
-      "url": "https://limited49.todostreaming.es/live/tvbarbastro-livestream.m3u8",
-      "logo": "https://i.imgur.com/p6YA5k0.png",
-      "tvg_id": "Canal25TV.es@SD",
-      "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "7ecfd14bf844e7a4",
       "name": "Canal 26 (Argentina) (1080p)",
       "url": "https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8",
@@ -18041,7 +17901,7 @@
       "url": "https://media2.streambrothers.com:1936/8140/8140/playlist.m3u8",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Logo_Canal_33_Madrid_2025.jpg/960px-Logo_Canal_33_Madrid_2025.jpg",
       "tvg_id": "Canal33Madrid.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -18076,16 +17936,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "b0697ac9ac26f741",
-      "name": "Canal 45 (576p)",
-      "url": "https://nlb1-live.emitstream.com/hls/625csn5et2iszm9oze65/master.m3u8",
-      "logo": "https://i.imgur.com/yEfSnGt.png",
-      "tvg_id": "Canal45.es@SD",
-      "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "8cb7f42fd518d268",
       "name": "Canal 50 Morteros",
       "url": "https://online.coopmorteros.coop/canal50/vivo.m3u8",
@@ -18112,16 +17962,6 @@
       "logo": "https://i.imgur.com/9BwZyhM.jpg",
       "tvg_id": "Canal55TelemoriscoTV.co@SD",
       "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "3cf56958831aafd0",
-      "name": "Canal 56 (576p) [Not 24/7]",
-      "url": "https://videos.canal56.com/directe/stream/index.m3u8",
-      "logo": "https://i.imgur.com/pwRVbCz.png",
-      "tvg_id": "Canal56.es@SD",
-      "group": "Undefined",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -18241,7 +18081,7 @@
       "url": "http://canal2000.berkano-systems.net/streaming/streams/canal2000.m3u8",
       "logo": "https://i.imgur.com/9RoBASf.png",
       "tvg_id": "Canal2000.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -18272,16 +18112,6 @@
       "logo": "https://i.imgur.com/eQ8xHK9.jpg",
       "tvg_id": "CanalAlphaNeuchatel.ch@SD",
       "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "4fa94489cce0e2ca",
-      "name": "Canal C (720p)",
-      "url": "https://edge.teveo.net/live/AeABOlYHoQDRhjDuzE8yZuPnxYgy8KguQj3-RcKWFrJe5mP5_c8G23Jd-F0S87B3iFD1wUWAna7a3xsv51YUYPQdL1TbVkViD4q-usyf3VZoGdqRlA/playlist.m3u8",
-      "logo": "https://i.imgur.com/0ff3XdX.png",
-      "tvg_id": "CanalC.co@SD",
-      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -18322,16 +18152,6 @@
       "logo": "https://i.imgur.com/CV5Rz35.png",
       "tvg_id": "CanalCaribe.cu@SD",
       "group": "Sem categoria",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "8305056301808676",
-      "name": "Canal Cartagena (1080p)",
-      "url": "https://edge.teveo.net/live/AeABZ8RuZMgANNctBwFHTmmkz-S1iw7OR8vjN8_sLs6rY0NNJ4IBRBcHqXbiMICuHVQBMuAXmnuHkdwJT8Z4lkjMI6rXEuefPfFSAxl80xK2Eo5ALA/playlist.m3u8",
-      "logo": "https://i.imgur.com/1GSOBQO.png",
-      "tvg_id": "CanalCartagena.co@SD",
-      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -18441,7 +18261,7 @@
       "url": "https://nlb2-live.emitstream.com/hls/5i3pxfuz4az356yu22ij/master.m3u8",
       "logo": "https://i.imgur.com/uWhVKL3.png",
       "tvg_id": "CanalDiocesano.es@SD",
-      "group": "Undefined",
+      "group": "Religious",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -18491,7 +18311,7 @@
       "url": "https://secure5.todostreaming.es/live/division-alm.m3u8",
       "logo": "https://i.imgur.com/0WrKIxm.png",
       "tvg_id": "CanalDonana.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -19117,7 +18937,7 @@
     },
     {
       "id": "80478c6284626276",
-      "name": "like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160\" group-title=\"Undefined\",Canal Terrassa (1080p)",
+      "name": "like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160\" group-title=\"General\",Canal Terrassa (1080p)",
       "url": "https://ingest2-video.streaming-pro.com/canalterrassa/stream/playlist.m3u8",
       "logo": "https://i.imgur.com/5fc5ZyI.png",
       "tvg_id": "CanalTerrassa.es@SD",
@@ -19392,16 +19212,6 @@
       "logo": "https://static.wikia.nocookie.net/logopedia/images/2/25/Canal%2B_Sport_2023.svg/revision/latest?cb=20230901182304",
       "tvg_id": "CanalPlusSportSK.sk@SD",
       "group": "Sports",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "3ed53f56b14c83e9",
-      "name": "CanalCosta (1080p)",
-      "url": "https://5f71743aa95e4.streamlock.net:1936/CanalcostaTV/endirecto/playlist.m3u8",
-      "logo": "https://i.imgur.com/ap4FmYb.png",
-      "tvg_id": "CanalCosta.es@SD",
-      "group": "Undefined",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -21579,7 +21389,7 @@
       "id": "c1ffe2dd3a37e287",
       "name": "Celeb TV UK (1080p)",
       "url": "https://tv.phil.rocks/live/stream.m3u8",
-      "logo": "https://phil.rocks/wp-content/uploads/2026/12/Logo-transparent1.png",
+      "logo": "https://phil.rocks/wp-content/uploads/2026/12/Celeb-TV-UK-IPTV.png",
       "tvg_id": "CelebTVUK.uk@HD",
       "group": "Entertainment;Music",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
@@ -23462,16 +23272,6 @@
       "logo": "https://i.imgur.com/b5e9qUA.png",
       "tvg_id": "Cinema.ru@SD",
       "group": "Movies",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "121ae60286351af7",
-      "name": "like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36\" group-title=\"Movies\",CineMaraton",
-      "url": "https://dokagents.site/live/cinemaraton/mono.m3u8",
-      "logo": "https://i.imgur.com/BY8UZa0.png",
-      "tvg_id": "CineMaraton.ro@SD",
-      "group": "Sem categoria",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -26126,16 +25926,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "b98128955a0c35e4",
-      "name": "Costa Noroeste TV (1080p) [Not 24/7]",
-      "url": "https://limited31.todostreaming.es/live/noroestetv-livestream.m3u8",
-      "logo": "https://i.imgur.com/iM9AN6Z.png",
-      "tvg_id": "CostaNoroesteTV.es@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "2301dad78d7695b4",
       "name": "Costa Rica Channel (576p) [Not 24/7]",
       "url": "https://video0.rogohosting.com:19360/8006/8006.m3u8",
@@ -26452,16 +26242,6 @@
       "logo": "https://i.imgur.com/kzUrWR5.png",
       "tvg_id": "CrimenesImperfectos.us@SD",
       "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "b05a3a6047e69a9e",
-      "name": "Cristiaccion Plus (720p)",
-      "url": "https://edge.teveo.net/live/AeABXf-PqpGyr88FNcEJ8K1kRJ7q9_7ogXmjYN1fPNUHaVjK5j7lvpclUoaWvsvbir0EDXPiv-kOY3XcB1isVvsBzDRsRpVm3bV86-K9A6mmpw2RsQ/playlist.m3u8",
-      "logo": "https://i.imgur.com/bfVfNsw.png",
-      "tvg_id": "CristiaccionPlus.co@SD",
-      "group": "Religious",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -29116,26 +28896,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "698450a6cd191fe3",
-      "name": "like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36\" group-title=\"Outdoor\",Digi Animal World",
-      "url": "https://dokagents.site/live/digianimalw/mono.m3u8",
-      "logo": "https://i.imgur.com/LUvGjAz.png",
-      "tvg_id": "DigiAnimalWorld.ro@SD",
-      "group": "Sem categoria",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "b60d2905e817a18d",
-      "name": "like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36\" group-title=\"Undefined\",Digi Life",
-      "url": "https://dokagents.site/live/digilife/mono.m3u8",
-      "logo": "https://i.imgur.com/YhKpUkd.png",
-      "tvg_id": "DigiLife.ro@SD",
-      "group": "Sem categoria",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "1dd0134601d7a06d",
       "name": "Digi Sport 2 (1080i)",
       "url": "http://92.83.151.161:8808/play/a046/index.m3u8",
@@ -29172,16 +28932,6 @@
       "logo": "https://i.imgur.com/Knj9I6f.png",
       "tvg_id": "DigiSport4.ro@SD",
       "group": "Sports",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "cdbc15b0604301e1",
-      "name": "like Gecko) Chrome/158.0.0.0 Safari/537.36\" group-title=\"General\",Digi World (576i)",
-      "url": "https://dokagents.site/live/digiworld/mono.m3u8",
-      "logo": "https://i.imgur.com/pGICS9K.png",
-      "tvg_id": "DigiWorld.ro@SD",
-      "group": "Sem categoria",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -32516,22 +32266,12 @@
       "status": "nao_verificado"
     },
     {
-      "id": "4d2072bd39a3be28",
-      "name": "ElCanal.co (720p)",
-      "url": "https://edge.teveo.net/live/AeABskqaIsX1WZKZS3r45zTVRuvVFlIj3DyBnnUwbuU4zTF2AeO8WR7LUmMWN1uQvJ40x8117Npbd9NnklFPpzNXIENSbFHRowiangOw2pQiIc6lmg/playlist.m3u8",
-      "logo": "https://i.imgur.com/gSZcZO5.png",
-      "tvg_id": "ElCanalco.co@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "bfaaa2da7cb196aa",
       "name": "Elche 7 TV (576p)",
       "url": "https://elche7tv.gestec-video.com/hls/canal2.m3u8",
       "logo": "https://i.imgur.com/tjI0dLx.png",
       "tvg_id": "Elche7TV.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -33821,7 +33561,7 @@
       "url": "https://cloudvideo.servers10.com:8081/8022/index.m3u8",
       "logo": "https://i.imgur.com/rMAB720.png",
       "tvg_id": "EsteponaTelevision.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -33852,16 +33592,6 @@
       "logo": "https://i.imgur.com/IZxjnyp.png",
       "tvg_id": "EstrellaTV.us@SD",
       "group": "Entertainment",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "fd5a4eef4d5a994b",
-      "name": "EsTuTele (720p)",
-      "url": "https://cloud.streamingconnect.tv/hls/estutele/estutele.m3u8",
-      "logo": "https://i.imgur.com/bsAbcmC.png",
-      "tvg_id": "EsTuTele.es@SD",
-      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -36756,16 +36486,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "a0a0b490f8c356d0",
-      "name": "FM Mundo (1080p)",
-      "url": "https://video2.makrodigital.com/fmmundo/fmmundo/playlist.m3u8",
-      "logo": "https://i.imgur.com/1nNnYQO.png",
-      "tvg_id": "FMMundo.ec@SD",
-      "group": "Music",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "909c8ae6d6b99fb7",
       "name": "FM Plus TV (720p)",
       "url": "https://v2.tustreaming.cl/fmplus/index.m3u8",
@@ -37031,7 +36751,7 @@
       "url": "https://r.il.cdn-redge.media/livehls/oil/freetv/live/foody/live.livx/playlist.m3u8",
       "logo": "https://images.open-epg.com/18748363.png",
       "tvg_id": "Foody.il@SD",
-      "group": "Undefined",
+      "group": "Cooking",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -38362,16 +38082,6 @@
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/FX_International_logo.svg/960px-FX_International_logo.svg.png",
       "tvg_id": "FXLatinAmerica.us@South",
       "group": "Sem categoria",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "48c6e86d19cc3ff8",
-      "name": "FXM (1080p)",
-      "url": "https://chunk.tvnow247.today/api/proxy/playlist?token=eyJjaGFubmVsSWQiOiIzODEiLCJjaGFpbiI6ImNhc3QiLCJlZ3Jlc3NJZCI6IjE5NV82M182Xzc1XzEzMzkiLCJ0cyI6MTc5NjkzMjYyODYzM30",
-      "logo": "https://cdn1.edgedatg.com/aws/v2/fxnow/Config/video/9416865/8be9fa5d44c8ad685559379159e28ae9/284x160-Q75_8be9fa5d44c8ad685559379159e28ae9.png",
-      "tvg_id": "FXM.us@East",
-      "group": "Movies",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -39921,7 +39631,7 @@
       "url": "https://zuzenean.goienamedia.eus/goiena-telebista.m3u8",
       "logo": "https://i.imgur.com/eaLIJzK.png",
       "tvg_id": "GoienaEus.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -42756,9 +42466,9 @@
       "status": "nao_verificado"
     },
     {
-      "id": "43924c64407b8d09",
-      "name": "HLCG-DTV (360p) [Not 24/7]",
-      "url": "http://61.82.49.4:1935/live/_definst_/tv.stream/playlist.m3u8",
+      "id": "2929a34423fedf6e",
+      "name": "HLCG-DTV",
+      "url": "https://media.g1tv.co.kr/live/_definst_/tv.stream/playlist.m3u8",
       "logo": "https://i.imgur.com/ABdmZMc.png",
       "tvg_id": "HLCGDTV.kr@SD",
       "group": "General",
@@ -43886,9 +43596,9 @@
       "status": "nao_verificado"
     },
     {
-      "id": "2e7db976867f2e1a",
+      "id": "0608c68d7cb219f0",
       "name": "Huelva TV (1080p)",
-      "url": "https://directo.huelvatv.com/memfs/0dec2061-5983-4369-95c7-3636aa08975b.m3u8",
+      "url": "https://directo.huelvatv.com/memfs/fea7d645-d064-45ca-ae1e-31e4fdde255c.m3u8",
       "logo": "https://i.imgur.com/hEnpvKj.png",
       "tvg_id": "HuelvaTV.es@SD",
       "group": "General",
@@ -44836,16 +44546,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "d5dfb22a39c6f365",
-      "name": "Imam Hussein TV 1 (1080p)",
-      "url": "http://fa.imamhossaintv.com/live/ih1.m3u8",
-      "logo": "https://i.imgur.com/pDdUvz7.png",
-      "tvg_id": "ImamHusseinTV1.iq@SD",
-      "group": "Religious",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "2e5880dc7516ba8b",
       "name": "Imam Hussein TV 2 (1080p)",
       "url": "http://ar.imamhossaintv.com/live/ih2.m3u8",
@@ -44902,16 +44602,6 @@
       "logo": "https://i.imgur.com/Vo6cEYi.png",
       "tvg_id": "ImanTV.us@SD",
       "group": "Religious",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "e180bb4f86db074a",
-      "name": "Imas TV (1080p) [Not 24/7]",
-      "url": "https://secure3.todostreaming.es/live/imastv-livestream.m3u8",
-      "logo": "https://i.imgur.com/a9hgTmM.png",
-      "tvg_id": "ImasTV.es@SD",
-      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -45591,16 +45281,6 @@
       "url": "https://interalmeria.tv/directo/live.m3u8",
       "logo": "https://i.imgur.com/ulSkAjZ.png",
       "tvg_id": "InteralmeriaTV.es@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "fb3a9ef405238f27",
-      "name": "Intercomarcal TV (576p) [Not 24/7]",
-      "url": "https://streamingtvi.gestec-video.com/hls/tvixa.m3u8",
-      "logo": "https://i.imgur.com/KLPSnAT.png",
-      "tvg_id": "IntercomarcalTV.es@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
@@ -51026,16 +50706,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "5e64db82f6f00fa7",
-      "name": "La Kalle (1080p)",
-      "url": "http://200.122.223.13:55000/play/la-kalle-tdt/index.m3u8",
-      "logo": "https://www.tdtparatodos.tv/sites/default/files/la_kalle.png",
-      "tvg_id": "LaKalle.co@SD",
-      "group": "Music",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "903a94e486cc98be",
       "name": "La Melinkana TV (720p)",
       "url": "https://v1.tustreaming.cl/melinkana/index.m3u8",
@@ -51071,16 +50741,6 @@
       "url": "https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/ln/ln.smil/playlist.m3u8",
       "logo": "https://i.imgur.com/WExojSG.png",
       "tvg_id": "LaNuestra.cl@SD",
-      "group": "Entertainment",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "0298826d08769138",
-      "name": "La Nueva Radio TV 97.7 (1080p)",
-      "url": "https://sv72.ecuaradiotv.net/lanuevatv/live/playlist.m3u8",
-      "logo": "https://i.imgur.com/19FN4Lp.png",
-      "tvg_id": "LaNuevaRadioTV977.ec@SD",
       "group": "Entertainment",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
@@ -51181,7 +50841,7 @@
       "url": "https://cache2.zapitv.com/live/eds_c2/la_septima/dash_live_ez/la_septima.mpd",
       "logo": "https://static.wikia.nocookie.net/logopedia/images/8/8d/La_S%C3%A9ptima_2026_II.svg/revision/latest?cb=20261106050649",
       "tvg_id": "LaSeptima.es@HD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -51481,16 +51141,6 @@
       "url": "https://cdn.streamlane.tv/hls/ltv/master.m3u8",
       "logo": "https://i.imgur.com/xPoycVY.png",
       "tvg_id": "LanaTV.lb@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "5b0aef93296d2703",
-      "name": "Lancelot TV (404p)",
-      "url": "https://5c0956165db0b.streamlock.net:8090/directo/_definst_/lancelot.television/master.m3u8",
-      "logo": "https://i.imgur.com/RlzVIJP.png",
-      "tvg_id": "LancelotTV.es@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
@@ -53719,7 +53369,7 @@
       "id": "2c388977d6cbafd9",
       "name": "like Gecko) Chrome/120.0.0.0 Safari/537.36\" group-title=\"Sports\",M4 Sport (1080p)",
       "url": "http://88.212.7.14/live/uatlmvixrr/index.m3u8",
-      "logo": "https://i.imgur.com/TQ4uJZk.png",
+      "logo": "https://static.wikia.nocookie.net/logopedia/images/d/d6/M4_Sport_2025.svg/revision/latest?cb=20250725212653",
       "tvg_id": "M4Sport.hu@SD",
       "group": "Sem categoria",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
@@ -61546,21 +61196,21 @@
       "status": "nao_verificado"
     },
     {
-      "id": "74068ab12d8d107c",
-      "name": "NatureTime (1080p)",
-      "url": "https://bamusa-naturetime-emea-eng-rakuten.amagi.tv/playlist.m3u8",
-      "logo": "https://i.imgur.com/72JmyjM.png",
-      "tvg_id": "NatureTime.ca@SD",
-      "group": "Documentary",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "68b6b075071209fc",
       "name": "NatureTime AU (1080p)",
       "url": "https://amg00090-blueantllc-lovenature-au-samsungau-wggcn.amagi.tv/playlist/amg00090-blueantllc-lovenature-au-samsungau/playlist.m3u8",
       "logo": "https://i.imgur.com/72JmyjM.png",
       "tvg_id": "NatureTime.ca@AU",
+      "group": "Documentary",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "91b564bd9f19531b",
+      "name": "NatureTime BR (720p)",
+      "url": "https://jmp2.uk/plu-681ba2ad93d3d19bcab47433.m3u8",
+      "logo": "https://i.imgur.com/72JmyjM.png",
+      "tvg_id": "NatureTime.ca@BR",
       "group": "Documentary",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
@@ -64691,7 +64341,7 @@
       "url": "http://amaru.dyndns.org:8870/1.m3u8",
       "logo": "https://i.imgur.com/C5SYw7B.png",
       "tvg_id": "Nortevision.es@SD",
-      "group": "Undefined",
+      "group": "News",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -70121,7 +69771,7 @@
       "url": "http://51.254.47.72:1935/piera/smil:piera.smil/master.m3u8",
       "logo": "https://i.imgur.com/R4BzwqR.png",
       "tvg_id": "PieraTV.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -70172,16 +69822,6 @@
       "logo": "https://i.imgur.com/Kc7htop.jpg",
       "tvg_id": "PingxiangTVNewsChannel.cn@SD",
       "group": "News",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "678fd7c0c91d18c6",
-      "name": "Pirineus TV",
-      "url": "https://s121.ipcamlive.com/streams/79kaqwjr2vmz4enfw/stream.m3u8",
-      "logo": "https://i.imgur.com/8b5znGY.png",
-      "tvg_id": "PirineusTV.es@SD",
-      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -72376,9 +72016,9 @@
       "status": "nao_verificado"
     },
     {
-      "id": "abda08b1117429d9",
+      "id": "d257097da95b123c",
       "name": "Pluto TV Melrose Place",
-      "url": "https://jmp2.uk/plu-64be745340962900080b55e7.m3u8",
+      "url": "https://jmp2.uk/plu-6245c03922d9d4000760d205.m3u8",
       "logo": "https://i.imgur.com/hXDj0fV.png",
       "tvg_id": "PlutoTVMelrosePlace.us@Spain",
       "group": "Undefined",
@@ -74441,7 +74081,7 @@
       "url": "https://limited12.todostreaming.es/live/ptvcantabria-livestream.m3u8",
       "logo": "https://i.imgur.com/amgBFmH.png",
       "tvg_id": "PopularTVCantabria.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -74451,7 +74091,7 @@
       "url": "https://cloud.fastchannel.es/mic/manifiest/populartvrm.m3u8",
       "logo": "https://i.imgur.com/jFg9dGO.png",
       "tvg_id": "PopularTVMurcia.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -74896,16 +74536,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "b2fa11e0a723f02e",
-      "name": "like Gecko) Chrome/158.0.0.0 Safari/537.36\" group-title=\"Comedy\",Prima Comedy",
-      "url": "https://dokagents.site/live/primacomedy/mono.m3u8",
-      "logo": "https://static.wikia.nocookie.net/tvfanon6528/images/c/c6/Prima_Comedy_%282022-.n.v.%29.png",
-      "tvg_id": "PrimaComedy.ro@SD",
-      "group": "Sem categoria",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "85c226b7515f482e",
       "name": "Prima Cool",
       "url": "http://88.212.15.50/live/prima_cool_cz_avc/index.m3u8",
@@ -75272,16 +74902,6 @@
       "logo": "https://i.imgur.com/1u8KvTD.png",
       "tvg_id": "ProBusiness.ru@SD",
       "group": "Business",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "990705294231c2e9",
-      "name": "like Gecko) Chrome/158.0.0.0 Safari/537.36\" group-title=\"Movies\",Pro Cinema (576i)",
-      "url": "https://dokagents.site/live/procinema/mono.m3u8",
-      "logo": "https://static.wikia.nocookie.net/logopedia/images/a/a6/Pro_Cinema_logo_2022.svg/revision/latest/scale-to-width-down/1000?cb=20220419100521",
-      "tvg_id": "ProCinema.ro@SD",
-      "group": "Sem categoria",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -75711,7 +75331,7 @@
       "url": "https://streamer.zapitv.com/PTV-malaga/index.m3u8",
       "logo": "https://i.imgur.com/4eZYIX1.png",
       "tvg_id": "PTVMalaga.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -75961,7 +75581,7 @@
       "url": "https://bit.controlstreams.com:5443/LiveApp/streams/punt3.m3u8",
       "logo": "https://i.imgur.com/i9tsnhD.png",
       "tvg_id": "Punt3.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -75982,16 +75602,6 @@
       "logo": "https://i.imgur.com/C8EvQUo.png",
       "tvg_id": "PuntlandTV.so@SD",
       "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "87f94f5da34b62e7",
-      "name": "Punto Rojo Radio (1080p)",
-      "url": "https://video.makrodigital.com/radiopuntorojo/radiopuntorojo/playlist.m3u8",
-      "logo": "https://i.imgur.com/x98pulH.png",
-      "tvg_id": "PuntoRojoRadio.ec@SD",
-      "group": "Music",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -77086,16 +76696,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "d6a82bef25186142",
-      "name": "Radio Bonita 106.7 (720p)",
-      "url": "https://cloudvideo.servers10.com:8081/8154/index.m3u8",
-      "logo": "https://i.imgur.com/IvZtqyz.png",
-      "tvg_id": "RadioBonita1067.ec@SD",
-      "group": "Music",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "04c74acdee59efdc",
       "name": "Radio Bremen Fernsehen (1080p) [Geo-blocked]",
       "url": "https://rbhlslive.akamaized.net/hls/live/2020435/rbfs/master.m3u8",
@@ -77312,16 +76912,6 @@
       "logo": "https://cdn.m3u.cl/logo/389_Radio_Fantasia_TV.png",
       "tvg_id": "RadioFantasiaTV.cl@SD",
       "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "5cb913dcff7a0584",
-      "name": "Radio Fantastica 98.9 FM (1080p)",
-      "url": "http://190.107.232.9:8082/livestream/stream.m3u8",
-      "logo": "https://i.imgur.com/mpcIbrH.jpg",
-      "tvg_id": "RadioFantastica989FM.ec@SD",
-      "group": "Music",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -78011,7 +77601,7 @@
       "url": "https://streaming.rtvmarbella.tv/hls/streamingweb.m3u8",
       "logo": "https://i.imgur.com/o9Ro8TR.png",
       "tvg_id": "RadioTelevisionMarbella.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -80689,7 +80279,7 @@
       "id": "e6571179cc77404d",
       "name": "RiC.today",
       "url": "http://88.212.7.14/live/test_ric_international_avc_25p/playlist.m3u8",
-      "logo": "",
+      "logo": "https://static.wikia.nocookie.net/tvfanon6528/images/d/d8/RiC.today_%282021-.n.v.%29.png/revision/latest?cb=20250526154046",
       "tvg_id": "RiCtoday.de@HD",
       "group": "Undefined",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
@@ -82907,7 +82497,7 @@
     },
     {
       "id": "e0dec2e6ff4e8adb",
-      "name": "like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160\" group-title=\"Undefined\",RTVC Cardedeu (1080p)",
+      "name": "like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160\" group-title=\"General\",RTVC Cardedeu (1080p)",
       "url": "https://liveingesta118.cdnmedia.tv/cardedeutvlive/smil:live.smil/playlist.m3u8",
       "logo": "https://i.imgur.com/rrCJyza.png",
       "tvg_id": "RTVCCardedeu.es@SD",
@@ -83912,16 +83502,6 @@
       "logo": "https://upload.wikimedia.org/wikipedia/commons/a/a8/SAY_logo_1997.svg",
       "tvg_id": "SakuranboTV.jp@JOCYDTV",
       "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "eb33c415bcdf568f",
-      "name": "Sal Television",
-      "url": "https://nimble.tuyapro.es/saltv/tv/playlist.m3u8",
-      "logo": "https://i.imgur.com/7ewYJ4Y.jpg",
-      "tvg_id": "SalTelevision.es@SD",
-      "group": "Undefined",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -86762,16 +86342,6 @@
       "logo": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Simpang5_TV.png",
       "tvg_id": "Simpang5TV.id@SD",
       "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "f4e33512b9dd7c69",
-      "name": "Sin tetas no hay paraiso",
-      "url": "https://jmp2.uk/plu-604bdf4e6d0abc0007ba77ad.m3u8",
-      "logo": "https://i.imgur.com/fpwU2IQ.png",
-      "tvg_id": "Sintetasnohayparaiso.us@Spain",
-      "group": "Series",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -92456,16 +92026,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "16c38026daf8b348",
-      "name": "Tac12 (1080p)",
-      "url": "https://ingest3-video.streaming-pro.com/tac12_ABR/stream/playlist.m3u8",
-      "logo": "https://i.imgur.com/XHOVbSu.png",
-      "tvg_id": "Tac12.es@SD",
-      "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "0f7bbaf2b9b85475",
       "name": "Taevas TV7 (720p)",
       "url": "https://vod.tv7.fi/tv7-ee/smil:tv7-ee.smil/playlist.m3u8",
@@ -93426,16 +92986,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "09b0ab5f0a9c460d",
-      "name": "TEF",
-      "url": "https://tef.servertv.online:3268/live/teflive.m3u8",
-      "logo": "https://i.imgur.com/WVVIDoA.png",
-      "tvg_id": "TEF.es@SD",
-      "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "2dca52c3042deccf",
       "name": "Tegar TV Lampung (480p)",
       "url": "http://wms.klikhost.com:1935/tegartv/tegartv/playlist.m3u8",
@@ -93532,16 +93082,6 @@
       "logo": "https://i.imgur.com/p7tt72X.png",
       "tvg_id": "TELE6.bo@SD",
       "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "3cb5b4c6ee1ae368",
-      "name": "like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160\" group-title=\"General\",Tele 7 (720p)",
-      "url": "https://ingest2-video.streaming-pro.com/tele7_ABR/stream/playlist.m3u8",
-      "logo": "https://i.imgur.com/JcuV9ZE.png",
-      "tvg_id": "Tele7.es@SD",
-      "group": "Sem categoria",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -93841,7 +93381,7 @@
       "url": "https://video.telesafor.com/hls/video.m3u8",
       "logo": "https://i.imgur.com/EowJfr0.png",
       "tvg_id": "TeleSafor.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -94481,7 +94021,7 @@
       "url": "https://nlb2-live.emitstream.com/hls/5z6oj7ziwxzfnj78vg2m/master.m3u8",
       "logo": "https://i.imgur.com/BXyplMX.png",
       "tvg_id": "Teleganes.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -94641,7 +94181,7 @@
       "url": "https://live.telemadrid.cross-media.es/6389770581112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzcwNTgxMTEyIn0.kqriAMUkHT6m0V6wkCHJum_EUyL4PAi1zJMKlfmYHEU/playlist-hls.m3u8",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/TeleMadrid.svg/960px-TeleMadrid.svg.png",
       "tvg_id": "Telemadrid.es@HD",
-      "group": "Undefined",
+      "group": "General;Public",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -95091,7 +94631,7 @@
       "url": "https://5f71743aa95e4.streamlock.net:1936/Teleonuba/endirecto/playlist.m3u8",
       "logo": "https://i.imgur.com/cHMfmO7.png",
       "tvg_id": "Teleonuba.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -95172,16 +94712,6 @@
       "logo": "https://upload.wikimedia.org/wikipedia/commons/6/66/LOGO_telePAVIA.png",
       "tvg_id": "Telepavia.it@SD",
       "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "fbd76a8d37c1f68f",
-      "name": "Telepetroleo (720p)",
-      "url": "https://edge.teveo.net/live/AeABzztR4HGO7DDwh76zg0m4PVY0CpPGiRVg5Ni5F0D18guUzoddtPfttbSg2rP9G1MvpIHXAS_RP8FjlMZNiD6tVF5bcTHDS9mhxpanRfPaY1ufAQ/playlist.m3u8",
-      "logo": "https://i.imgur.com/lvlzOCs.png",
-      "tvg_id": "Telepetroleo.co@SD",
-      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -95271,7 +94801,7 @@
       "url": "https://video1.lhdserver.es/teleribera/live.m3u8",
       "logo": "https://pbs.twimg.com/profile_images/780539549239902208/g2MfVVuY_400x400.jpg",
       "tvg_id": "TeleRibera.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -95391,16 +94921,6 @@
       "url": "https://ticsbalancer.ticsecuador.com.ec:4444/TeleSucesos/streams/UIO-HD_adaptive.m3u8",
       "logo": "https://i.imgur.com/D1BBTv8.png",
       "tvg_id": "Telesucesos.ec@SD",
-      "group": "General",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "806b95e48374199c",
-      "name": "TeleSucre (1080p)",
-      "url": "https://edge.teveo.net/live/AeABJJCCSJdweS6WIv5LUdM6sCAS7nLlpTST7azpzMLb66Hsq5maaw3AS2YqCH5ZRo2HqwahpZVchLRAMrR0bXAglC7EMhLOz0EEvsa0j3-MUXbwKQ/playlist.m3u8",
-      "logo": "https://i.imgur.com/ho52xUP.jpeg",
-      "tvg_id": "TeleSucre.co@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
@@ -95631,7 +95151,7 @@
       "url": "https://cloud.fastchannel.es/mic/manifiest/hls/televigo/televigo.m3u8",
       "logo": "https://i.imgur.com/4iVmlFa.png",
       "tvg_id": "TeleVigo.es@SD",
-      "group": "Undefined",
+      "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -95646,22 +95166,12 @@
       "status": "nao_verificado"
     },
     {
-      "id": "4d3a4e56da55676f",
-      "name": "Television Aranda (720p)",
-      "url": "https://cloud.streamingconnect.tv/hls/telearanda/telearanda.m3u8",
-      "logo": "https://i.imgur.com/FwIIdKG.png",
-      "tvg_id": "TelevisionAranda.es@SD",
-      "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "385744eb27d27ec5",
       "name": "Television Canaria (1080p)",
       "url": "https://rtvclive.flumotion.cloud/rtvc1live/smil:channel1PRG.smil/playlist.m3u8",
       "logo": "https://rtvc.es/archivos/2020/03/logo-mobilretina.png",
       "tvg_id": "TelevisionCanaria.es@SD",
-      "group": "Undefined",
+      "group": "General;Public",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -97781,7 +97291,7 @@
       "url": "https://cloud.tvomix.com/TITOTV/index.m3u8",
       "logo": "https://tvomix.com/Logos/Titotv.png",
       "tvg_id": "TitoTV.es@HD",
-      "group": "Undefined",
+      "group": "Music",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
@@ -98851,16 +98361,6 @@
       "url": "http://cdn3.toronto360.tv:8081/toronto360/hd/playlist.m3u8",
       "logo": "https://i.imgur.com/YJYdHKO.png",
       "tvg_id": "Toronto360TV.ca@SD",
-      "group": "Undefined",
-      "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "112f3f79e6aba5af",
-      "name": "Torrevision",
-      "url": "https://cdnlivevlc.codev8.net/canaltorremolinoslive/smil:channel1.smil/playlist.m3u8",
-      "logo": "https://i.imgur.com/3Kb01OO.png",
-      "tvg_id": "Torrevision.es@SD",
       "group": "Undefined",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
@@ -100266,13 +99766,493 @@
       "status": "nao_verificado"
     },
     {
+      "id": "33887af647e6ad6f",
+      "name": "Tu Universo TV (720p)",
+      "url": "https://5bf8041cb3fed.streamlock.net/TUUNIVERSOTV/TUUNIVERSOTV/playlist.m3u8",
+      "logo": "https://i.imgur.com/e6esjLZ.jpg",
+      "tvg_id": "TuUniversoTV.co@SD",
+      "group": "Religious",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "7a698b75a3335101",
+      "name": "TUDN (Mexico) (1080p)",
+      "url": "https://streaming.alwaysdata.net/tudn.php",
+      "logo": "https://i.imgur.com/oT5CAvd.png",
+      "tvg_id": "TUDN.mx@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "b404188a03bae0ad",
+      "name": "TUDN (United States) (1080p) [Geo-blocked]",
+      "url": "https://streaming-live-fcdn.api.prd.univisionnow.com/tudn/tudn.isml/hls/tudn.m3u8",
+      "logo": "https://i.imgur.com/oT5CAvd.png",
+      "tvg_id": "TUDN.us@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "d0d30c9f1c7257f2",
+      "name": "Tunes 6 (720p)",
+      "url": "https://stream.d6-pro.com/Tunes6music/live/video.m3u8",
+      "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Tunes_6.png",
+      "tvg_id": "Tunes6.in@SD",
+      "group": "Music",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "ac00dc83d14d24c0",
+      "name": "Tunevision (1080p) [Not 24/7]",
+      "url": "https://cdn.streamhispanatv.net:3852/live/tunevisionlive.m3u8",
+      "logo": "https://i.imgur.com/XNiXqgj.png",
+      "tvg_id": "Tunevision.gt@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "9aacdbe1391e378d",
+      "name": "Turan TV (576p)",
+      "url": "https://fs.uplink.kz/turan_tv/mono.m3u8?token=onlinetv",
+      "logo": "https://i.imgur.com/VagTPMo.png",
+      "tvg_id": "TuranTV.kz@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "58de17c7b34fda62",
+      "name": "Turbo (720p)",
+      "url": "https://jmp2.uk/plu-66f55c3955567d0008ef9b68.m3u8",
+      "logo": "https://images.pluto.tv/channels/66f55c3955567d0008ef9b68/colorLogoPNG.png",
+      "tvg_id": "Turbo.de@FR",
+      "group": "Entertainment",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "e95ff17ef17068ce",
+      "name": "Turbo Mix Radio TV (720p)",
+      "url": "https://live-evg11.tv360.bitel.com.pe/bitel/turbomixSRT/playlist.m3u8",
+      "logo": "https://i.imgur.com/AsdBQa3.png",
+      "tvg_id": "TurboMixRadioTV.pe@SD",
+      "group": "Music",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "50150295d95752d9",
+      "name": "Turbo TV (1080p)",
+      "url": "https://dash3.antik.sk/live/turbo_tv_avc_25p/playlist.m3u8",
+      "logo": "https://i.imgur.com/HI7bCHq.png",
+      "tvg_id": "TurboTV.sk@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "660479510c63d6a6",
+      "name": "Turf Movil (720p)",
+      "url": "https://tvturf4.janus.cl/playlist/stream.m3u8?d=w&id=",
+      "logo": "https://i.imgur.com/TwIe4lK.png",
+      "tvg_id": "TurfMovil.cl@SD",
+      "group": "Sports",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "07ee4589d7bd7147",
+      "name": "Turismo HD (720p) [Not 24/7]",
+      "url": "https://183.giatvcdn.com/giatvplayout7/giatv-208343/playlist.m3u8",
+      "logo": "https://gia.tv/streams/pptv/208343.jpg",
+      "tvg_id": "TurismoHD.do@HD",
+      "group": "Entertainment",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "ea7cd1cf003e9526",
+      "name": "Turismo RDTV (720p) [Not 24/7]",
+      "url": "https://5790d294af2dc.streamlock.net/yosoyturismotv/live/playlist.m3u8",
+      "logo": "https://www.vivalivetv.com/public/files/shows/0/1/3800-294x165-FFFFFF.jpg",
+      "tvg_id": "TurismoRDTV.do@HD",
+      "group": "Travel",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "080a33a09838916b",
+      "name": "Turismo Travel TV",
+      "url": "https://stmv3.voxtvhd.com.br/turismotraveltv/turismotraveltv/playlist.m3u8",
+      "logo": "https://i.imgur.com/4ixl8Px.png",
+      "tvg_id": "TurismoTravelTV.cl@SD",
+      "group": "Travel",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "b6fe2414a0aebbd1",
+      "name": "Turistik TV (720p)",
+      "url": "https://cdn1.cef-technology.com/stream_web/turistik/playlist.m3u8",
+      "logo": "https://i.imgur.com/g9j0ze8.png",
+      "tvg_id": "TuristikTV.mx@SD",
+      "group": "Travel",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "87b986dedd1d9867",
+      "name": "TurkHaber TV (720p)",
+      "url": "https://edge1.socialsmart.tv/turkhaber/bant1/playlist.m3u8",
+      "logo": "https://i.imgur.com/2AcRKdL.png",
+      "tvg_id": "TurkHaberTV.tr@SD",
+      "group": "News",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "f0868e49df84103e",
+      "name": "Turkmen Owazy (406p) [Not 24/7]",
+      "url": "https://alpha.tv.online.tm/hls/ch005.m3u8",
+      "logo": "https://i.imgur.com/Ap7l2jC.png",
+      "tvg_id": "TurkmenOwazy.tm@SD",
+      "group": "Music",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "d3bb96feada32134",
+      "name": "Turkmenistan (406p) [Not 24/7]",
+      "url": "https://alpha.tv.online.tm/hls/ch007.m3u8",
+      "logo": "https://i.imgur.com/iBBpBx4.png",
+      "tvg_id": "Turkmenistan.tm@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "90f059c04f0931e8",
+      "name": "Turkmenistan Sport (406p) [Not 24/7]",
+      "url": "https://alpha.tv.online.tm/hls/ch004.m3u8",
+      "logo": "https://i.imgur.com/n6vITLu.png",
+      "tvg_id": "TurkmenistanSport.tm@SD",
+      "group": "Sports",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "6f9567723f0e9e23",
+      "name": "Turksat Tanitim (1080p) [Geo-blocked]",
+      "url": "http://176.65.153.26:6004/play/a02s/index.m3u8",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/T%C3%BCrksat_logo.svg/960px-T%C3%BCrksat_logo.svg.png",
+      "tvg_id": "TurksatTanitim.tr@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
       "id": "878885c619802425",
       "name": "Turma da Monica (720p)",
       "url": "https://jmp2.uk/plu-5f997e44949bc70007a6941e.m3u8",
       "logo": "https://i.imgur.com/nrvPPrW.png",
       "tvg_id": "TurmadaMonica.us@Brazil",
       "group": "Kids",
-      "source": "https://iptv-org.github.io/iptv/countries/br.m3u",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "92ebe9dd4bc51ccb",
+      "name": "Turno (720p)",
+      "url": "https://redirector.dps.live/hls/turno/playlist.m3u8",
+      "logo": "https://i.imgur.com/XuSeHBt.png",
+      "tvg_id": "Turno.cl@SD",
+      "group": "News",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "1fbf578988859817",
+      "name": "TUSO (720p)",
+      "url": "https://tuso.cdn-01.cosmonova.net.ua/hls/tuso_ua.m3u8",
+      "logo": "https://i.imgur.com/kb4B9wN.png",
+      "tvg_id": "TUSO.ua@SD",
+      "group": "Shop",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "e1cfab10eef0dd4b",
+      "name": "TUTV (1080p)",
+      "url": "https://livestream.telvue.com/templeuni1/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8",
+      "logo": "https://i.imgur.com/At0BPeA.png",
+      "tvg_id": "TUTV.us@SD",
+      "group": "Education",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "b8e2b162753f763b",
+      "name": "Tuya La Janda Television (720p)",
+      "url": "https://nimble.tuyapro.es/app/tv/playlist.m3u8",
+      "logo": "https://tuyatv.com/wp-content/uploads/2023/11/Tuya-TV-La-Janda-en-directo-Online-1-400x225.png",
+      "tvg_id": "TuyaLaJandaTelevision.es@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "5d6e945d36a144c4",
+      "name": "TV 1 (Bulgaria) (720p) [Geo-blocked]",
+      "url": "https://tv1.cloudcdn.bg/temp/livestream.m3u8",
+      "logo": "https://i.imgur.com/YLDp5u3.png",
+      "tvg_id": "TV1.bg@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "e3dc629b6adf6126",
+      "name": "like Gecko) Chrome/156.0.0.0 Safari/537.36\" group-title=\"Undefined\",TV1 (Lithuania) (1080p)",
+      "url": "https://lnk5511.bstrm.net/live/687e3fa8679c8d4d68fab5dd/hd/manifest.mpd",
+      "logo": "https://i.imgur.com/KLWDcFy.png",
+      "tvg_id": "TV1.lt@SD",
+      "group": "Sem categoria",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "9bc9da49bd702e62",
+      "name": "TV1 (Malaysia) (1080p)",
+      "url": "https://d25tgymtnqzu8s.cloudfront.net/smil:tv1/manifest.mpd",
+      "logo": "https://i.imgur.com/wSyPmiY.png",
+      "tvg_id": "TV1.my@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "974bd80bc3e658b8",
+      "name": "TV1 (Romania) (576i)",
+      "url": "https://netstreaming.eu/tv1.m3u8",
+      "logo": "https://tv1sm.ro/uploads/logo/logo_6725d98a792221-79839652.jpg",
+      "tvg_id": "TV1.ro@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "41cf4e4c6d1f36dc",
+      "name": "TV1 (Rwanda) (480p)",
+      "url": "https://live.tv1.rw/index.m3u8",
+      "logo": "https://i.imgur.com/nQNOHJx.png",
+      "tvg_id": "TV1.rw@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "d4b3873e9d7678e4",
+      "name": "TV 1 (Turkiye) (720p)",
+      "url": "https://edge1.socialsmart.tv/tv1/bant1/playlist.m3u8",
+      "logo": "https://i.imgur.com/8CtrYVb.png",
+      "tvg_id": "TV1.tr@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "7fe7d0aaf35e1963",
+      "name": "TV1.KG (1080p)",
+      "url": "http://212.2.225.30:1935/live/site.stream/playlist.m3u8",
+      "logo": "https://i.imgur.com/Mti9t9C.png",
+      "tvg_id": "TV1KG.kg@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "67732dc8146e75dc",
+      "name": "TV 1 Oberosterreich (1080p)",
+      "url": "https://streaming10.huberwebmedia.at/LiveApp/streams/238985177034727564068269_adaptive.m3u8",
+      "logo": "https://i.imgur.com/KbMkEIn.png",
+      "tvg_id": "TV1Oberosterreich.at@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "1540a48d1a153640",
+      "name": "TV2 (Algeria) (1080p)",
+      "url": "http://185.9.2.18/chid_347/index.m3u8",
+      "logo": "https://i.imgur.com/VEb631f.png",
+      "tvg_id": "TV2.dz@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "c0b0b30238d5f833",
+      "name": "TV 2",
+      "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=2646088747",
+      "logo": "https://i.imgur.com/IZTe8ms.png",
+      "tvg_id": "TV2.dk@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "66d8a8e8a3d10386",
+      "name": "like Gecko) Chrome/130.0.0.0 Safari/537.36\" group-title=\"Undefined\",TV2 (Hungary)",
+      "url": "http://88.212.7.14/live/test_tv_2_hungary_1200_atk/playlist.m3u8",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/TV2_2008.svg/960px-TV2_2008.svg.png",
+      "tvg_id": "TV2.hu@SD",
+      "group": "Sem categoria",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "c637e84953c70071",
+      "name": "TV2 (Malaysia) (1080p)",
+      "url": "https://d25tgymtnqzu8s.cloudfront.net/smil:tv2/playlist.m3u8?id=2",
+      "logo": "https://i.imgur.com/LGEdeyJ.png",
+      "tvg_id": "TV2.my@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "565f5a70eb9266e6",
+      "name": "TV 2/Bornholm (1080p) [Not 24/7]",
+      "url": "https://livecdn.euw1-0005.jwplive.com/live/sites/J42OBHtp/media/vvNWt4O9/live.isml/.m3u8",
+      "logo": "https://i.imgur.com/cEOpXU6.png",
+      "tvg_id": "TV2Bornholm.dk@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "cfd38eed3fbf858d",
+      "name": "like Gecko) Chrome/130.0.0.0 Safari/537.36\" group-title=\"Comedy\",TV2 Comedy",
+      "url": "http://88.212.7.14/live/tv2_comedy/index.m3u8",
+      "logo": "https://i.imgur.com/B02hbcV.png",
+      "tvg_id": "TV2Comedy.hu@SD",
+      "group": "Sem categoria",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "bca878d55d74db7b",
+      "name": "TV 2 Fyn (1080p)",
+      "url": "https://cdn.jwplayer.com/live/broadcast/igp9r9oc.mpd",
+      "logo": "https://i.imgur.com/4L6AIMH.png",
+      "tvg_id": "TV2Fyn.dk@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "f5674b1740a12a61",
+      "name": "like Gecko) Chrome/130.0.0.0 Safari/537.36\" group-title=\"Kids\",TV2 Kids",
+      "url": "http://88.212.7.14/live/tv2_kids/index.m3u8",
+      "logo": "https://i.imgur.com/Zltlezm.png",
+      "tvg_id": "TV2Kids.hu@SD",
+      "group": "Sem categoria",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "d3589dcd7122fe27",
+      "name": "TV 2 News",
+      "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=937818566",
+      "logo": "https://i.imgur.com/7oFcuJd.png",
+      "tvg_id": "TV2News.dk@SD",
+      "group": "News",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "1fdf309ab4a90a87",
+      "name": "like Gecko) Chrome/130.0.0.0 Safari/537.36\" group-title=\"Undefined\",TV2 Sef",
+      "url": "http://88.212.7.14/live/test_lichi_tv_atk_tv/playlist.m3u8",
+      "logo": "https://i.imgur.com/8GFj3XP.png",
+      "tvg_id": "TV2Sef.hu@SD",
+      "group": "Sem categoria",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "1a9a7190a61a6770",
+      "name": "TV 2 Sport",
+      "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=1278410942",
+      "logo": "https://i.imgur.com/76Zzs5R.png",
+      "tvg_id": "TV2Sport.dk@SD",
+      "group": "Sports",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "c8c924fa42e3e55d",
+      "name": "TV3 (Denmark)",
+      "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=4096804646",
+      "logo": "https://i.imgur.com/sCr0h4N.png",
+      "tvg_id": "TV3.dk@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "e0650776b718c8ec",
+      "name": "TV3 (Ghana) (1080p)",
+      "url": "https://cdn.adesaplus.com/TV3/index.m3u8",
+      "logo": "https://i.imgur.com/8t967Hq.png",
+      "tvg_id": "TV3.gh@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "e925f95955e279f3",
+      "name": "TV3 (Samoa) (720p) [Not 24/7]",
+      "url": "https://customer-ezarl905qqr949qs.cloudflarestream.com/856e914abd09e036ce9ce4fa649278b2/manifest/video.m3u8",
+      "logo": "https://i.imgur.com/VT2Tqmr.png",
+      "tvg_id": "TV3.ws@SD",
+      "group": "General",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "676de62a3b7c0ba3",
+      "name": "TV3 (Spain) (1080p) [Geo-blocked]",
+      "url": "https://directes3-tv-cat.3catdirectes.cat/live-content/tv3-hls/master.m3u8",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/TV3.svg/960px-TV3.svg.png",
+      "tvg_id": "TV3.es@SD",
+      "group": "General;Public",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "a3ae71b5b565acdf",
+      "name": "TV3+",
+      "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=3897746736",
+      "logo": "https://i.imgur.com/pj9jZHP.png",
+      "tvg_id": "TV3Plus.dk@SD",
+      "group": "Undefined",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
+      "status": "nao_verificado"
+    },
+    {
+      "id": "dc87c16ba5ac225a",
+      "name": "TV3CAT (1080p) [Geo-blocked]",
+      "url": "https://directes3-tv-es.3catdirectes.cat/live-content/tvc-hls/master.m3u8",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/TV3CAT.svg/960px-TV3CAT.svg.png",
+      "tvg_id": "TV3CAT.es@SD",
+      "group": "General;Public",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
     {
@@ -100282,7 +100262,7 @@
       "logo": "https://eswqkrogupaisirwcsys.supabase.co/storage/v1/object/public/mbc-media/canais/1776133208960-o2l2f7f02f.png",
       "tvg_id": "TV3Curitiba.br@SD",
       "group": "General",
-      "source": "https://iptv-org.github.io/iptv/countries/br.m3u",
+      "source": "https://iptv-org.github.io/iptv/index.m3u",
       "status": "nao_verificado"
     },
     {
@@ -101486,36 +101466,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "87b986dedd1d9867",
-      "name": "TurkHaber TV (720p)",
-      "url": "https://edge1.socialsmart.tv/turkhaber/bant1/playlist.m3u8",
-      "logo": "https://i.imgur.com/2AcRKdL.png",
-      "tvg_id": "TurkHaberTV.tr@SD",
-      "group": "News",
-      "source": "https://iptv-org.github.io/iptv/categories/news.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "92ebe9dd4bc51ccb",
-      "name": "Turno (720p)",
-      "url": "https://redirector.dps.live/hls/turno/playlist.m3u8",
-      "logo": "https://i.imgur.com/XuSeHBt.png",
-      "tvg_id": "Turno.cl@SD",
-      "group": "News",
-      "source": "https://iptv-org.github.io/iptv/categories/news.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "d3589dcd7122fe27",
-      "name": "TV 2 News",
-      "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=937818566",
-      "logo": "https://i.imgur.com/7oFcuJd.png",
-      "tvg_id": "TV2News.dk@SD",
-      "group": "News",
-      "source": "https://iptv-org.github.io/iptv/categories/news.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "f3465e233cb25e39",
       "name": "TV5 Kannada (576p)",
       "url": "https://mumt07.tangotv.in/zHjX9OFlTV5KANNADA/index.m3u8",
@@ -102689,7 +102639,7 @@
       "id": "edd4e17d3708c055",
       "name": "like Gecko) Chrome/144.0.0.0 Safari/537.36\" group-title=\"Movies\",Warner TV Asia (720p)",
       "url": "https://cdn4.skygo.mn/live/disk1/Warner/HLSv3-FTA/Warner.m3u8",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Warner2018LA.png/960px-Warner2018LA.png",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/c/c9/WarnerTV_2021.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
       "tvg_id": "WarnerTVAsia.us@SD",
       "group": "Sem categoria",
       "source": "https://iptv-org.github.io/iptv/categories/movies.m3u",
@@ -103086,36 +103036,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "660479510c63d6a6",
-      "name": "Turf Movil (720p)",
-      "url": "https://tvturf4.janus.cl/playlist/stream.m3u8?d=w&id=",
-      "logo": "https://i.imgur.com/TwIe4lK.png",
-      "tvg_id": "TurfMovil.cl@SD",
-      "group": "Sports",
-      "source": "https://iptv-org.github.io/iptv/categories/sports.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "90f059c04f0931e8",
-      "name": "Turkmenistan Sport (406p) [Not 24/7]",
-      "url": "https://alpha.tv.online.tm/hls/ch004.m3u8",
-      "logo": "https://i.imgur.com/n6vITLu.png",
-      "tvg_id": "TurkmenistanSport.tm@SD",
-      "group": "Sports",
-      "source": "https://iptv-org.github.io/iptv/categories/sports.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "1a9a7190a61a6770",
-      "name": "TV 2 Sport",
-      "url": "https://bygeremixd.alwaysdata.net/huhu/huhusito.php?id=1278410942",
-      "logo": "https://i.imgur.com/76Zzs5R.png",
-      "tvg_id": "TV2Sport.dk@SD",
-      "group": "Sports",
-      "source": "https://iptv-org.github.io/iptv/categories/sports.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "e4c4326cfc8e1505",
       "name": "TV Cuatro 4.3 (1080p)",
       "url": "https://5ca3e84a76d30.streamlock.net/tv43gto/tv43gto.smil/.m3u8",
@@ -103483,36 +103403,6 @@
       "tvg_id": "YES.mv@SD",
       "group": "Culture;Entertainment;Sports",
       "source": "https://iptv-org.github.io/iptv/categories/sports.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "d0d30c9f1c7257f2",
-      "name": "Tunes 6 (720p)",
-      "url": "https://stream.d6-pro.com/Tunes6music/live/video.m3u8",
-      "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Tunes_6.png",
-      "tvg_id": "Tunes6.in@SD",
-      "group": "Music",
-      "source": "https://iptv-org.github.io/iptv/categories/music.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "e95ff17ef17068ce",
-      "name": "Turbo Mix Radio TV (720p)",
-      "url": "https://live-evg11.tv360.bitel.com.pe/bitel/turbomixSRT/playlist.m3u8",
-      "logo": "https://i.imgur.com/AsdBQa3.png",
-      "tvg_id": "TurboMixRadioTV.pe@SD",
-      "group": "Music",
-      "source": "https://iptv-org.github.io/iptv/categories/music.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "f0868e49df84103e",
-      "name": "Turkmen Owazy (406p) [Not 24/7]",
-      "url": "https://alpha.tv.online.tm/hls/ch005.m3u8",
-      "logo": "https://i.imgur.com/Ap7l2jC.png",
-      "tvg_id": "TurkmenOwazy.tm@SD",
-      "group": "Music",
-      "source": "https://iptv-org.github.io/iptv/categories/music.m3u",
       "status": "nao_verificado"
     },
     {
@@ -104256,16 +104146,6 @@
       "status": "nao_verificado"
     },
     {
-      "id": "f5674b1740a12a61",
-      "name": "like Gecko) Chrome/130.0.0.0 Safari/537.36\" group-title=\"Kids\",TV2 Kids",
-      "url": "http://88.212.7.14/live/tv2_kids/index.m3u8",
-      "logo": "https://i.imgur.com/Zltlezm.png",
-      "tvg_id": "TV2Kids.hu@SD",
-      "group": "Sem categoria",
-      "source": "https://iptv-org.github.io/iptv/categories/kids.m3u",
-      "status": "nao_verificado"
-    },
-    {
       "id": "f7557e6b515bf7a5",
       "name": "TV Arberia 3 Femije (720p)",
       "url": "https://ssh101.bozztv.com/ssh101/rtvarberia3/playlist.m3u8",
@@ -104493,26 +104373,6 @@
       "tvg_id": "ZooMoo.sg@SD",
       "group": "Kids",
       "source": "https://iptv-org.github.io/iptv/categories/kids.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "58de17c7b34fda62",
-      "name": "Turbo (720p)",
-      "url": "https://jmp2.uk/plu-66f55c3955567d0008ef9b68.m3u8",
-      "logo": "https://images.pluto.tv/channels/66f55c3955567d0008ef9b68/colorLogoPNG.png",
-      "tvg_id": "Turbo.de@FR",
-      "group": "Entertainment",
-      "source": "https://iptv-org.github.io/iptv/categories/entertainment.m3u",
-      "status": "nao_verificado"
-    },
-    {
-      "id": "07ee4589d7bd7147",
-      "name": "Turismo HD (720p) [Not 24/7]",
-      "url": "https://183.giatvcdn.com/giatvplayout7/giatv-208343/playlist.m3u8",
-      "logo": "https://gia.tv/streams/pptv/208343.jpg",
-      "tvg_id": "TurismoHD.do@HD",
-      "group": "Entertainment",
-      "source": "https://iptv-org.github.io/iptv/categories/entertainment.m3u",
       "status": "nao_verificado"
     },
     {
