@@ -1,18 +1,18 @@
-
 /*
   CANAIS DE TV — BY NEL
 
   false = utiliza o endereço completo cadastrado.
   true  = utiliza BASE_URL + último trecho do caminho.
-
-  Exemplo:
-  Original: https://reidoscanais.im/canal/adultswim
-  Resultado: https://rdcanais.cc/adultswim
 */
 
 const USAR_BASE_URL = true;
 
 const BASE_URL = "https://rdcanais.cc/";
+
+/* Opcional: URLs de logos externas por slug caso queira sobrescrever o logo vetorial embutido */
+window.LOGOS_EXTERNAS = {
+  // globosp: "https://exemplo.com/globo.png"
+};
 
 
 /* COLE SEUS LINKS ABAIXO */
@@ -136,81 +136,178 @@ https://reidoscanais.im/canal/usa
 https://reidoscanais.im/canal/warnertv
 https://reidoscanais.im/canal/woohoo
 https://reidoscanais.im/canal/xsports
-
 https://reidoscanais.im/canal/globosp
 `;
 
+const NOMES_CUSTOM = {
+  ae: "A&E",
+  amc: "AMC",
+  axn: "AXN",
+  band: "Band",
+  bandnews: "BandNews",
+  bandsports: "BandSports",
+  cazetv: "CazéTV",
+  cazetv2: "CazéTV 2",
+  cazetv3: "CazéTV 3",
+  cnnbrasil: "CNN Brasil",
+  discoverychannel: "Discovery",
+  discoveryheh: "Discovery H&H",
+  discoveryid: "Discovery ID",
+  discoverykids: "Discovery Kids",
+  discoveryscience: "Discovery Science",
+  discoverytheater: "Discovery Theater",
+  discoveryturbo: "Discovery Turbo",
+  discoveryworld: "Discovery World",
+  e: "E!",
+  espn: "ESPN",
+  espn2: "ESPN 2",
+  espn3: "ESPN 3",
+  espn4: "ESPN 4",
+  getv: "GE TV",
+  globorj: "TV Globo RJ",
+  globosp: "TV Globo SP",
+  globonews: "GloboNews",
+  globoplaynovelas: "Globoplay Novelas",
+  gnt: "GNT",
+  hbo: "HBO",
+  hbo2: "HBO 2",
+  hbofamily: "HBO Family",
+  hbomundi: "HBO Mundi",
+  hbopop: "HBO Pop",
+  hbosignature: "HBO Signature",
+  hboxtreme: "HBO Xtreme",
+  hboplus: "HBO+",
+  hgtv: "HGTV",
+  jpnews: "Jovem Pan News",
+  nsports: "N Sports",
+  paramountplus: "Paramount+",
+  paramountplus2: "Paramount+ 2",
+  paramountplus3: "Paramount+ 3",
+  paramountplus4: "Paramount+ 4",
+  premiereclubes: "Premiere Clubes",
+  rbtv: "RBTV",
+  recordnews: "Record News",
+  redetv: "RedeTV!",
+  rit: "RIT TV",
+  sbt: "SBT",
+  sbtnews: "SBT News",
+  sonychannel: "Sony Channel",
+  sonymovies: "Sony Movies",
+  sportv: "SporTV",
+  sportv2: "SporTV 2",
+  sportv3: "SporTV 3",
+  sportynet: "SportyNet",
+  sportynetplus: "SportyNet+",
+  sportynetplus2: "SportyNet+ 2",
+  sportynetplus3: "SportyNet+ 3",
+  studiouniversal: "Studio Universal",
+  telecineaction: "Telecine Action",
+  telecinecult: "Telecine Cult",
+  telecinefun: "Telecine Fun",
+  telecinepipoca: "Telecine Pipoca",
+  telecinepremium: "Telecine Premium",
+  telecinetouch: "Telecine Touch",
+  tlc: "TLC",
+  tnt: "TNT",
+  tntnovelas: "TNT Novelas",
+  tntseries: "TNT Séries",
+  aparecida: "TV Aparecida",
+  tvbrasil: "TV Brasil",
+  tvcultura: "TV Cultura",
+  tvgazeta: "TV Gazeta",
+  tvnovotempo: "TV Novo Tempo",
+  tvratimbum: "TV Rá Tim Bum",
+  universaltv: "Universal TV",
+  usa: "USA Network",
+  warnertv: "Warner TV",
+  xsports: "Xsports"
+};
 
-/* EXTRAI O ÚLTIMO TRECHO DA URL */
+function detectarCategoria(slug) {
+  const s = slug.toLowerCase();
+
+  if (
+    ["band", "globorj", "globosp", "record", "redetv", "sbt", "tvcultura", "tvbrasil", "tvgazeta", "rbtv", "rit", "aparecida", "tvnovotempo", "futura"].includes(s)
+  ) return "TV Aberta";
+
+  if (
+    ["bandnews", "cnnbrasil", "globonews", "jpnews", "recordnews", "sbtnews"].includes(s)
+  ) return "Notícias";
+
+  if (
+    s.startsWith("espn") ||
+    s.startsWith("sportv") ||
+    s.startsWith("premiere") ||
+    s.startsWith("cazetv") ||
+    s.startsWith("sportynet") ||
+    ["bandsports", "combate", "getv", "nsports", "woohoo", "xsports"].includes(s)
+  ) return "Esportes";
+
+  if (
+    s.startsWith("hbo") ||
+    s.startsWith("telecine") ||
+    s.startsWith("paramount") ||
+    s.startsWith("tnt") ||
+    ["ae", "amc", "axn", "cinemax", "globoplaynovelas", "lifetime", "megapix", "sonychannel", "sonymovies", "space", "studiouniversal", "universaltv", "usa", "warnertv"].includes(s)
+  ) return "Filmes & Séries";
+
+  if (
+    ["cartoonnetwork", "cartoonito", "discoverykids", "dreamworks", "dumdum", "gloob", "gloobinho", "tooncast", "tvratimbum"].includes(s)
+  ) return "Infantil";
+
+  if (
+    ["animalplanet", "arte1", "curta", "discoverychannel", "discoveryid", "discoveryscience", "discoverytheater", "discoveryturbo", "discoveryworld", "history", "history2", "agromais"].includes(s)
+  ) return "Documentários";
+
+  if (
+    ["adultswim", "bis", "canal-brasil", "canaloff", "discoveryheh", "e", "fashiontv", "fishtv", "foodnetwork", "gnt", "hgtv", "modoviagem", "multishow", "saborearte", "tlc"].includes(s)
+  ) return "Variedades";
+
+  return "Outros";
+}
 
 function extrairUltimoTrecho(valor) {
   try {
     const url = new URL(valor);
     const partes = url.pathname.split("/").filter(Boolean);
-
-    return partes.length
-      ? decodeURIComponent(partes[partes.length - 1])
-      : "";
-
+    return partes.length ? decodeURIComponent(partes[partes.length - 1]) : "";
   } catch {
-    return valor
-      .split(/[/?#]/)
-      .filter(Boolean)
-      .pop() || "";
+    return valor.split(/[/?#]/).filter(Boolean).pop() || "";
   }
 }
 
-
-/* GERA O NOME DO CANAL */
-
 function tituloDoLink(valor) {
+  const slug = extrairUltimoTrecho(valor).toLowerCase();
+  if (NOMES_CUSTOM[slug]) return NOMES_CUSTOM[slug];
+
   return extrairUltimoTrecho(valor)
     .replace(/\.[a-z0-9]{2,5}$/i, "")
     .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, letra => letra.toUpperCase())
-    || "Canal sem nome";
+    .replace(/\b\w/g, letra => letra.toUpperCase()) || "Canal sem nome";
 }
-
-
-/* MONTA A LISTA DE CANAIS */
 
 window.CANAIS = linksTexto
   .split(/\r?\n/)
   .map(linha => linha.trim())
   .filter(linha => linha && !linha.startsWith("#"))
   .map((entrada, indice) => {
-
-    const slug = extrairUltimoTrecho(entrada);
-
+    const slug = extrairUltimoTrecho(entrada).toLowerCase();
     const endereco = USAR_BASE_URL
       ? BASE_URL.replace(/\/+$/, "") + "/" + encodeURIComponent(slug)
       : entrada;
 
     return {
       id: `canal-${indice + 1}`,
+      slug,
       nome: tituloDoLink(entrada),
-      categoria: "Outros",
+      categoria: detectarCategoria(slug),
+      logo: window.LOGOS_EXTERNAS?.[slug] || "",
       url: endereco
     };
-
   })
   .filter(canal => canal.url);
 
-
-/* VERIFICAÇÃO */
-
-console.log("CANAIS DE TV — BY NEL");
-console.log("Total de canais:", window.CANAIS.length);
-console.log("Primeiro canal:", window.CANAIS[0]);
-console.table(window.CANAIS);
-
-
-/* ==========================================
-   PLAYLISTS M3U / M3U8 — BY NEL
-   ========================================== */
-
 window.PLAYLISTS_M3U = [
-
   {
     id: "lista-tv-principal",
     nome: "TV Ao Vivo — By Nel",
@@ -281,16 +378,9 @@ https://amg01076-lightningintern-traceurban-xiaomi-m78n3.amagi.tv/playlist/amg01
 https://amg01131-tracetv-tracebrazuca-xiaomi-vv19.amagi.tv/playlist/amg01131-tracetv-tracebrazuca-xiaomi/playlist.m3u8
 `
   }
-
 ];
 
-
-/* ==========================================
-   LEITOR DE PLAYLISTS M3U
-   ========================================== */
-
 window.processarPlaylistM3U = function(conteudo) {
-
   const linhas = conteudo
     .replace(/^\uFEFF/, "")
     .split(/\r?\n/)
@@ -298,40 +388,23 @@ window.processarPlaylistM3U = function(conteudo) {
     .filter(Boolean);
 
   const canais = [];
-
-  let dados = {
-    nome: "",
-    categoria: "Outros",
-    logo: ""
-  };
+  let dados = { nome: "", categoria: "Outros", logo: "" };
 
   for (const linha of linhas) {
-
     if (linha.startsWith("#EXTINF:")) {
-
       const separador = linha.lastIndexOf(",");
-
-      const metadados = separador >= 0
-        ? linha.substring(0, separador)
-        : linha;
+      const metadados = separador >= 0 ? linha.substring(0, separador) : linha;
 
       dados.nome = separador >= 0
         ? linha.substring(separador + 1).trim()
         : "Canal sem nome";
 
       dados.categoria =
-        metadados.match(/group-title="([^"]*)"/i)?.[1]
-        || "Outros";
+        metadados.match(/group-title="([^"]*)"/i)?.[1] || "Outros";
 
       dados.logo =
-        metadados.match(/tvg-logo="([^"]*)"/i)?.[1]
-        || "";
-
-    } else if (
-      !linha.startsWith("#") &&
-      /^https?:\/\//i.test(linha)
-    ) {
-
+        metadados.match(/tvg-logo="([^"]*)"/i)?.[1] || "";
+    } else if (!linha.startsWith("#") && /^https?:\/\//i.test(linha)) {
       canais.push({
         id: `m3u-${canais.length + 1}`,
         nome: dados.nome || "Canal sem nome",
@@ -339,31 +412,9 @@ window.processarPlaylistM3U = function(conteudo) {
         logo: dados.logo,
         url: linha
       });
-
-      dados = {
-        nome: "",
-        categoria: "Outros",
-        logo: ""
-      };
-
+      dados = { nome: "", categoria: "Outros", logo: "" };
     }
-
   }
 
   return canais;
 };
-
-
-/* ==========================================
-   RESUMO DAS PLAYLISTS
-   ========================================== */
-
-console.log("PLAYLISTS M3U:", window.PLAYLISTS_M3U.length);
-
-window.PLAYLISTS_M3U.forEach(lista => {
-  const canais = window.processarPlaylistM3U(lista.conteudo);
-
-  console.log(
-    `${lista.nome}: ${canais.length} canais`
-  );
-});
