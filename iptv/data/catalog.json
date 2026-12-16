@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-16T02:20:06.070235+00:00",
+  "updated_at": "2026-12-16T17:08:25.072875+00:00",
   "summary": {
     "sources_total": 12,
     "sources_ok": 11,
     "channels_total": 10568,
-    "online": 408,
+    "online": 406,
     "categories_total": 194
   },
   "sources": [
@@ -675,7 +675,7 @@
       "tvg_id": "4DmasNoticiasTV.py@SD",
       "group": "News",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "bd615bd3f8436482",
@@ -1305,7 +1305,7 @@
       "tvg_id": "10TV.in@SD",
       "group": "News",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "61db488f4f7cfebe",
@@ -1345,7 +1345,7 @@
       "tvg_id": "13E.cl@SD",
       "group": "Entertainment",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "e4f81b722d337a14",
@@ -1395,7 +1395,7 @@
       "tvg_id": "13P.cl@SD",
       "group": "Lifestyle",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "82b28cebfb98e38b",
@@ -1605,7 +1605,7 @@
       "tvg_id": "28KanalaTolosa.es@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "13f1e8e20335dfdd",
@@ -1965,7 +1965,7 @@
       "tvg_id": "100NEWS.ua@SD",
       "group": "Business;News",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "7be65e1f53355b9d",
@@ -2015,7 +2015,7 @@
       "tvg_id": "111TV.it@SD",
       "group": "General",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "58563772e332e85a",
@@ -3285,7 +3285,7 @@
       "tvg_id": "AbejalesTV.ve@HD",
       "group": "Entertainment",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "ba58161f73a27227",
@@ -3825,7 +3825,7 @@
       "tvg_id": "AcustikTV.mx@SD",
       "group": "News",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "783749e247d89190",
@@ -3895,7 +3895,7 @@
       "tvg_id": "AdhyatmTV.in@SD",
       "group": "Religious",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "offline"
+      "status": "online"
     },
     {
       "id": "3a2706b0edec9f59",
@@ -4225,7 +4225,7 @@
       "tvg_id": "AfarinTV.iq@SD",
       "group": "Kids",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "857543396b68937c",
@@ -4455,7 +4455,7 @@
       "tvg_id": "AfrocultureTV.ci@SD",
       "group": "Culture",
       "source": "https://iptv-org.github.io/iptv/index.m3u",
-      "status": "online"
+      "status": "offline"
     },
     {
       "id": "22afc55b45bbd9c5",
