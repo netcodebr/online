@@ -1,8 +1,8 @@
 // Mudou algum arquivo do app? Troque o número da versão para forçar a atualização.
-const VERSAO = "5";
+const VERSAO = "9";
 const CACHE_NAME = "minhas-radios-v" + VERSAO;
 const FILES = ["./", "./index.html", "./style.css", "./script.js", "./manifest.webmanifest",
-  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/logo.png", "./icons/radio.png", "./icons/ilha.png", "./icons/caipirona.png"];
+  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/logo.png", "./icons/radio.png", "./icons/ilha.png", "./icons/caipirona.png", "./icons/alvorada.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();

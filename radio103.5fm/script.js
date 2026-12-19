@@ -1,17 +1,25 @@
 // ➕ Para adicionar uma rádio, copie um bloco abaixo e troque os dados.
+// Com mais de um link, use  urls: ["link 1", "link 2"]  no lugar de  url: "..."  (o segundo é o reserva).
 const RADIOS = [
   { id: "verde", nome: "Nova Verde Vale FM", sub: "103.5 FM, Vale do Ribeira", logo: "icons/logo.png",
     url: "https://cast4.hoost.com.br:8507/stream", cor: "#f2b632" },
   { id: "ilha", nome: "Rádio Ilha FM", sub: "87.9 FM", logo: "icons/ilha.png",
     url: "https://stm3.voxhd.com.br:7730/stream", cor: "#ffd400" },
   { id: "caipirona", nome: "Caipirona FM", sub: "A sertaneja de verdade", logo: "icons/caipirona.png",
-    url: "https://stma1.pluscast.net.br:7030/stream", cor: "#d29a5c" }
+    url: "https://stma1.pluscast.net.br:7030/stream", cor: "#d29a5c" },
+  { id: "alvorada", nome: "Rádio Alvorada", sub: "94.9 FM", logo: "icons/alvorada.png",
+    urls: [
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ALVORADAAAC.aac?dist=RadiosNet",
+      "https://26643.live.streamtheworld.com/RADIO_ALVORADAAAC.aac?dist=triton-widget&tdsdk=js-2.9&swm=false&pname=tdwidgets&pversion=2.9&banners=728x90%2C300x250&burst-time=15&sbmid=baaaa49a-0236-4afe-8cb0-9035018324d9"
+    ], cor: "#ff7a3d" }
 ];
 
 const $ = id => document.getElementById(id);
 const player = new Audio();
 player.preload = "none";
 
+const urlsDe = r => r.urls || [r.url];
+let idxUrl = 0;
 let atual = null, querTocar = false, espera = null, nivel = 8, atualizar = false;
 try { nivel = parseInt(localStorage.getItem("nivel") ?? "8", 10); } catch {}
 if (isNaN(nivel)) nivel = 8;
@@ -81,11 +89,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) saud
 // ---------- Player ----------
 async function tocar(r) {
   clearTimeout(espera);
-  if (r) atual = r;
+  if (r) { atual = r; idxUrl = 0; }
   querTocar = true;
   marcar();
   estado("Conectando…");
-  player.src = atual.url;
+  player.src = urlsDe(atual)[idxUrl];
   if ("mediaSession" in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: atual.nome, artist: "Ao vivo", artwork: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }]
@@ -97,6 +105,7 @@ async function tocar(r) {
 function reconectar() {
   if (!querTocar) return;
   clearTimeout(espera);
+  idxUrl = (idxUrl + 1) % urlsDe(atual).length;   // tenta o link reserva
   estado(navigator.onLine ? "Reconectando…" : "Sem internet. Veja se o Wi-Fi está ligado.");
   espera = setTimeout(() => tocar(), 4000);
 }
