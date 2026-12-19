@@ -1,84 +1,161 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10152d"><title>My Boy! Web GBA</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<style>
-:root{--bg:#080a10;--card:#111522;--line:#252c42;--accent:#5968d8;--opacity:.8;--scale:1}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;background:var(--bg);color:#f3f4f6;font-family:Inter,system-ui,Arial}button{touch-action:manipulation}body.game-open{overflow:hidden}.header{background:linear-gradient(120deg,#202b70,#4656bd,#202b70)}.card{background:var(--card);border:1px solid var(--line);border-radius:18px}.btn{border:1px solid #ffffff20;border-radius:12px;padding:11px 14px;font-weight:700}.primary{background:#4656bd}.muted{background:#1b2030}.danger{background:#642b3a}#game{position:fixed;inset:0;z-index:20;background:#000;display:none}#game.active{display:flex;flex-direction:column}#stage{position:relative;background:#000;display:flex;align-items:center;justify-content:center;min-height:0;flex:1}#emulator{width:100%;height:100%;display:block;border:0;background:#000}#load-layer{position:absolute;inset:0;background:#000e;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;z-index:5}#error-layer{position:absolute;inset:0;background:#100d14;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;z-index:6}#controls{height:38vh;min-height:220px;max-height:380px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;background:#07080c}.pad{opacity:var(--opacity);transform:scale(var(--scale));touch-action:none}.key{width:54px;height:54px;border-radius:15px;background:linear-gradient(145deg,#343b54,#171c2b);border:1px solid #78809a66;color:white;font-weight:900;display:grid;place-items:center;user-select:none}.key.round{border-radius:50%;background:linear-gradient(145deg,#6746ad,#342064);width:64px;height:64px}.key.down{filter:brightness(1.6);transform:scale(.94);outline:2px solid #a5b4fc}.dpad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:54px 54px 54px;gap:2px}.dpad .empty{visibility:hidden}.topbar{height:48px;flex-shrink:0}.hidden{display:none!important}.spinner{width:42px;height:42px;border:4px solid #343b60;border-top-color:#8794ff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-#game.landscape{flex-direction:row}#game.landscape #stage{height:100%;width:100%}#game.landscape #controls{position:absolute;inset:0;height:100%;max-height:none;background:transparent;pointer-events:none;z-index:4;flex-direction:row;align-items:flex-end}#game.landscape #controls .pad{pointer-events:auto}#game.landscape #stage{padding-bottom:0}#game.landscape #emulator canvas{max-height:100vh}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10152d">
+  <title>My Boy! Web GBA</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
+
 <div id="home" class="min-h-screen">
-<header class="header px-4 py-4 shadow-lg"><div class="max-w-3xl mx-auto flex items-center justify-between"><div><h1 class="text-xl font-extrabold">My Boy! Web <span class="text-xs bg-amber-300 text-indigo-950 px-2 py-1 rounded-full">GBA</span></h1><p class="text-xs text-indigo-100/80 mt-1">Emulador Game Boy Advance</p></div><button class="btn bg-white/10" id="settingsHome">⚙️</button></div></header>
-<main class="max-w-3xl mx-auto p-4 space-y-5">
-<section class="card p-5"><h2 class="font-bold text-lg">Abrir jogo</h2><p class="text-sm text-gray-400 mt-1">Selecione uma ROM GBA do seu aparelho ou um ZIP contendo uma ROM.</p><div class="flex flex-wrap gap-2 mt-4"><label class="btn primary cursor-pointer">＋ Escolher ROM<input id="romFile" type="file" accept=".gba,.agb,.bin,.zip" hidden></label><button id="refresh" class="btn muted">↻ Atualizar biblioteca</button></div><p id="status" class="text-xs text-gray-500 mt-3">Aguardando seleção de jogo.</p></section>
-<section><div class="flex justify-between items-center mb-3"><h2 class="font-bold text-sm uppercase tracking-wider text-gray-400">Biblioteca neste navegador</h2><span id="count" class="text-xs text-gray-500">0 jogos</span></div><div id="library" class="space-y-2"></div></section>
-<section class="card p-4"><h3 class="font-bold text-sm text-indigo-300">Controles</h3><p class="text-xs text-gray-400 mt-2">Teclado: setas, Z (B), X (A), A (L), S (R), Enter (Start), Shift (Select). Também aceita controle USB ou Bluetooth compatível.</p></section>
-</main></div>
-<div id="game" aria-label="Tela do jogo">
-<div class="topbar flex items-center justify-between px-3 bg-black border-b border-white/10"><div class="flex items-center gap-2 min-w-0"><button id="back" class="btn muted !p-2">←</button><strong id="gameTitle" class="text-xs truncate">Jogo</strong></div><div class="flex gap-2"><button id="orientation" class="btn muted !p-2 text-xs">↔ Tela</button><button id="fullscreen" class="btn muted !p-2 text-xs">⛶</button></div></div>
-<div id="stage"><iframe id="emulator" title="Emulador Game Boy Advance" allow="autoplay; fullscreen; gamepad" referrerpolicy="no-referrer"></iframe><div id="load-layer"><div class="spinner mb-4"></div><strong id="loadTitle">Inicializando o emulador…</strong><p id="loadText" class="text-xs text-gray-400 mt-2 max-w-sm">Carregando o núcleo GBA e preparando a ROM.</p></div><div id="error-layer"><div class="text-3xl mb-3">⚠️</div><strong id="errorTitle">Não foi possível iniciar o jogo</strong><p id="errorText" class="text-sm text-gray-300 mt-2 max-w-md"></p><button id="retry" class="btn primary mt-5">Tentar novamente</button><button id="errorBack" class="btn muted mt-2">Voltar à biblioteca</button></div></div>
-<div id="controls"><div class="pad flex justify-between items-center"><button data-key="L" class="key">L</button><button data-key="R" class="key">R</button></div><div class="pad flex justify-between items-center"><div class="dpad" id="dpad"><span class="empty"></span><button data-key="UP" class="key">▲</button><span class="empty"></span><button data-key="LEFT" class="key">◀</button><span class="empty"></span><button data-key="RIGHT" class="key">▶</button><span class="empty"></span><button data-key="DOWN" class="key">▼</button><span class="empty"></span></div><div class="flex gap-3"><button data-key="B" class="key round">B</button><button data-key="A" class="key round">A</button></div></div><div class="pad flex justify-center gap-5"><button data-key="SELECT" class="key !w-20 !h-9 !rounded-full text-xs">SELECT</button><button data-key="START" class="key !w-20 !h-9 !rounded-full text-xs">START</button></div></div>
+  <header class="header px-4 py-4 shadow-lg">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-extrabold">
+          My Boy! Web
+          <span class="text-xs bg-amber-300 text-indigo-950 px-2 py-1 rounded-full">GBA</span>
+        </h1>
+        <p class="text-xs text-indigo-100/80 mt-1">Emulador Game Boy Advance</p>
+      </div>
+      <button class="btn bg-white/10" id="settingsHome">⚙️</button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto p-4 space-y-5">
+    <section class="card p-5">
+      <h2 class="font-bold text-lg">Abrir jogo</h2>
+      <p class="text-sm text-gray-400 mt-1">
+        Selecione uma ROM GBA do seu aparelho ou um ZIP contendo uma ROM.
+      </p>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <label class="btn primary cursor-pointer">
+          ＋ Escolher ROM
+          <input id="romFile" type="file" accept=".gba,.agb,.bin,.zip" hidden>
+        </label>
+        <button id="refresh" class="btn muted">↻ Atualizar biblioteca</button>
+      </div>
+      <p id="status" class="text-xs text-gray-500 mt-3">Aguardando seleção de jogo.</p>
+    </section>
+
+    <section>
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-bold text-sm uppercase tracking-wider text-gray-400">
+          Biblioteca neste navegador
+        </h2>
+        <span id="count" class="text-xs text-gray-500">0 jogos</span>
+      </div>
+      <div id="library" class="space-y-2"></div>
+    </section>
+
+    <section class="card p-4">
+      <h3 class="font-bold text-sm text-indigo-300">Controles</h3>
+      <p class="text-xs text-gray-400 mt-2">
+        Teclado: setas, Z (B), X (A), A (L), S (R),
+        Enter (Start), Shift (Select). Também aceita controle USB ou Bluetooth compatível.
+      </p>
+    </section>
+  </main>
 </div>
-<div id="settings" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4"><div class="card w-full max-w-sm p-5"><div class="flex justify-between"><h2 class="font-bold">Configurações</h2><button id="closeSettings" class="btn muted !p-2">✕</button></div><label class="block text-sm mt-5">Opacidade dos controles <span id="opacityLabel">80%</span><input id="opacity" type="range" min="20" max="100" value="80" class="w-full mt-2"></label><label class="block text-sm mt-4">Tamanho dos controles <span id="scaleLabel">100%</span><input id="scale" type="range" min="80" max="125" value="100" class="w-full mt-2"></label><p class="text-xs text-gray-500 mt-4">As configurações são salvas neste navegador.</p></div></div>
-<script>
-'use strict';
-const DB_NAME='MyBoyWebGBA_Rebuilt',DB_VERSION=1;
-const state={db:null,rom:null,romUrl:null,loader:null,loadingTimer:null,session:0,started:false,landscape:false,pressed:new Set(),polling:false};
-const $=id=>document.getElementById(id);
-const CORE_BASE='https://cdn.emulatorjs.org/stable/data/';
-const KEYMAP={UP:['ArrowUp','ArrowUp',38],DOWN:['ArrowDown','ArrowDown',40],LEFT:['ArrowLeft','ArrowLeft',37],RIGHT:['ArrowRight','ArrowRight',39],B:['z','KeyZ',90],A:['x','KeyX',88],L:['a','KeyA',65],R:['s','KeyS',83],START:['Enter','Enter',13],SELECT:['Shift','ShiftLeft',16]};
-function message(s){$('status').textContent=s}
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('roms'))db.createObjectStore('roms',{keyPath:'id'});if(!db.objectStoreNames.contains('saves'))db.createObjectStore('saves',{keyPath:'romId'});};req.onsuccess=()=>{state.db=req.result;resolve(state.db)};req.onerror=()=>reject(req.error);});}
-function store(name,mode,action){return new Promise((resolve,reject)=>{const tx=state.db.transaction(name,mode),req=action(tx.objectStore(name));if(req){req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)}else{tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)}})}
-const getRoms=()=>store('roms','readonly',s=>s.getAll());
-const putRom=rom=>store('roms','readwrite',s=>s.put(rom));
-const deleteRom=id=>store('roms','readwrite',s=>s.delete(id));
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function makeId(file,buffer){return `${file.name.toLowerCase()}_${buffer.byteLength}_${buffer.byteLength?new Uint8Array(buffer)[0]:0}`}
-async function renderLibrary(){const list=await getRoms();list.sort((a,b)=>(b.lastPlayed||0)-(a.lastPlayed||0));$('count').textContent=`${list.length} ${list.length===1?'jogo':'jogos'}`;if(!list.length){$('library').innerHTML='<div class="card p-6 text-center text-sm text-gray-500">Sua biblioteca está vazia. Carregue uma ROM para começar.</div>';return;}$('library').innerHTML=list.map(r=>`<article class="card p-3 flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-indigo-950 grid place-items-center font-black text-indigo-200">GBA</div><button class="flex-1 text-left min-w-0" data-open="${esc(r.id)}"><strong class="block text-sm truncate">${esc(r.name)}</strong><span class="text-xs text-gray-500">${(r.size/1048576).toFixed(2)} MB · ${r.lastPlayed?new Date(r.lastPlayed).toLocaleDateString('pt-BR'):'Nunca iniciado'}</span></button><button class="btn danger !p-2 text-xs" data-delete="${esc(r.id)}">Excluir</button></article>`).join('');}
-$('library').addEventListener('click',async e=>{const open=e.target.closest('[data-open]'),del=e.target.closest('[data-delete]');if(open)launchSaved(open.dataset.open);if(del&&confirm('Excluir esta ROM da biblioteca?')){await deleteRom(del.dataset.delete);await renderLibrary();}});
-async function readRom(file){let buffer=await file.arrayBuffer(),name=file.name;if(/\.zip$/i.test(file.name)){if(!window.JSZip)throw Error('O componente de leitura ZIP não foi carregado.');const zip=await JSZip.loadAsync(buffer);const entries=Object.values(zip.files).filter(x=>!x.dir&&/\.(gba|agb|bin)$/i.test(x.name));if(!entries.length)throw Error('O ZIP não contém arquivo .gba, .agb ou .bin.');if(entries.length>1)message(`ZIP contém ${entries.length} ROMs; será usada: ${entries[0].name}`);buffer=await entries[0].async('arraybuffer');name=entries[0].name.split('/').pop();}if(buffer.byteLength<0xC0)throw Error('O arquivo é pequeno demais para ser uma ROM GBA válida.');if(buffer.byteLength>64*1024*1024)throw Error('ROM maior que 64 MB.');return {id:makeId({name},buffer),name:name.replace(/\.(gba|agb|bin)$/i,''),fileName:name,data:buffer,size:buffer.byteLength,lastPlayed:Date.now()};}
-$('romFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{message(`Lendo ${f.name}…`);const rom=await readRom(f);await putRom(rom);await renderLibrary();message(`${rom.name} adicionado à biblioteca.`);await startGame(rom);}catch(err){console.error(err);message(err.message||'Falha ao abrir arquivo.');alert(err.message||'Falha ao abrir arquivo.');}finally{e.target.value='';}});
-async function launchSaved(id){const rom=(await getRoms()).find(x=>x.id===id);if(!rom){message('ROM não encontrada.');return;}rom.lastPlayed=Date.now();await putRom(rom);await renderLibrary();await startGame(rom);}
-function clearEngineGlobals(){for(const k of ['EJS_player','EJS_core','EJS_gameUrl','EJS_gameName','EJS_pathtodata','EJS_startOnLoaded','EJS_language','EJS_color','EJS_onGameStart','EJS_onLoad','EJS_onSaveState','EJS_emulator']){try{delete window[k]}catch{window[k]=undefined}}}
-function showError(title,detail){$('load-layer').classList.add('hidden');$('errorTitle').textContent=title;$('errorText').textContent=detail;$('error-layer').style.display='flex';}
-function stopSession(){state.session++;clearTimeout(state.loadingTimer);state.loadingTimer=null;state.started=false;state.polling=false;clearEngineGlobals();if(state.loader){state.loader.remove();state.loader=null;}if(state.romUrl){URL.revokeObjectURL(state.romUrl);state.romUrl=null;}state.pressed.forEach(k=>sendKey(k,false));state.pressed.clear();$('emulator').src='about:blank';}
-async function startGame(rom){
- stopSession();const session=state.session;state.rom=rom;state.started=false;
- $('home').classList.add('hidden');$('game').classList.add('active');document.body.classList.add('game-open');$('gameTitle').textContent=rom.name;
- $('load-layer').classList.remove('hidden');$('error-layer').style.display='none';$('loadTitle').textContent='Inicializando o núcleo GBA…';$('loadText').textContent='Preparando uma sessão isolada do EmulatorJS.';
- const bytes=rom.data instanceof ArrayBuffer?rom.data:rom.data.buffer.slice(rom.data.byteOffset,rom.data.byteOffset+rom.data.byteLength);
- state.romUrl=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
- const gameUrl=JSON.stringify(state.romUrl),gameName=JSON.stringify(rom.name),dataPath=JSON.stringify(CORE_BASE),sessionId=JSON.stringify(session);
- const frameDoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}#game{display:flex;align-items:center;justify-content:center}</style></head><body><div id="game"></div><script>
- window.EJS_player='#game';window.EJS_core='gba';window.EJS_gameName=${gameName};window.EJS_gameUrl=${gameUrl};window.EJS_pathtodata=${dataPath};window.EJS_startOnLoaded=true;window.EJS_language='pt-BR';window.EJS_color='#5968d8';
- // O Gamepad API pode ser bloqueado pela Permissions Policy do site hospedeiro.
- // Os controles físicos são lidos pela página principal; no iframe, evite a exceção do EmulatorJS.
- try{Object.defineProperty(navigator,'getGamepads',{configurable:true,value:function(){return []}})}catch(e){try{navigator.getGamepads=function(){return []}}catch(_){}}
- window.EJS_ready=function(){parent.postMessage({type:'MYBOY_EJS_READY',session:${sessionId}},'*')};
- window.EJS_onGameStart=function(){parent.postMessage({type:'MYBOY_EJS_STARTED',session:${sessionId}},'*')};
- var loader=document.createElement('script');loader.src=${JSON.stringify(CORE_BASE+'loader.js')};loader.async=true;loader.onerror=function(){parent.postMessage({type:'MYBOY_EJS_ERROR',session:${sessionId},message:'Não foi possível baixar o loader.js da CDN EmulatorJS.'},'*')};document.body.appendChild(loader);
- <\/script></body></html>`;
- const frame=$('emulator');frame.srcdoc=frameDoc;
- state.loadingTimer=setTimeout(()=>{if(session!==state.session||state.started)return;showError('O emulador não confirmou a inicialização','O EmulatorJS não confirmou o início do jogo após 45 segundos. Verifique a conexão com cdn.emulatorjs.org, bloqueadores de conteúdo e o Console do navegador (F12).');},45000);
-}
-window.addEventListener('message',event=>{const frame=$('emulator');if(event.source!==frame.contentWindow)return;const d=event.data||{};if(d.session!==state.session)return;if(d.type==='MYBOY_EJS_READY'){$('loadText').textContent='Núcleo carregado. Aguardando o jogo iniciar…';}else if(d.type==='MYBOY_EJS_STARTED'){state.started=true;clearTimeout(state.loadingTimer);$('load-layer').classList.add('hidden');$('error-layer').style.display='none';}else if(d.type==='MYBOY_EJS_ERROR'){clearTimeout(state.loadingTimer);showError('Falha ao carregar o EmulatorJS',d.message||'Erro ao carregar o núcleo.');}});
-$('retry').addEventListener('click',()=>{if(state.rom)startGame(state.rom)});
-function backHome(){stopSession();$('game').classList.remove('active');$('home').classList.remove('hidden');document.body.classList.remove('game-open');$('error-layer').style.display='none';$('load-layer').classList.remove('hidden');}
-$('back').addEventListener('click',backHome);$('errorBack').addEventListener('click',backHome);
-function sendKey(name,down){const map=KEYMAP[name];if(!map)return;const [key,code,keyCode]=map;const frame=$('emulator');try{const w=frame.contentWindow,d=frame.contentDocument;if(!w||!d)return;const frameEvent=new w.KeyboardEvent(down?'keydown':'keyup',{key,code,keyCode,which:keyCode,bubbles:true,cancelable:true});d.dispatchEvent(frameEvent);w.dispatchEvent(frameEvent);}catch(err){console.warn('Não foi possível enviar tecla ao emulador:',err)}}
-function press(name,on,el){if(on){if(state.pressed.has(name))return;state.pressed.add(name);}else{if(!state.pressed.has(name))return;state.pressed.delete(name);}if(el)el.classList.toggle('down',on);sendKey(name,on);}
-document.querySelectorAll('[data-key]').forEach(el=>{const k=el.dataset.key;el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);press(k,true,el)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{e.preventDefault();press(k,false,el)});});
-window.addEventListener('keydown',e=>{if(!$('game').classList.contains('active'))return;const code=e.code;const entry=Object.entries(KEYMAP).find(([k,v])=>v[1]===code||v[0]===e.key);if(entry){e.preventDefault();press(entry[0],true);}if(code==='Space'){e.preventDefault();}});window.addEventListener('keyup',e=>{const entry=Object.entries(KEYMAP).find(([k,v])=>v[1]===e.code||v[0]===e.key);if(entry)press(entry[0],false);});
-function pollGamepad(){if($('game').classList.contains('active')&&navigator.getGamepads){const gp=[...navigator.getGamepads()].find(Boolean);if(gp){const mapping={UP:gp.buttons[12]?.pressed||gp.axes[1]<-.45,DOWN:gp.buttons[13]?.pressed||gp.axes[1]>.45,LEFT:gp.buttons[14]?.pressed||gp.axes[0]<-.45,RIGHT:gp.buttons[15]?.pressed||gp.axes[0]>.45,B:gp.buttons[0]?.pressed||gp.buttons[1]?.pressed,A:gp.buttons[2]?.pressed||gp.buttons[3]?.pressed,L:gp.buttons[4]?.pressed,R:gp.buttons[5]?.pressed,SELECT:gp.buttons[8]?.pressed,START:gp.buttons[9]?.pressed};for(const [k,v] of Object.entries(mapping))press(k,!!v);}}requestAnimationFrame(pollGamepad)}requestAnimationFrame(pollGamepad);
-$('orientation').addEventListener('click',()=>{state.landscape=!state.landscape;$('game').classList.toggle('landscape',state.landscape);});$('fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.();});
-function settings(open){$('settings').classList.toggle('hidden',!open);$('settings').classList.toggle('flex',open)}$('settingsHome').addEventListener('click',()=>settings(true));$('closeSettings').addEventListener('click',()=>settings(false));$('settings').addEventListener('click',e=>{if(e.target===$('settings'))settings(false)});
-$('opacity').addEventListener('input',e=>{const v=+e.target.value;$('opacityLabel').textContent=v+'%';document.documentElement.style.setProperty('--opacity',v/100);localStorage.setItem('mb_opacity',v)});$('scale').addEventListener('input',e=>{const v=+e.target.value;$('scaleLabel').textContent=v+'%';document.documentElement.style.setProperty('--scale',v/100);localStorage.setItem('mb_scale',v)});
-$('refresh').addEventListener('click',renderLibrary);
-(async()=>{try{await openDB();const o=localStorage.getItem('mb_opacity')||80,s=localStorage.getItem('mb_scale')||100;$('opacity').value=o;$('opacityLabel').textContent=o+'%';document.documentElement.style.setProperty('--opacity',o/100);$('scale').value=s;$('scaleLabel').textContent=s+'%';document.documentElement.style.setProperty('--scale',s/100);await renderLibrary();}catch(e){console.error(e);message('Não foi possível inicializar o armazenamento local: '+e.message);}})();
-</script>
-</body></html>
+
+<div id="game" aria-label="Tela do jogo">
+  <div class="topbar flex items-center justify-between px-3 bg-black border-b border-white/10">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="back" class="btn muted !p-2">←</button>
+      <strong id="gameTitle" class="text-xs truncate">Jogo</strong>
+    </div>
+    <div class="flex gap-2">
+      <button id="orientation" class="btn muted !p-2 text-xs">↔ Tela</button>
+      <button id="fullscreen" class="btn muted !p-2 text-xs">⛶</button>
+    </div>
+  </div>
+
+  <div id="stage">
+    <iframe
+      id="emulator"
+      title="Emulador Game Boy Advance"
+      allow="autoplay; fullscreen; gamepad"
+      referrerpolicy="no-referrer">
+    </iframe>
+
+    <div id="load-layer">
+      <div class="spinner mb-4"></div>
+      <strong id="loadTitle">Inicializando o emulador…</strong>
+      <p id="loadText" class="text-xs text-gray-400 mt-2 max-w-sm">
+        Carregando o núcleo GBA e preparando a ROM.
+      </p>
+    </div>
+
+    <div id="error-layer">
+      <div class="text-3xl mb-3">⚠️</div>
+      <strong id="errorTitle">Não foi possível iniciar o jogo</strong>
+      <p id="errorText" class="text-sm text-gray-300 mt-2 max-w-md"></p>
+      <button id="retry" class="btn primary mt-5">Tentar novamente</button>
+      <button id="errorBack" class="btn muted mt-2">Voltar à biblioteca</button>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div class="pad flex justify-between items-center">
+      <button data-key="L" class="key">L</button>
+      <button data-key="R" class="key">R</button>
+    </div>
+
+    <div class="pad flex justify-between items-center">
+      <div class="dpad" id="dpad">
+        <span class="empty"></span>
+        <button data-key="UP" class="key">▲</button>
+        <span class="empty"></span>
+        <button data-key="LEFT" class="key">◀</button>
+        <span class="empty"></span>
+        <button data-key="RIGHT" class="key">▶</button>
+        <span class="empty"></span>
+        <button data-key="DOWN" class="key">▼</button>
+        <span class="empty"></span>
+      </div>
+
+      <div class="flex gap-3">
+        <button data-key="B" class="key round">B</button>
+        <button data-key="A" class="key round">A</button>
+      </div>
+    </div>
+
+    <div class="pad flex justify-center gap-5">
+      <button data-key="SELECT" class="key !w-20 !h-9 !rounded-full text-xs">SELECT</button>
+      <button data-key="START" class="key !w-20 !h-9 !rounded-full text-xs">START</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
+  <div class="card w-full max-w-sm p-5">
+    <div class="flex justify-between">
+      <h2 class="font-bold">Configurações</h2>
+      <button id="closeSettings" class="btn muted !p-2">✕</button>
+    </div>
+
+    <label class="block text-sm mt-5">
+      Opacidade dos controles <span id="opacityLabel">80%</span>
+      <input id="opacity" type="range" min="20" max="100" value="80" class="w-full mt-2">
+    </label>
+
+    <label class="block text-sm mt-4">
+      Tamanho dos controles <span id="scaleLabel">100%</span>
+      <input id="scale" type="range" min="80" max="125" value="100" class="w-full mt-2">
+    </label>
+
+    <p class="text-xs text-gray-500 mt-4">
+      As configurações são salvas neste navegador.
+    </p>
+  </div>
+</div>
+
+</body>
+</html>
