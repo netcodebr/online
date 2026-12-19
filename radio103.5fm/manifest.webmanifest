@@ -1,8 +1,8 @@
 {
   "id": "/radio-1035",
-  "name": "Nova Verde Vale FM",
-  "short_name": "Nova Verde",
-  "description": "Nova Verde Vale FM 103.5, Vale do Ribeira e região, ao vivo.",
+  "name": "Minhas rádios",
+  "short_name": "Rádios",
+  "description": "Nova Verde Vale FM, Rádio Ilha FM e Caipirona FM, ao vivo.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f2e20",

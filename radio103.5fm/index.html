@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Nova Verde Vale FM 103.5</title>
-  <meta name="description" content="Nova Verde Vale FM 103.5, Vale do Ribeira e região, ao vivo.">
+  <title>Minhas rádios</title>
+  <meta name="description" content="Minhas rádios: Nova Verde Vale FM, Rádio Ilha FM e Caipirona FM, ao vivo.">
   <meta name="theme-color" content="#0f2e20">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-512.png">
@@ -17,28 +17,20 @@
 <body>
 <main>
   <header>
-    <img class="logo" src="icons/logo.png" alt="Logo da Nova Verde Vale FM">
-    <h1>Nova Verde Vale FM</h1>
-    <p class="regiao">103.5 FM, Vale do Ribeira e região</p>
+    <h1 id="saudacao">Olá</h1>
+    <p>O que você quer ouvir?</p>
   </header>
-
-  <button id="btn" class="grande" aria-label="Ouvir a rádio">
-    <svg id="iPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-    <svg id="iPause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
-  </button>
-  <p id="acao" class="acao">Toque para ouvir</p>
+  <ul id="radios" class="radios"></ul>
   <p id="estado" class="estado" role="status"></p>
-
   <div id="volume" class="volume">
-    <button id="menos" aria-label="Diminuir o volume">−</button>
-    <div id="barras" aria-hidden="true"></div>
-    <button id="mais" aria-label="Aumentar o volume">+</button>
+    <span class="rotulo">Volume</span>
+    <div class="linha">
+      <button id="menos" aria-label="Diminuir o volume">−</button>
+      <div id="barras" aria-hidden="true"></div>
+      <button id="mais" aria-label="Aumentar o volume">+</button>
+    </div>
   </div>
 </main>
-
 <script src="script.js"></script>
-<script>
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("service-worker.js").catch(() => {});
-</script>
 </body>
 </html>
