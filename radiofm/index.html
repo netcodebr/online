@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Ouça rádios FM brasileiras ao vivo.">
+  <title>Rádios FM Brasil</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="marca">
+      <img src="icons/icon-192.png" class="logo" alt="Rádios FM Brasil">
+      <div>
+        <h1>Rádios FM Brasil</h1>
+        <p>Sua programação favorita, ao vivo</p>
+      </div>
+    </div>
+    <span class="selo-live">● RÁDIO ONLINE</span>
+  </header>
+
+  <main>
+    <section class="player">
+      <div class="radio-info">
+        <div class="dial">
+          <div class="escala" id="escala"></div>
+          <div class="agulha" id="agulha"></div>
+          <div class="dial-centro">
+            <span id="frequencia">98.5</span>
+            <small>FM</small>
+          </div>
+        </div>
+
+        <div class="estacao-info">
+          <span class="etiqueta">ESTAÇÃO SELECIONADA</span>
+          <h2 id="nome">Metropolitana FM 98.5</h2>
+          <p id="sub">São Paulo • ao vivo</p>
+          <p id="estado">Pronto para reproduzir</p>
+        </div>
+      </div>
+
+      <div class="controles">
+        <button id="btnFav" class="btn-fav" type="button" aria-label="Favoritar" aria-pressed="false">★</button>
+        <button id="btnPlay" class="btn-play" type="button" aria-label="Tocar">▶</button>
+      </div>
+
+      <div class="volume-controle">
+        <label for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="1">
+        <span id="volumeValor">100%</span>
+      </div>
+
+      <div class="timer-controle">
+        <label for="sono">Desligamento automático</label>
+        <select id="sono">
+          <option value="0">Desativado</option>
+          <option value="15">15 minutos</option>
+          <option value="30">30 minutos</option>
+          <option value="45">45 minutos</option>
+          <option value="60">1 hora</option>
+          <option value="90">1 hora e meia</option>
+          <option value="120">2 horas</option>
+        </select>
+      </div>
+
+      <div id="agora" class="agora">
+        <span class="ponto"></span>
+        <span>Player pronto</span>
+      </div>
+
+      <audio id="audio" preload="none"></audio>
+    </section>
+
+    <section class="atalhos-section">
+      <h2>Rádios em destaque</h2>
+      <div id="atalhos" class="atalhos"></div>
+    </section>
+
+    <section class="catalogo">
+      <div class="catalogo-titulo">
+        <h2>Estações de rádio</h2>
+        <span id="contador">Carregando...</span>
+      </div>
+
+      <div class="abas" role="tablist">
+        <button type="button" class="on" data-aba="todas" aria-selected="true">Todas</button>
+        <button type="button" data-aba="favs" aria-selected="false">
+          Favoritas <span id="nFav"></span>
+        </button>
+      </div>
+
+      <div class="filtros">
+        <input
+          id="busca"
+          type="search"
+          placeholder="Buscar rádio por nome..."
+          autocomplete="off"
+        >
+
+        <select id="uf">
+          <option value="">Todos os estados</option>
+          <option value="Acre">Acre</option>
+          <option value="Alagoas">Alagoas</option>
+          <option value="Amapá">Amapá</option>
+          <option value="Amazonas">Amazonas</option>
+          <option value="Bahia">Bahia</option>
+          <option value="Ceará">Ceará</option>
+          <option value="Distrito Federal">Distrito Federal</option>
+          <option value="Espírito Santo">Espírito Santo</option>
+          <option value="Goiás">Goiás</option>
+          <option value="Maranhão">Maranhão</option>
+          <option value="Mato Grosso">Mato Grosso</option>
+          <option value="Mato Grosso do Sul">Mato Grosso do Sul</option>
+          <option value="Minas Gerais">Minas Gerais</option>
+          <option value="Pará">Pará</option>
+          <option value="Paraíba">Paraíba</option>
+          <option value="Paraná">Paraná</option>
+          <option value="Pernambuco">Pernambuco</option>
+          <option value="Piauí">Piauí</option>
+          <option value="Rio de Janeiro">Rio de Janeiro</option>
+          <option value="Rio Grande do Norte">Rio Grande do Norte</option>
+          <option value="Rio Grande do Sul">Rio Grande do Sul</option>
+          <option value="Rondônia">Rondônia</option>
+          <option value="Roraima">Roraima</option>
+          <option value="Santa Catarina">Santa Catarina</option>
+          <option value="São Paulo">São Paulo</option>
+          <option value="Sergipe">Sergipe</option>
+          <option value="Tocantins">Tocantins</option>
+        </select>
+      </div>
+
+      <ul id="lista" class="lista-radios">
+        <li class="vazio">Carregando estações...</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Rádios FM Brasil • Feito para ouvir música e informação.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
