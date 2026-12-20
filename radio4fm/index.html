@@ -1,1 +1,36 @@
-
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Minhas rádios</title>
+  <meta name="description" content="Minhas rádios: Nova Verde Vale FM, Rádio Ilha FM e Caipirona FM, ao vivo.">
+  <meta name="theme-color" content="#0f2e20">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-512.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="saudacao">Olá</h1>
+    <p>O que você quer ouvir?</p>
+  </header>
+  <ul id="radios" class="radios"></ul>
+  <p id="estado" class="estado" role="status"></p>
+  <div id="volume" class="volume">
+    <span class="rotulo">Volume</span>
+    <div class="linha">
+      <button id="menos" aria-label="Diminuir o volume">−</button>
+      <div id="barras" aria-hidden="true"></div>
+      <button id="mais" aria-label="Aumentar o volume">+</button>
+    </div>
+  </div>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
