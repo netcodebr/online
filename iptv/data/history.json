@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-20T12:03:51.802676+00:00",
+    "sources": 12,
+    "channels": 10554,
+    "online": 416,
+    "categories": 192,
+    "duration_seconds": 561.86
+  },
+  {
     "date": "2026-12-19T11:57:07.766501+00:00",
     "sources": 12,
     "channels": 10575,
