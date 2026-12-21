@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  Conversor PDF para PPTX - v2.2.2
+  Autor: Nelson Ferreira
+  GitHub: https://github.com/netcodebr/
+  Descrição: Conversor local (client-side) de arquivos PDF para PPTX.
+
+  Bibliotecas:
+  - PDF.js (Mozilla) - Apache 2.0
+  - PptxGenJS (Brent Ely) - MIT
+  =====================================================================
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Nelson Ferreira" />
+  <meta name="description" content="Conversor de PDF para PowerPoint (PPTX) 100% local no navegador." />
+  <title>Conversor PDF para PPTX</title>
+
+  <meta name="theme-color" content="#004aad" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="72x72" href="./icons/icon-72.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script defer src="./script.js"></script>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Conversor PDF para PPTX</h1>
+    <p class="subtitle">Converta PDFs em apresentações PowerPoint 100% localmente no navegador.</p>
+
+    <label class="drop-zone" id="dropZone">
+      <input type="file" id="pdfInput" accept="application/pdf,.pdf" />
+      <span class="drop-icon">📄</span>
+      <div class="drop-text">Clique para selecionar ou arraste o PDF aqui</div>
+      <div class="drop-hint">Seus arquivos não saem do seu dispositivo</div>
+    </label>
+
+    <div class="file-info" id="fileInfo">
+      <span class="file-name" id="fileName"></span>
+      <span id="fileMeta"></span>
+    </div>
+
+    <div class="password-box" id="passwordBox">
+      <label for="pdfPassword">Este PDF está protegido por senha:</label>
+      <div class="password-row">
+        <input type="password" id="pdfPassword" placeholder="Digite a senha do PDF" />
+        <button type="button" id="unlockBtn">Desbloquear</button>
+      </div>
+    </div>
+
+    <div class="options">
+      <div class="field">
+        <label for="modeSelect">Modo de Conversão</label>
+        <select id="modeSelect">
+          <option value="hybrid" selected>Híbrido (Imagens + Texto Editável)</option>
+          <option value="objects">Objetos Soltos (Imagens Movíveis + Texto)</option>
+          <option value="image">Imagem (Fidelidade 100%)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="aspectSelect">Proporção do Slide</label>
+        <select id="aspectSelect">
+          <option value="pdf" selected>Original do PDF</option>
+          <option value="16x9">Widescreen (16:9)</option>
+          <option value="4x3">Padrão (4:3)</option>
+        </select>
+      </div>
+
+      <div class="mode-hint" id="modeHint">
+        <strong>Híbrido:</strong> Mantém fotos, gráficos, tabelas e fundos no slide e cria caixas de texto editáveis com as cores originais por cima.
+      </div>
+
+      <div class="field">
+        <label for="qualitySelect">Qualidade da Imagem</label>
+        <select id="qualitySelect">
+          <option value="1.5">Padrão (mais rápido)</option>
+          <option value="2" selected>Alta (recomendado)</option>
+          <option value="3">Máxima (arquivo maior)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="formatSelect">Formato da Imagem</label>
+        <select id="formatSelect">
+          <option value="image/jpeg" selected>JPEG (mais leve)</option>
+          <option value="image/png">PNG (sem perdas)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="pageRangeInput">Páginas (vazio = todas)</label>
+        <input type="text" id="pageRangeInput" placeholder="Ex: 1-3, 5, 8-10" />
+      </div>
+
+      <div class="field">
+        <label for="outputNameInput">Nome do arquivo final</label>
+        <input type="text" id="outputNameInput" placeholder="apresentacao.pptx" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="notesCheck" checked />
+        <span>Incluir texto extraído nas <strong>Notas do Apresentador</strong> (permite copiar/pesquisar texto)</span>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="convertBtn" disabled>Converter para PPTX</button>
+      <button class="btn-cancel" id="cancelBtn" type="button">Cancelar</button>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="status-text" id="statusText">Preparando...</div>
+    </div>
+
+    <div class="preview-wrap" id="previewWrap">
+      <div class="preview-label" id="previewLabel">Pré-visualização</div>
+      <canvas id="previewCanvas"></canvas>
+    </div>
+
+    <footer class="footer">
+      Desenvolvido por <strong>Nelson Ferreira</strong> •
+      <a href="https://github.com/netcodebr/" target="_blank" rel="noopener">GitHub</a> • v2.2.2 •
+      <button type="button" class="link-btn" id="checkUpdateBtn">Verificar atualização</button>
+    </footer>
+  </div>
+
+  <div class="update-banner" id="updateBanner">
+    <span id="updateText">Nova versão disponível!</span>
+    <button type="button" id="reloadNowBtn" style="display:none;">Atualizar</button>
+  </div>
+</body>
+</html>
