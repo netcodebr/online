@@ -1,0 +1,1295 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080f1c">
+<meta name="description" content="Ciclocomputador GPS profissional para bicicleta">
+
+<title>CicloGPS Pro</title>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  --bg: #080f1c;
+  --panel: #121e30;
+  --panel2: #19283c;
+  --text: #f1f5f9;
+  --muted: #91a2b8;
+  --blue: #16a5e8;
+  --green: #22c55e;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --border: #25364d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  padding-bottom: 30px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, Arial, sans-serif;
+}
+
+.app {
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 4px 18px;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.brand span {
+  color: var(--blue);
+}
+
+.gps-indicator {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-right: 5px;
+}
+
+.dot.active {
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+.speed-card {
+  background: linear-gradient(145deg,#17283d,#0e1929);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0 10px 30px #0004;
+}
+
+.speed-label {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.speed-number {
+  font-size: clamp(88px, 23vw, 126px);
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: -6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-unit {
+  color: var(--blue);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.speed-bar {
+  height: 7px;
+  border-radius: 10px;
+  background: #29384d;
+  overflow: hidden;
+  margin-top: 17px;
+}
+
+.speed-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,var(--green),var(--orange),var(--red));
+  transition: width .3s;
+}
+
+.speed-footer {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+}
+
+.stat-value {
+  font-size: clamp(25px,7vw,34px);
+  font-weight: 850;
+  margin-top: 5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-unit {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.blue { color: var(--blue); }
+.green { color: var(--green); }
+.orange { color: var(--orange); }
+
+.timer-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 15px;
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timer-value {
+  font-size: 30px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 22px 2px 10px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin-top: 15px;
+}
+
+button {
+  padding: 14px 5px;
+  border: 0;
+  border-radius: 12px;
+  color: white;
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.start {
+  background: #15803d;
+}
+
+.pause {
+  background: #b45309;
+}
+
+.finish {
+  background: #b91c1c;
+}
+
+.secondary {
+  background: #26374d;
+}
+
+#map {
+  width: 100%;
+  height: 350px;
+  border-radius: 17px;
+  border: 1px solid var(--border);
+  background: #172235;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.map-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 2px;
+}
+
+.map-controls label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--blue);
+}
+
+.settings {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.settings-row:last-child {
+  margin-bottom: 0;
+}
+
+input[type="number"] {
+  width: 85px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: white;
+  padding: 9px;
+  font-size: 15px;
+}
+
+.gps-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.info {
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.info strong {
+  display: block;
+  color: white;
+  font-size: 19px;
+  margin-top: 4px;
+}
+
+.message {
+  margin-top: 12px;
+  background: #14243a;
+  border-radius: 10px;
+  padding: 11px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.footer {
+  color: #64748b;
+  text-align: center;
+  font-size: 11px;
+  margin: 22px 0 5px;
+}
+
+.leaflet-container {
+  font-family: system-ui,sans-serif;
+}
+
+@media (max-width: 360px) {
+  .stat { padding: 10px; }
+  .stat-value { font-size: 25px; }
+  .controls button { font-size: 11px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="brand">🚴 CICLO<span>GPS</span> PRO</div>
+  <div class="gps-indicator">
+    <span class="dot" id="gpsDot"></span>
+    <span id="gpsLabel">GPS DESLIGADO</span>
+  </div>
+</header>
+
+<!-- VELOCIDADE -->
+<div class="speed-card">
+
+  <div class="speed-label">VELOCIDADE ATUAL</div>
+
+  <div class="speed-number" id="speed">0.0</div>
+
+  <div class="speed-unit">KM/H</div>
+
+  <div class="speed-bar">
+    <div class="speed-fill" id="speedFill"></div>
+  </div>
+
+  <div class="speed-footer">
+    <span>0 km/h</span>
+    <span>Limite visual: <span id="scaleLimit">60</span> km/h</span>
+  </div>
+
+</div>
+
+<!-- ESTATÍSTICAS -->
+<div class="stats">
+
+  <div class="stat">
+    <div class="stat-label">DISTÂNCIA</div>
+    <div class="stat-value blue">
+      <span id="distance">0.00</span>
+      <span class="stat-unit">km</span>
+    </div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">VELOCIDADE MÉDIA</div>
+    <div class="stat-value green">
+      <span id="average">0.0</span>
+      <span class="stat-unit">km/h</span>
+    </div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">VELOCIDADE MÁXIMA</div>
+    <div class="stat-value orange">
+      <span id="maximum">0.0</span>
+      <span class="stat-unit">km/h</span>
+    </div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">MÉDIA EM MOVIMENTO</div>
+    <div class="stat-value">
+      <span id="movingAverage">0.0</span>
+      <span class="stat-unit">km/h</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- TEMPO -->
+<div class="timer-card">
+  <div>
+    <div class="timer-label">TEMPO TOTAL DO PEDAL</div>
+    <div class="timer-value" id="timer">00:00:00</div>
+  </div>
+
+  <div style="text-align:right">
+    <div class="timer-label">TEMPO EM MOVIMENTO</div>
+    <div class="timer-value" id="movingTimer"
+      style="font-size:23px">00:00:00</div>
+  </div>
+</div>
+
+<!-- CONTROLES -->
+<div class="controls">
+  <button class="start" id="startBtn">▶ INICIAR</button>
+  <button class="pause" id="pauseBtn" disabled>Ⅱ PAUSAR</button>
+  <button class="finish" id="finishBtn" disabled>■ FINALIZAR</button>
+</div>
+
+<!-- MAPA -->
+<div class="section-title">📍 MAPA DO PERCURSO</div>
+
+<div id="map"></div>
+
+<div class="map-controls">
+  <label>
+    <input type="checkbox" id="followMap" checked>
+    Acompanhar localização
+  </label>
+
+  <button class="secondary" id="centerBtn"
+    style="padding:9px 12px">
+    ◎ Centralizar
+  </button>
+</div>
+
+<div class="gps-info">
+
+  <div class="info">
+    PRECISÃO GPS
+    <strong id="accuracy">-- m</strong>
+  </div>
+
+  <div class="info">
+    ALTITUDE
+    <strong id="altitude">-- m</strong>
+  </div>
+
+  <div class="info">
+    COORDENADA LATITUDE
+    <strong id="latitude">--</strong>
+  </div>
+
+  <div class="info">
+    COORDENADA LONGITUDE
+    <strong id="longitude">--</strong>
+  </div>
+
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="section-title">⚙️ CONFIGURAÇÕES</div>
+
+<div class="settings">
+
+  <div class="settings-row">
+    <label for="speedLimit">
+      Alerta de velocidade máxima
+    </label>
+
+    <input type="number" id="speedLimit"
+      value="40" min="5" max="150">
+  </div>
+
+  <div class="settings-row">
+    <label for="alertEnabled">
+      Ativar alerta sonoro e vibração
+    </label>
+
+    <input type="checkbox" id="alertEnabled" checked>
+  </div>
+
+  <div class="settings-row">
+    <label for="soundEnabled">
+      Ativar som
+    </label>
+
+    <input type="checkbox" id="soundEnabled" checked>
+  </div>
+
+</div>
+
+<div class="message" id="message">
+  Aguardando início do pedal. Ative o GPS para começar.
+</div>
+
+<div class="controls">
+  <button class="secondary" id="resetBtn"
+    style="grid-column:1/-1">
+    ↻ NOVO PEDAL / ZERAR DADOS
+  </button>
+</div>
+
+<div class="footer">
+  CICLOGPS PRO • CICLOCOMPUTADOR GPS
+  <br>
+  Dados estimados pelo GPS do aparelho.
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ==========================================
+// CICLOGPS PRO
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+const MAX_DISPLAY = 60;
+
+let watchId = null;
+let map = null;
+let marker = null;
+let accuracyCircle = null;
+let route = null;
+let startMarker = null;
+let endMarker = null;
+
+let lastPosition = null;
+let currentPosition = null;
+
+let speed = 0;
+let maxSpeed = 0;
+let distance = 0;
+
+let movingMs = 0;
+let movingStart = null;
+
+let sessionStarted = false;
+let paused = false;
+let finished = false;
+
+let elapsedBefore = 0;
+let sessionStartTime = null;
+
+let timerInterval = null;
+let alertLastTime = 0;
+
+let audioContext = null;
+
+// ==========================================
+// TEMPO
+// ==========================================
+
+function formatTime(ms) {
+
+  const total = Math.floor(ms / 1000);
+
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+
+  return [
+    String(hours).padStart(2,"0"),
+    String(minutes).padStart(2,"0"),
+    String(seconds).padStart(2,"0")
+  ].join(":");
+}
+
+function getElapsed() {
+
+  if (!sessionStarted) return 0;
+
+  if (paused || finished) return elapsedBefore;
+
+  return elapsedBefore + (Date.now()-sessionStartTime);
+}
+
+function updateTimers() {
+
+  $("timer").textContent =
+    formatTime(getElapsed());
+
+  $("movingTimer").textContent =
+    formatTime(movingMs);
+}
+
+function startTimer() {
+
+  sessionStartTime = Date.now();
+
+  clearInterval(timerInterval);
+
+  timerInterval = setInterval(updateTimers,250);
+}
+
+function stopTimer() {
+
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+// ==========================================
+// DISTÂNCIA HAVERSINE
+// ==========================================
+
+function calculateDistance(a,b) {
+
+  const R = 6371000;
+  const rad = Math.PI/180;
+
+  const dLat = (b.lat-a.lat)*rad;
+  const dLon = (b.lon-a.lon)*rad;
+
+  const lat1 = a.lat*rad;
+  const lat2 = b.lat*rad;
+
+  const h =
+    Math.sin(dLat/2)**2 +
+    Math.cos(lat1)*Math.cos(lat2)*
+    Math.sin(dLon/2)**2;
+
+  return 2*R*Math.atan2(
+    Math.sqrt(h),
+    Math.sqrt(1-h)
+  );
+}
+
+// ==========================================
+// MÉDIAS
+// ==========================================
+
+function updateStats() {
+
+  const elapsed = getElapsed();
+
+  const average = elapsed > 0
+    ? distance / (elapsed/3600000)
+    : 0;
+
+  const movingAverage = movingMs > 0
+    ? distance / (movingMs/3600000)
+    : 0;
+
+  $("distance").textContent = distance.toFixed(2);
+
+  $("average").textContent = average.toFixed(1);
+
+  $("movingAverage").textContent =
+    movingAverage.toFixed(1);
+
+  $("maximum").textContent = maxSpeed.toFixed(1);
+
+  updateTimers();
+}
+
+// ==========================================
+// VELOCIDADE
+// ==========================================
+
+function updateSpeed(value) {
+
+  if (!Number.isFinite(value) || value < 0) return;
+
+  speed = Math.min(value,200);
+
+  if (speed > maxSpeed) {
+    maxSpeed = speed;
+  }
+
+  $("speed").textContent = speed.toFixed(1);
+
+  $("speedFill").style.width =
+    Math.min(100,speed/MAX_DISPLAY*100)+"%";
+
+  $("scaleLimit").textContent = MAX_DISPLAY;
+
+  $("maximum").textContent = maxSpeed.toFixed(1);
+
+  checkSpeedAlert();
+}
+
+// ==========================================
+// ALERTA
+// ==========================================
+
+function playBeep() {
+
+  if (!$("soundEnabled").checked) return;
+
+  try {
+
+    const AudioCtx =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioCtx) return;
+
+    if (!audioContext) {
+      audioContext = new AudioCtx();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.frequency.value = 880;
+    oscillator.type = "sine";
+
+    gain.gain.value = 0.12;
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+
+    oscillator.stop(audioContext.currentTime+0.25);
+
+  } catch(e) {
+    console.warn("Áudio indisponível",e);
+  }
+}
+
+function checkSpeedAlert() {
+
+  if (!$("alertEnabled").checked) return;
+
+  const limit = Number($("speedLimit").value);
+
+  if (!Number.isFinite(limit) || limit <= 0) return;
+
+  if (speed >= limit) {
+
+    const now = Date.now();
+
+    if (now-alertLastTime > 15000) {
+
+      alertLastTime = now;
+
+      $("message").textContent =
+        "⚠️ ATENÇÃO! Limite de velocidade ultrapassado!";
+
+      navigator.vibrate?.(180);
+
+      playBeep();
+    }
+  }
+}
+
+// ==========================================
+// MAPA
+// ==========================================
+
+function initializeMap(lat,lon) {
+
+  if (map || !window.L) return;
+
+  map = L.map("map",{
+    zoomControl:true
+  }).setView([lat,lon],17);
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom:19,
+      attribution:"© OpenStreetMap"
+    }
+  ).addTo(map);
+
+  route = L.polyline([],{
+    color:"#16a5e8",
+    weight:5,
+    opacity:.9
+  }).addTo(map);
+
+  marker = L.circleMarker([lat,lon],{
+    radius:9,
+    color:"#fff",
+    weight:3,
+    fillColor:"#16a5e8",
+    fillOpacity:1
+  }).addTo(map);
+
+  accuracyCircle = L.circle([lat,lon],{
+    radius:10,
+    color:"#16a5e8",
+    weight:1,
+    fillColor:"#16a5e8",
+    fillOpacity:.08
+  }).addTo(map);
+
+  marker.bindPopup("📍 Bicicleta");
+
+  map.invalidateSize();
+
+}
+
+function updateMap(lat,lon,accuracy) {
+
+  if (!window.L) {
+    $("message").textContent =
+      "GPS ativo. Biblioteca do mapa indisponível; verifique a internet.";
+    return;
+  }
+
+  initializeMap(lat,lon);
+
+  const point = [lat,lon];
+
+  marker.setLatLng(point);
+
+  accuracyCircle.setLatLng(point);
+  accuracyCircle.setRadius(accuracy);
+
+  if ($("followMap").checked) {
+    map.panTo(point);
+  }
+
+  const points = route.getLatLngs();
+
+  const previous = points[points.length-1];
+
+  if (!previous ||
+      map.distance(previous,point) >= 2) {
+
+    route.addLatLng(point);
+  }
+
+  if (!startMarker) {
+
+    startMarker = L.circleMarker(point,{
+      radius:7,
+      color:"#fff",
+      fillColor:"#22c55e",
+      fillOpacity:1,
+      weight:2
+    }).addTo(map).bindPopup("Início do pedal");
+  }
+
+  if (endMarker) {
+    endMarker.setLatLng(point);
+  } else {
+    endMarker = L.circleMarker(point,{
+      radius:7,
+      color:"#fff",
+      fillColor:"#ef4444",
+      fillOpacity:1,
+      weight:2
+    }).addTo(map).bindPopup("Última posição");
+  }
+
+}
+
+function centerMap() {
+
+  if (!map || !currentPosition) return;
+
+  map.setView([
+    currentPosition.lat,
+    currentPosition.lon
+  ],17);
+
+  $("followMap").checked = true;
+}
+
+// ==========================================
+// GPS
+// ==========================================
+
+function onPosition(position) {
+
+  if (paused || finished) return;
+
+  const c = position.coords;
+
+  const lat = c.latitude;
+  const lon = c.longitude;
+
+  const now = position.timestamp;
+
+  const accuracy = c.accuracy;
+
+  currentPosition = {lat,lon};
+
+  $("accuracy").textContent =
+    Number.isFinite(accuracy)
+    ? Math.round(accuracy)+" m"
+    : "-- m";
+
+  $("altitude").textContent =
+    Number.isFinite(c.altitude)
+    ? Math.round(c.altitude)+" m"
+    : "-- m";
+
+  $("latitude").textContent = lat.toFixed(6);
+  $("longitude").textContent = lon.toFixed(6);
+
+  $("gpsDot").classList.add("active");
+  $("gpsLabel").textContent = "GPS ATIVO";
+
+  $("message").textContent =
+    accuracy <= 25
+    ? "GPS funcionando normalmente. Bom pedal! 🚴"
+    : "GPS ativo, mas com precisão reduzida.";
+
+  // Só usa posições com precisão aceitável
+  if (accuracy > 35) {
+
+    lastPosition = null;
+    return;
+  }
+
+  let calculatedSpeed = null;
+
+  // Velocidade fornecida pelo GPS
+  if (Number.isFinite(c.speed) && c.speed >= 0) {
+
+    calculatedSpeed = c.speed*3.6;
+
+  }
+
+  // Calcula velocidade se o GPS não fornecer speed
+  if (lastPosition) {
+
+    const dt = (now-lastPosition.time)/1000;
+
+    if (dt > 0 && dt <= 10) {
+
+      const d = calculateDistance(
+        lastPosition,
+        {lat,lon}
+      );
+
+      // Filtra pequenos deslocamentos e saltos
+      if (d >= 2 && d < 100) {
+
+        if (calculatedSpeed === null) {
+          calculatedSpeed = d/dt*3.6;
+        }
+
+        // Soma distância somente com pontos confiáveis
+        distance += d/1000;
+
+        // Conta tempo em movimento
+        if (Number.isFinite(lastPosition.speed) &&
+            lastPosition.speed > 1.5) {
+          movingMs += Math.min(dt,10)*1000;
+        }
+
+      }
+
+    }
+  }
+
+  if (calculatedSpeed !== null) {
+
+    updateSpeed(calculatedSpeed);
+
+  } else {
+
+    // Não inventa velocidade quando o GPS não informa
+    updateSpeed(0);
+
+  }
+
+  lastPosition = {
+    lat,
+    lon,
+    time:now,
+    speed:calculatedSpeed ?? 0
+  };
+
+  updateMap(lat,lon,accuracy);
+
+  updateStats();
+}
+
+function onGPSError(error) {
+
+  const messages = {
+    1:"Permissão de localização negada.",
+    2:"Localização indisponível.",
+    3:"Tempo limite de localização excedido."
+  };
+
+  $("message").textContent =
+    "❌ "+(messages[error.code] || error.message);
+
+  $("gpsDot").classList.remove("active");
+  $("gpsLabel").textContent = "SEM SINAL GPS";
+
+  if (error.code === 1) {
+    stopGPS();
+  }
+}
+
+// ==========================================
+// INICIAR
+// ==========================================
+
+function startGPS() {
+
+  if (!navigator.geolocation) {
+    alert("Seu aparelho não oferece suporte ao GPS.");
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    alert("O GPS exige HTTPS ou localhost.");
+    return;
+  }
+
+  if (watchId !== null) return;
+
+  if (finished) return;
+
+  if (!sessionStarted) {
+
+    sessionStarted = true;
+    elapsedBefore = 0;
+    movingMs = 0;
+    distance = 0;
+    maxSpeed = 0;
+    finished = false;
+
+  }
+
+  paused = false;
+
+  startTimer();
+
+  watchId = navigator.geolocation.watchPosition(
+    onPosition,
+    onGPSError,
+    {
+      enableHighAccuracy:true,
+      maximumAge:1000,
+      timeout:20000
+    }
+  );
+
+  $("startBtn").disabled = true;
+  $("pauseBtn").disabled = false;
+  $("finishBtn").disabled = false;
+
+  $("message").textContent =
+    "Solicitando localização GPS...";
+
+  if (audioContext?.state === "suspended") {
+    audioContext.resume();
+  }
+}
+
+// ==========================================
+// PAUSAR
+// ==========================================
+
+function pauseGPS() {
+
+  if (!sessionStarted || paused || finished) return;
+
+  elapsedBefore = getElapsed();
+
+  paused = true;
+
+  stopTimer();
+
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+
+  speed = 0;
+  updateSpeed(0);
+
+  lastPosition = null;
+
+  $("gpsDot").classList.remove("active");
+  $("gpsLabel").textContent = "PAUSADO";
+
+  $("startBtn").disabled = false;
+  $("pauseBtn").disabled = true;
+
+  $("message").textContent =
+    "⏸ Pedal pausado. Clique em iniciar para continuar.";
+
+  updateStats();
+}
+
+// ==========================================
+// FINALIZAR
+// ==========================================
+
+function finishRide() {
+
+  if (!sessionStarted || finished) return;
+
+  if (!confirm("Deseja finalizar este pedal?")) return;
+
+  elapsedBefore = getElapsed();
+
+  finished = true;
+  paused = false;
+
+  stopTimer();
+
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+
+  speed = 0;
+  updateSpeed(0);
+
+  lastPosition = null;
+
+  $("gpsDot").classList.remove("active");
+  $("gpsLabel").textContent = "FINALIZADO";
+
+  $("startBtn").disabled = true;
+  $("pauseBtn").disabled = true;
+  $("finishBtn").disabled = true;
+
+  updateStats();
+
+  const average = elapsedBefore > 0
+    ? distance/(elapsedBefore/3600000)
+    : 0;
+
+  const summary =
+    "PEDAL FINALIZADO 🚴\n\n"+
+    "Distância: "+distance.toFixed(2)+" km\n"+
+    "Tempo: "+formatTime(elapsedBefore)+"\n"+
+    "Velocidade média: "+average.toFixed(1)+" km/h\n"+
+    "Velocidade máxima: "+maxSpeed.toFixed(1)+" km/h\n"+
+    "Média em movimento: "+
+    (movingMs > 0
+      ? (distance/(movingMs/3600000)).toFixed(1)
+      : "0.0")+" km/h";
+
+  $("message").textContent = summary.replace(/\n/g," • ");
+
+  alert(summary);
+}
+
+// ==========================================
+// NOVO PEDAL
+// ==========================================
+
+function resetRide() {
+
+  if (!confirm("Zerar todos os dados e começar um novo pedal?")) {
+    return;
+  }
+
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+
+  stopTimer();
+
+  speed = 0;
+  maxSpeed = 0;
+  distance = 0;
+
+  movingMs = 0;
+  elapsedBefore = 0;
+  sessionStartTime = null;
+
+  sessionStarted = false;
+  paused = false;
+  finished = false;
+
+  lastPosition = null;
+  currentPosition = null;
+
+  alertLastTime = 0;
+
+  $("speed").textContent = "0.0";
+  $("speedFill").style.width = "0%";
+
+  $("gpsDot").classList.remove("active");
+  $("gpsLabel").textContent = "GPS DESLIGADO";
+
+  $("accuracy").textContent = "-- m";
+  $("altitude").textContent = "-- m";
+  $("latitude").textContent = "--";
+  $("longitude").textContent = "--";
+
+  $("message").textContent =
+    "Novo pedal pronto. Clique em iniciar.";
+
+  if (route) {
+    route.setLatLngs([]);
+  }
+
+  if (startMarker) {
+    map.removeLayer(startMarker);
+    startMarker = null;
+  }
+
+  if (endMarker) {
+    map.removeLayer(endMarker);
+    endMarker = null;
+  }
+
+  if (marker) {
+    map.removeLayer(marker);
+    marker = null;
+  }
+
+  if (accuracyCircle) {
+    map.removeLayer(accuracyCircle);
+    accuracyCircle = null;
+  }
+
+  if (map) {
+    map.remove();
+    map = null;
+    route = null;
+  }
+
+  $("startBtn").disabled = false;
+  $("pauseBtn").disabled = true;
+  $("finishBtn").disabled = true;
+
+  updateStats();
+}
+
+// ==========================================
+// EVENTOS
+// ==========================================
+
+$("startBtn").addEventListener("click",startGPS);
+$("pauseBtn").addEventListener("click",pauseGPS);
+$("finishBtn").addEventListener("click",finishRide);
+$("resetBtn").addEventListener("click",resetRide);
+$("centerBtn").addEventListener("click",centerMap);
+
+// ==========================================
+// SERVICE WORKER
+// ==========================================
+
+if ("serviceWorker" in navigator) {
+
+  window.addEventListener("load",() => {
+
+    navigator.serviceWorker.register(
+      "./service-worker.js"
+    ).catch(error => {
+      console.error("Erro no Service Worker:",error);
+    });
+
+  });
+
+}
+
+updateStats();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+
+{
+  "name": "CicloGPS Pro - Ciclocomputador",
+  "short_name": "CicloGPS",
+  "description": "Ciclocomputador GPS profissional para bicicleta.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080f1c",
+  "theme_color": "#080f1c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
