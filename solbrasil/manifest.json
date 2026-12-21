@@ -1,0 +1,33 @@
+
+{
+  "id": "./",
+  "name": "SolBrasil — Nascer & Pôr do Sol",
+  "short_name": "SolBrasil",
+  "description": "Acompanhe os horários de nascer e pôr do sol em cidades brasileiras.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c1424",
+  "theme_color": "#101d39",
+  "categories": [
+    "weather",
+    "utilities",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/sun-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/sun-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

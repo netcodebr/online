@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="theme-color" content="#101a30">
+  <meta name="description" content="Consulte horários de nascer e pôr do sol em cidades brasileiras.">
+
+  <title>SolBrasil — Nascer & Pôr do Sol</title>
+
+  <link rel="icon" href="icons/sun-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="main.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+  <!-- CABEÇALHO -->
+
+  <header class="topbar">
+
+    <a href="./" class="brand">
+      <span class="brand-icon">☀</span>
+
+      <span class="brand-text">
+        <strong>SolBrasil</strong>
+        <small>O sol em cada lugar</small>
+      </span>
+    </a>
+
+    <div class="header-actions">
+
+      <span class="header-status" id="headerStatus">
+        <span class="status-dot"></span>
+        Verificando conexão
+      </span>
+
+      <button
+        class="theme-button"
+        id="temaBtn"
+        aria-label="Alternar tema"
+        title="Alternar tema"
+      >
+        ☾
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- HERO -->
+
+  <section class="hero">
+
+    <div class="hero-content">
+
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        ACOMPANHAMENTO SOLAR
+      </span>
+
+      <h1>
+        Cada dia começa<br>
+        com um <span>novo horizonte.</span>
+      </h1>
+
+      <p>
+        Descubra os horários do nascer e do pôr do sol
+        em qualquer cidade do Brasil.
+      </p>
+
+    </div>
+
+    <div class="hero-decoration" aria-hidden="true">
+      <div class="sun-glow"></div>
+      <div class="sun-circle"></div>
+      <div class="sun-horizon"></div>
+      <div class="sun-rays"></div>
+    </div>
+
+  </section>
+
+  <!-- PESQUISA -->
+
+  <section class="search-card">
+
+    <div class="search-heading">
+      <div>
+        <span class="section-kicker">LOCALIZAÇÃO</span>
+        <h2>Escolha sua cidade</h2>
+      </div>
+
+      <span class="location-icon">⌖</span>
+    </div>
+
+    <div class="search-area">
+
+      <div class="search-input-wrap">
+
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="text"
+          id="citySearch"
+          placeholder="Digite o nome de uma cidade..."
+          autocomplete="off"
+          aria-label="Pesquisar cidade"
+          aria-controls="suggestions"
+          aria-expanded="false"
+        >
+
+        <button id="clearSearch" class="clear-search" aria-label="Limpar pesquisa">
+          ×
+        </button>
+
+        <ul id="suggestions" class="suggestions"></ul>
+
+      </div>
+
+      <button id="atualizar" class="refresh-button">
+        <span class="refresh-icon">↻</span>
+        Atualizar
+      </button>
+
+    </div>
+
+    <div class="search-bottom">
+
+      <div class="recent-area">
+        <span class="recent-label">RECENTES</span>
+        <nav id="recentChips" class="chips" aria-label="Cidades recentes"></nav>
+      </div>
+
+      <button id="myLocation" class="location-button">
+        ⌖ Minha localização
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+
+  <main>
+
+    <div class="content-heading">
+
+      <div>
+        <span class="section-kicker">PREVISÃO SOLAR</span>
+        <h2 id="cityTitle">São Paulo</h2>
+        <p id="dateSubtitle">Carregando informações...</p>
+      </div>
+
+      <div class="update-info">
+        <span class="live-indicator"></span>
+        <span id="info">Preparando dados...</span>
+      </div>
+
+    </div>
+
+    <!-- DESTAQUES -->
+
+    <section class="highlight-grid">
+
+      <article class="highlight-card sunrise-card">
+
+        <div class="highlight-top">
+          <span class="highlight-label">NASCER DO SOL</span>
+          <span class="highlight-icon">🌅</span>
+        </div>
+
+        <div class="highlight-time" id="sunriseTime">--:--</div>
+
+        <p class="highlight-description">
+          O início de um novo dia
+        </p>
+
+        <div class="highlight-bottom">
+          <span>☀</span>
+          <span id="sunriseDate">Aguardando dados</span>
+        </div>
+
+      </article>
+
+      <article class="highlight-card sunset-card">
+
+        <div class="highlight-top">
+          <span class="highlight-label">PÔR DO SOL</span>
+          <span class="highlight-icon">🌇</span>
+        </div>
+
+        <div class="highlight-time" id="sunsetTime">--:--</div>
+
+        <p class="highlight-description">
+          O espetáculo do fim da tarde
+        </p>
+
+        <div class="highlight-bottom">
+          <span>🌙</span>
+          <span id="sunsetDate">Aguardando dados</span>
+        </div>
+
+      </article>
+
+      <article class="highlight-card duration-card">
+
+        <div class="highlight-top">
+          <span class="highlight-label">DURAÇÃO DO DIA</span>
+          <span class="highlight-icon">◷</span>
+        </div>
+
+        <div class="highlight-time" id="dayDuration">--</div>
+
+        <p class="highlight-description">
+          Tempo entre o nascer e o pôr do sol
+        </p>
+
+        <div class="highlight-bottom">
+          <span>⌁</span>
+          <span id="dayVariation">Luz natural</span>
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- TABELA -->
+
+    <section class="forecast-card">
+
+      <div class="forecast-heading">
+
+        <div>
+          <span class="section-kicker">ACOMPANHAMENTO</span>
+          <h2>Próximos 14 dias</h2>
+          <p>Confira a evolução dos horários solares.</p>
+        </div>
+
+        <span class="forecast-badge">14 DIAS</span>
+
+      </div>
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>DATA</th>
+              <th>NASCER</th>
+              <th>5 MIN ANTES</th>
+              <th>1 MIN ANTES</th>
+              <th>PÔR DO SOL</th>
+              <th>DURAÇÃO</th>
+            </tr>
+          </thead>
+
+          <tbody id="saida">
+            <tr>
+              <td colspan="6" class="loading-cell">
+                <span class="loading-spinner"></span>
+                Carregando horários solares...
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="table-footer">
+        <span>Todos os horários seguem o fuso horário local da cidade.</span>
+        <span id="tempoCache">—</span>
+      </div>
+
+    </section>
+
+    <!-- INFORMAÇÕES -->
+
+    <section class="info-grid">
+
+      <article class="info-card">
+        <span class="info-icon">🌎</span>
+        <div>
+          <strong>Dados geográficos</strong>
+          <p>Localização e fuso horário de cada cidade.</p>
+        </div>
+      </article>
+
+      <article class="info-card">
+        <span class="info-icon">⚡</span>
+        <div>
+          <strong>Atualização inteligente</strong>
+          <p>Dados atualizados com armazenamento local.</p>
+        </div>
+      </article>
+
+      <article class="info-card">
+        <span class="info-icon">📡</span>
+        <div>
+          <strong>Modo offline</strong>
+          <p>Consulte os últimos dados mesmo sem internet.</p>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ -->
+
+  <footer class="footer">
+
+    <div class="footer-brand">
+      <span>☀</span>
+      <strong>SolBrasil</strong>
+    </div>
+
+    <p>
+      Feito para acompanhar a beleza de cada amanhecer.
+    </p>
+
+    <small>
+      Dados: Open-Meteo Geocoding e Sunrise-Sunset API.
+    </small>
+
+  </footer>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
