@@ -1606,3 +1606,624 @@ footer small {
 .epg-player .epg { font-size: 13px; }
 .epg-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px clamp(14px, 3vw, 40px); font-size: 12px; color: var(--muted); }
 .nf-card-bottom { min-width: 0; }
+/* =====================================================
+   CORREÇÃO GERAL DE LAYOUT — BY NEL
+   RESPONSIVO / SEM VAZAMENTO HORIZONTAL
+===================================================== */
+
+/* Impede qualquer elemento de aumentar a largura da página */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+}
+
+.nf-app {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: clip;
+}
+
+.main-content {
+  width: 100%;
+  max-width: 1440px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 20px clamp(12px, 2.5vw, 30px) 40px;
+}
+
+.tab-content,
+.tab-content.active,
+.nf-section,
+.player-stage,
+.m3u-layout,
+.m3u-main,
+.hero-billboard,
+.hero-grid,
+.hero-content,
+.hero-visual {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* =====================================================
+   CABEÇALHO
+===================================================== */
+
+.nf-header {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: clamp(12px, 2.5vw, 30px);
+  gap: 12px;
+}
+
+.nf-header-left {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nf-header-right {
+  flex: 0 1 340px;
+  min-width: 0;
+}
+
+.nf-header-right .search-box {
+  width: 100%;
+  min-width: 0;
+}
+
+.main-navigation {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+/* =====================================================
+   HERO — DESTAQUE PRINCIPAL
+===================================================== */
+
+.hero-billboard {
+  width: 100%;
+  padding: clamp(16px, 3vw, 30px);
+}
+
+.hero-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(14px, 2vw, 26px);
+}
+
+.hero-content,
+.hero-visual {
+  min-width: 0;
+}
+
+.hero-title,
+.hero-desc {
+  overflow-wrap: anywhere;
+}
+
+.hero-logo-showcase {
+  width: 100%;
+  min-width: 0;
+}
+
+.hero-preview-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.hero-mini-card {
+  min-width: 0;
+}
+
+/* =====================================================
+   PLAYER
+===================================================== */
+
+.player-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
+  gap: 12px;
+  width: 100%;
+}
+
+.player-panel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.player-heading {
+  min-width: 0;
+}
+
+.player-title-group {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.player-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.player-actions button {
+  max-width: 100%;
+}
+
+.player-slot {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+}
+
+.zap-dock {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* =====================================================
+   FILEIRAS DE CANAIS
+===================================================== */
+
+.netflix-rows {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.nf-row,
+.nf-row-viewport {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nf-row-track {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-auto-columns: clamp(145px, 17vw, 205px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 4px;
+}
+
+.nf-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* =====================================================
+   GRADE DE CANAIS
+===================================================== */
+
+.channel-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, 165px), 1fr)
+  );
+}
+
+.channel-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* =====================================================
+   FILTROS
+===================================================== */
+
+.filter-bar {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.category-pills {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.category-list-inline {
+  display: contents;
+}
+
+.category-button {
+  max-width: 100%;
+}
+
+/* =====================================================
+   ÁREA M3U / M3U8
+===================================================== */
+
+.m3u-layout {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.m3u-main {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.m3u-player-panel,
+.import-panel,
+.m3u-channels-section {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.direct-stream,
+.input-group,
+.input-with-button {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.input-with-button input,
+.input-group input,
+.input-group textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.playlist-heading-row,
+.section-header {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.compact-search {
+  width: min(100%, 260px);
+  min-width: 0;
+}
+
+/* =====================================================
+   GUIA DE PROGRAMAÇÃO
+===================================================== */
+
+.epg-bar {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: clamp(12px, 2vw, 24px);
+}
+
+.epg-bar > * {
+  min-width: 0;
+}
+
+.epg-player {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* =====================================================
+   INFORMAÇÕES E RODAPÉ
+===================================================== */
+
+.info-panel,
+footer {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.info-panel > div:last-child {
+  min-width: 0;
+}
+
+/* =====================================================
+   TABLETS
+===================================================== */
+
+@media (max-width: 1050px) {
+
+  .player-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zap-dock {
+    max-height: 260px;
+  }
+
+  .zap-list {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, 180px), 1fr)
+    );
+  }
+
+  .m3u-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+
+}
+
+/* =====================================================
+   CELULARES E TELAS PEQUENAS
+===================================================== */
+
+@media (max-width: 768px) {
+
+  .nf-header {
+    position: sticky;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .nf-header-left {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .main-navigation {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .nav-button {
+    padding: 7px 10px;
+  }
+
+  .nf-header-right {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .main-content {
+    padding: 12px 12px 28px;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-billboard {
+    padding: 18px 14px;
+  }
+
+  .hero-title {
+    font-size: clamp(27px, 7vw, 38px);
+  }
+
+  .hero-desc {
+    font-size: 13px;
+  }
+
+  .hero-logo-showcase {
+    height: 85px;
+  }
+
+  .hero-preview-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .player-actions {
+    width: 100%;
+  }
+
+  .player-actions button {
+    flex: 0 1 auto;
+  }
+
+  .filter-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .category-pills {
+    width: 100%;
+  }
+
+  .view-switcher {
+    align-self: flex-end;
+  }
+
+  .nf-row-track {
+    grid-auto-columns: minmax(145px, 43vw);
+    grid-auto-columns: min(175px, 43vw);
+  }
+
+  .channel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .nf-card:hover {
+    transform: none;
+  }
+
+}
+
+/* =====================================================
+   CELULARES COMPACTOS
+===================================================== */
+
+@media (max-width: 480px) {
+
+  .brand-wordmark {
+    font-size: 25px;
+  }
+
+  .brand-sub {
+    font-size: 9px;
+  }
+
+  .hero-preview-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-buttons {
+    gap: 7px;
+  }
+
+  .nf-btn-play,
+  .nf-btn-secondary {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+
+  .player-panel,
+  .import-panel {
+    padding: 10px;
+  }
+
+  .player-heading h2 {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .player-actions {
+    gap: 5px;
+  }
+
+  .player-actions .secondary-button {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  .player-hint {
+    display: none;
+  }
+
+  .zap-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .channel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nf-card {
+    padding: 7px;
+  }
+
+  .nf-card-name {
+    font-size: 10px;
+  }
+
+  .nf-card-cat {
+    display: none;
+  }
+
+  .nf-row-track {
+    grid-auto-columns: min(155px, 44vw);
+  }
+
+  .import-tabs {
+    gap: 3px;
+  }
+
+  .import-tab-btn {
+    padding: 8px 3px;
+    font-size: 10px;
+  }
+
+  .section-header {
+    flex-wrap: wrap;
+  }
+
+  .compact-search {
+    width: 100%;
+  }
+
+}
+
+/* =====================================================
+   TELAS MUITO ESTREITAS
+===================================================== */
+
+@media (max-width: 350px) {
+
+  .main-content {
+    padding-inline: 8px;
+  }
+
+  .nf-header {
+    padding-inline: 8px;
+  }
+
+  .nav-button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+
+  .channel-grid {
+    gap: 5px;
+  }
+
+  .nf-card-bottom {
+    gap: 2px;
+  }
+
+  .nf-card-name {
+    font-size: 9px;
+  }
+
+  .hero-buttons > button {
+    max-width: 100%;
+  }
+
+}
+
+/* =====================================================
+   PROTEÇÃO FINAL CONTRA ELEMENTOS ESTOURADOS
+===================================================== */
+
+img,
+video,
+iframe,
+svg {
+  max-width: 100%;
+}
+
+input,
+textarea,
+select,
+button {
+  max-width: 100%;
+}
+
+.nf-card,
+.nf-row-track,
+.zap-list,
+.player-slot,
+.import-panel {
+  min-width: 0;
+}
