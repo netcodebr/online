@@ -1598,3 +1598,11 @@ footer small {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Guia de programação */
+.epg { display: block; position: relative; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; font-size: 11px; line-height: 1.5; color: var(--text-soft); text-align: left; }
+.epg-agora { color: #fff; padding-bottom: 4px; }
+.epg-agora::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: var(--p); background: var(--nf-red); }
+.epg-player { min-width: 0; padding: 0 14px; }
+.epg-player .epg { font-size: 13px; }
+.epg-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px clamp(14px, 3vw, 40px); font-size: 12px; color: var(--muted); }
+.nf-card-bottom { min-width: 0; }

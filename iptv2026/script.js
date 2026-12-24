@@ -127,6 +127,15 @@
   }
 
   function criarLogoCanal(canal) {
+    const el = montarLogoCanal(canal);
+    // marca o logo para o epg.js trocar pela imagem que vem no guia
+    if (!(canal.logo && validarEndereco(canal.logo))) {
+      el.dataset.logo = `${canal.slug || ""}|${canal.nome || ""}`;
+    }
+    return el;
+  }
+
+  function montarLogoCanal(canal) {
     const slug = (canal.slug || "").toLowerCase();
     const nome = canal.nome || "TV";
 
@@ -654,6 +663,8 @@
   function normalizarTexto(valor) {
     return String(valor || "")
       .trim()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLocaleLowerCase("pt-BR");
   }
 
@@ -862,6 +873,7 @@
       criarElemento("span", "nf-card-cat", canal.categoria || "TV")
     );
 
+    bottom.dataset.epg = `${canal.slug || ""}|${canal.nome}`;
     card.append(top, center, bottom);
 
     if (comBarraProgresso) {
@@ -919,6 +931,10 @@
   }
 
   function renderizarFileirasNetflix() {
+    const rolagem = {};
+    netflixRows.querySelectorAll(".nf-row").forEach(r => {
+      rolagem[r.querySelector(".nf-row-title").textContent] = r.querySelector(".nf-row-track").scrollLeft;
+    });
     netflixRows.innerHTML = "";
 
     const canaisRecentes = recentes
@@ -962,6 +978,10 @@
       });
       if (fila) netflixRows.appendChild(fila);
     });
+
+    netflixRows.querySelectorAll(".nf-row").forEach(r => {
+      r.querySelector(".nf-row-track").scrollLeft = rolagem[r.querySelector(".nf-row-title").textContent] || 0;
+    });
   }
 
   /* =====================================
@@ -989,6 +1009,7 @@
         criarElemento("small", "", canal.categoria || "TV")
       );
 
+      info.dataset.epg = `${canal.slug || ""}|${canal.nome}`;
       item.append(thumb, info);
       item.addEventListener("click", () => abrirCanal(canal));
       zapList.appendChild(item);
@@ -1118,6 +1139,7 @@
     currentLogoBadge.appendChild(criarLogoCanal(canal));
     currentTitle.textContent = canal.nome || "Canal";
     currentCategory.textContent = canal.categoria || "TV";
+    $("epg-player").dataset.epg = `${canal.slug || ""}|${canal.nome}`;
     favoriteButton.disabled = false;
 
     atualizarBotaoFavorito();
@@ -1532,6 +1554,7 @@
 
     playlistSelecionada = id;
     playlistAtual = playlist.canais || [];
+    limitePlaylist = 200;
     playlistSearch.value = "";
 
     renderizarSeletorPlaylists();
@@ -1638,6 +1661,8 @@
       .replace(/[^a-z0-9]/g, "");
   }
 
+  let limitePlaylist = 200;
+
   function renderizarPlaylist() {
     const termo = normalizarTexto(playlistSearch.value);
 
@@ -1663,7 +1688,7 @@
       return;
     }
 
-    filtrados.forEach(canal => {
+    filtrados.slice(0, limitePlaylist).forEach(canal => {
       const card = criarElemento("button", "nf-card");
       card.type = "button";
       card.dataset.cat = canal.grupo || "Outros";
@@ -1688,6 +1713,7 @@
         criarElemento("span", "nf-card-cat", canal.grupo)
       );
 
+      bottom.dataset.epg = `${canal.id || ""}|${canal.nome}`;
       card.append(top, center, bottom);
 
       card.addEventListener("click", () => {
@@ -1696,6 +1722,13 @@
 
       playlistList.appendChild(card);
     });
+
+    if (filtrados.length > limitePlaylist) {
+      const mais = criarElemento("button", "secondary-button", "Mostrar mais canais");
+      mais.type = "button";
+      mais.addEventListener("click", () => { limitePlaylist += 200; renderizarPlaylist(); });
+      playlistList.appendChild(mais);
+    }
   }
 
   playlistSearch.addEventListener("input", renderizarPlaylist);
@@ -1789,7 +1822,7 @@
 
     const suporteNativo = m3uVideo.canPlayType("application/vnd.apple.mpegurl");
 
-    if (suporteNativo) {
+    if (suporteNativo && !(window.Hls && Hls.isSupported()) || /\.mp4(\?|$)/i.test(endereco)) {
       m3uVideo.src = endereco;
       m3uVideo.play().catch(() => {
         m3uPlayerStatus.textContent = "Transmissão carregada. Pressione Play.";
@@ -1805,6 +1838,7 @@
       });
 
       hlsInstance = instancia;
+      let tentativas = 0;
       instancia.loadSource(endereco);
       instancia.attachMedia(m3uVideo);
 
@@ -1817,7 +1851,7 @@
       instancia.on(Hls.Events.ERROR, (event, data) => {
         if (!data.fatal) return;
 
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && ++tentativas <= 3) {
           m3uPlayerStatus.textContent =
             "Erro de rede. Confira a conexão, o endereço e as permissões CORS.";
           instancia.startLoad();

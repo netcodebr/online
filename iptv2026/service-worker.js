@@ -1,4 +1,4 @@
-const CACHE_NAME = "canais-by-nel-v5";
+const CACHE_NAME = "canais-by-nel-v10";
 
 const ARQUIVOS = [
   "./",
@@ -6,6 +6,8 @@ const ARQUIVOS = [
   "./style.css",
   "./links.js",
   "./script.js",
+  "./epg.js",
+  "./logos.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
@@ -56,17 +58,16 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // Rede primeiro: atualizações de CSS/JS chegam sem precisar limpar o cache
   event.respondWith(
-    caches.match(requisicao).then(cached => {
-      if (cached) return cached;
-
-      return fetch(requisicao).then(resposta => {
-        if (resposta && resposta.ok && resposta.type === "basic") {
+    fetch(requisicao)
+      .then(resposta => {
+        if (resposta.ok) {
           const copia = resposta.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(requisicao, copia));
         }
         return resposta;
-      });
-    })
+      })
+      .catch(() => caches.match(requisicao))
   );
 });
