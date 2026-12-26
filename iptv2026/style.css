@@ -2227,3 +2227,147 @@ button {
 .import-panel {
   min-width: 0;
 }
+/* =====================================================
+   LOGOS — MINIATURAS E MARCAS
+   Bloco no final do arquivo: sobrescreve as regras anteriores
+===================================================== */
+
+/* Regra geral para qualquer logo (miniatura ou marca) */
+.tile-logo-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+/* -----------------------------------------------------
+   CARDS COM MINIATURA (redecanaistv.id)
+   A miniatura ocupa o card inteiro, estilo Netflix,
+   com a legenda sobre um degradê escuro na parte de baixo.
+----------------------------------------------------- */
+.nf-card:has(img[src*="redecanaistv.id"]) {
+  padding: 0;
+  background: #000000;
+}
+
+.nf-card:has(img[src*="redecanaistv.id"]) .nf-card-center {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 0;
+  background: #000000;
+}
+
+.nf-card:has(img[src*="redecanaistv.id"]) .nf-card-center img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  filter: none;
+}
+
+.nf-card:has(img[src*="redecanaistv.id"]) .nf-card-top {
+  position: relative;
+  z-index: 2;
+  padding: 9px 11px 0;
+}
+
+.nf-card:has(img[src*="redecanaistv.id"]) .nf-card-bottom {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding: 22px 11px 9px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.92) 100%);
+}
+
+.nf-card:has(img[src*="redecanaistv.id"]) .nf-card-name {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* -----------------------------------------------------
+   HERO (destaque grande)
+----------------------------------------------------- */
+.hero-logo-showcase {
+  padding: 10px;
+}
+
+.hero-logo-showcase .tile-logo-img {
+  max-width: 260px;
+  max-height: 88px;
+  border-radius: 6px;
+}
+
+/* -----------------------------------------------------
+   HERO — MINI CARDS (destaques rápidos)
+----------------------------------------------------- */
+.hero-mini-card .tile-logo-img {
+  max-width: 86%;
+  max-height: 34px;
+  border-radius: 3px;
+}
+
+/* -----------------------------------------------------
+   BADGE DO PLAYER (canal em reprodução)
+----------------------------------------------------- */
+.player-logo-badge {
+  overflow: hidden;
+}
+
+.player-logo-badge .tile-logo-img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 3px;
+}
+
+/* -----------------------------------------------------
+   TROCA RÁPIDA (lista lateral)
+----------------------------------------------------- */
+.zap-thumb {
+  width: 64px;
+  height: 36px;
+  padding: 0;
+  overflow: hidden;
+  background: #000000;
+}
+
+.zap-thumb .tile-logo-img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 3px;
+}
+
+/* -----------------------------------------------------
+   AJUSTE PARA TELAS PEQUENAS
+----------------------------------------------------- */
+@media (max-width: 480px) {
+  .nf-card:has(img[src*="redecanaistv.id"]) .nf-card-bottom {
+    padding: 18px 7px 6px;
+  }
+
+  .nf-card:has(img[src*="redecanaistv.id"]) .nf-card-top {
+    padding: 6px 7px 0;
+  }
+
+  .hero-logo-showcase .tile-logo-img {
+    max-width: 200px;
+    max-height: 72px;
+  }
+}
+/* =====================================================
+   LINK "ABRIR EM NOVA ABA" NA BARRA DO PLAYER
+===================================================== */
+.player-toolbar a.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+}

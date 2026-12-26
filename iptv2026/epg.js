@@ -29,6 +29,9 @@
   };
   const hora = ms => new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
+  const MSG_FALHA =
+    "Não foi possível carregar o guia automaticamente. Toque em “Carregar guia manualmente” e escolha o arquivo br.xml.gz.";
+
   let guia = { nomes: {}, prog: {}, logos: {} };
 
   /* Lê o XML em partes para não travar celulares com arquivos grandes */
@@ -169,11 +172,20 @@
   }
 
   const status = msg => { const el = document.getElementById("epg-status"); if (el) el.textContent = msg; };
+  const botaoManual = () => document.getElementById("epg-abrir");
+
+  function mostrarBotaoManual(visivel) {
+    const botao = botaoManual();
+    if (!botao) return;
+    if (visivel) botao.removeAttribute("hidden");
+    else botao.setAttribute("hidden", "");
+  }
 
   function aplicar(novo, quando) {
     guia = novo;
     document.querySelectorAll("[data-sig]").forEach(el => delete el.dataset.sig);
     status(`Guia atualizado às ${hora(quando)}.`);
+    mostrarBotaoManual(false);
     pintar();
   }
 
@@ -198,7 +210,8 @@
       try { localStorage.setItem(CHAVE, JSON.stringify({ quando: Date.now(), guia: novo })); } catch {}
     } catch (e) {
       console.warn("EPG:", e);
-      status("Não foi possível carregar o guia automaticamente. Baixe o br.xml.gz e use “Abrir arquivo”.");
+      status(MSG_FALHA);
+      mostrarBotaoManual(true);
     }
   }
 
@@ -209,7 +222,13 @@
   if (salvo?.guia) aplicar(salvo.guia, salvo.quando);
   if (!salvo || Date.now() - salvo.quando > 6 * 36e5) carregar();
 
-  document.getElementById("epg-file")?.addEventListener("change", e => e.target.files[0] && carregar(e.target.files[0]));
+  document.getElementById("epg-file")?.addEventListener("change", e => {
+    const arquivo = e.target.files[0];
+    // limpa o campo para permitir escolher o mesmo arquivo de novo
+    e.target.value = "";
+    if (arquivo) carregar(arquivo);
+  });
+
   let espera;
   new MutationObserver(() => { clearTimeout(espera); espera = setTimeout(pintar, 150); })
     .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-epg"] });

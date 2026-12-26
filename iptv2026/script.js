@@ -63,6 +63,9 @@
   const STORAGE_RECENTES = "nel-recentes";
   const STORAGE_PLAYLISTS = "nel-playlists";
 
+  const MSG_HTTP =
+    "Endereço http:// em página https:// — o navegador costuma bloquear. Use uma versão https do link.";
+
   let abaAtual = "canais";
   let categoriaAtual = "Todos";
   let modoVisualizacao = "rows";
@@ -81,6 +84,14 @@
 
   const favoritos = carregarFavoritos();
   let recentes = carregarRecentes();
+
+  /* Link "Abrir em nova aba" dentro da barra do player */
+  const linkExterno = criarElemento("a", "secondary-button", "↗ Abrir em nova aba");
+  linkExterno.target = "_blank";
+  linkExterno.rel = "noopener noreferrer";
+  linkExterno.title = "Abrir o canal em outra aba";
+  linkExterno.hidden = true;
+  document.querySelector("#player-section .player-toolbar")?.prepend(linkExterno);
 
   /* =====================================
      GERADOR DE LOGOS ORIGINAIS (SVG FIEL)
@@ -660,6 +671,19 @@
     }
   }
 
+  /* true quando a página é https e o endereço é http: o navegador bloqueia */
+  function conteudoBloqueadoPorProtocolo(endereco) {
+    return location.protocol === "https:" && /^http:\/\//i.test(endereco);
+  }
+
+  function debounce(fn, ms) {
+    let temporizador;
+    return (...argumentos) => {
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => fn(...argumentos), ms);
+    };
+  }
+
   function normalizarTexto(valor) {
     return String(valor || "")
       .trim()
@@ -764,6 +788,7 @@
     destaques.forEach(item => {
       const mini = criarElemento("button", "hero-mini-card");
       mini.type = "button";
+      mini.setAttribute("aria-label", `Assistir ${item.nome}`);
       mini.appendChild(criarLogoCanal(item));
       mini.appendChild(criarElemento("span", "", item.nome));
       mini.addEventListener("click", () => abrirCanal(item));
@@ -833,6 +858,8 @@
   function atualizarBotoesVisualizacao() {
     viewRowsBtn.classList.toggle("active", modoVisualizacao === "rows");
     viewGridBtn.classList.toggle("active", modoVisualizacao === "grid");
+    viewRowsBtn.setAttribute("aria-pressed", String(modoVisualizacao === "rows"));
+    viewGridBtn.setAttribute("aria-pressed", String(modoVisualizacao === "grid"));
   }
 
   viewRowsBtn.addEventListener("click", () => {
@@ -855,6 +882,7 @@
     const card = criarElemento("button", "nf-card");
     card.type = "button";
     card.dataset.cat = canal.categoria || "Outros";
+    card.setAttribute("aria-label", `${canal.nome}, ${canal.categoria || "TV"}`);
     card.classList.toggle("selected", canalAtual?.id === canal.id);
 
     const top = criarElemento("div", "nf-card-top");
@@ -907,9 +935,11 @@
     const viewport = criarElemento("div", "nf-row-viewport");
     const track = criarElemento("div", "nf-row-track");
 
+    const fragmento = document.createDocumentFragment();
     listaCanais.forEach(canal => {
-      track.appendChild(criarCardCanal(canal, Boolean(opcoes.progresso)));
+      fragmento.appendChild(criarCardCanal(canal, Boolean(opcoes.progresso)));
     });
+    track.appendChild(fragmento);
 
     const btnLeft = criarElemento("button", "row-arrow left", "‹");
     btnLeft.type = "button";
@@ -995,9 +1025,11 @@
     zapList.innerHTML = "";
     zapCount.textContent = String(lista.length);
 
+    const fragmento = document.createDocumentFragment();
     lista.forEach(canal => {
       const item = criarElemento("button", "zap-item");
       item.type = "button";
+      item.setAttribute("aria-label", `Trocar para ${canal.nome}`);
       item.classList.toggle("selected", canalAtual?.id === canal.id);
 
       const thumb = criarElemento("span", "zap-thumb");
@@ -1012,8 +1044,9 @@
       info.dataset.epg = `${canal.slug || ""}|${canal.nome}`;
       item.append(thumb, info);
       item.addEventListener("click", () => abrirCanal(canal));
-      zapList.appendChild(item);
+      fragmento.appendChild(item);
     });
+    zapList.appendChild(fragmento);
   }
 
   /* =====================================
@@ -1108,10 +1141,18 @@
       return;
     }
 
+    const fragmento = document.createDocumentFragment();
     lista.forEach(canal => {
-      channelList.appendChild(criarCardCanal(canal));
+      fragmento.appendChild(criarCardCanal(canal));
     });
+    channelList.appendChild(fragmento);
   }
+
+  /* Busca com espera de 150 ms para não redesenhar a cada tecla */
+  const atualizarBuscaCanais = debounce(() => {
+    renderizarCanais();
+    renderizarZapDock();
+  }, 150);
 
   function mostrarErro(mensagem) {
     playerSlot.innerHTML = "";
@@ -1126,6 +1167,11 @@
     playerSlot.appendChild(erro);
     playerStatus.textContent = "Endereço indisponível";
     fullscreenButton.disabled = true;
+  }
+
+  function atualizarLinkExterno(endereco) {
+    linkExterno.href = endereco;
+    linkExterno.hidden = !validarEndereco(endereco);
   }
 
   function abrirCanal(canal) {
@@ -1144,6 +1190,7 @@
 
     atualizarBotaoFavorito();
     atualizarNavegacaoCanal();
+    atualizarLinkExterno(canal.url);
     renderizarCanais();
     renderizarZapDock();
 
@@ -1151,6 +1198,11 @@
 
     if (!validarEndereco(canal.url)) {
       mostrarErro("Confira o endereço cadastrado em links.js.");
+      return;
+    }
+
+    if (conteudoBloqueadoPorProtocolo(canal.url)) {
+      mostrarErro(MSG_HTTP);
       return;
     }
 
@@ -1164,12 +1216,16 @@
     iframe.referrerPolicy = "no-referrer-when-downgrade";
     iframe.loading = "eager";
 
+    /* Sites podem recusar exibição dentro de iframe (X-Frame-Options / CSP).
+       Nesse caso o navegador mostra tela preta sem avisar o app, então o
+       aviso sempre aponta para o botão "Abrir em nova aba". */
     iframe.addEventListener("load", () => {
-      playerStatus.textContent = "Página carregada — transmissão depende do provedor.";
+      playerStatus.textContent =
+        "Página carregada. Se a tela estiver preta, o site bloqueia a exibição aqui: use “Abrir em nova aba”.";
     });
 
     iframe.addEventListener("error", () => {
-      playerStatus.textContent = "Erro ao carregar a página.";
+      playerStatus.textContent = "Erro ao carregar a página. Tente “Abrir em nova aba”.";
     });
 
     playerSlot.appendChild(iframe);
@@ -1207,12 +1263,14 @@
     modoCinema = !modoCinema;
     playerSection.classList.toggle("theater-mode", modoCinema);
     theaterButton.classList.toggle("active", modoCinema);
+    theaterButton.setAttribute("aria-pressed", String(modoCinema));
   });
 
   function fecharPlayer() {
     playerSlot.innerHTML = "";
     playerSection.hidden = true;
     canalAtual = null;
+    linkExterno.hidden = true;
     atualizarHero();
     renderizarCanais();
   }
@@ -1240,6 +1298,8 @@
     favoriteButton.title = ativo
       ? "Remover da Minha Lista"
       : "Adicionar à Minha Lista";
+    favoriteButton.setAttribute("aria-label", favoriteButton.title);
+    favoriteButton.setAttribute("aria-pressed", String(ativo));
   }
 
   favoriteButton.addEventListener("click", () => {
@@ -1271,8 +1331,7 @@
       playlistSearch.value = searchInput.value;
       renderizarPlaylist();
     } else {
-      renderizarCanais();
-      renderizarZapDock();
+      atualizarBuscaCanais();
     }
   });
 
@@ -1540,6 +1599,7 @@
         const remover = criarElemento("button", "playlist-remove", "×");
         remover.type = "button";
         remover.title = "Excluir playlist";
+        remover.setAttribute("aria-label", `Excluir playlist ${playlist.nome}`);
         remover.addEventListener("click", () => removerPlaylist(playlist.id));
         linha.appendChild(remover);
       }
@@ -1688,10 +1748,13 @@
       return;
     }
 
+    const fragmento = document.createDocumentFragment();
+
     filtrados.slice(0, limitePlaylist).forEach(canal => {
       const card = criarElemento("button", "nf-card");
       card.type = "button";
       card.dataset.cat = canal.grupo || "Outros";
+      card.setAttribute("aria-label", `${canal.nome}, ${canal.grupo}`);
       card.classList.toggle("selected", canalPlaylistAtual?.chave === canal.chave);
 
       const top = criarElemento("div", "nf-card-top");
@@ -1720,8 +1783,10 @@
         reproduzirM3U(canal);
       });
 
-      playlistList.appendChild(card);
+      fragmento.appendChild(card);
     });
+
+    playlistList.appendChild(fragmento);
 
     if (filtrados.length > limitePlaylist) {
       const mais = criarElemento("button", "secondary-button", "Mostrar mais canais");
@@ -1731,7 +1796,7 @@
     }
   }
 
-  playlistSearch.addEventListener("input", renderizarPlaylist);
+  playlistSearch.addEventListener("input", debounce(renderizarPlaylist, 150));
 
   /* =====================================
      PLAYER M3U8 / HLS
@@ -1788,6 +1853,8 @@
 
     limparPlayerM3U();
 
+    const bloqueadoHttp = conteudoBloqueadoPorProtocolo(endereco);
+
     playlistCurrentTitle.textContent = nome;
     canalPlaylistAtual = { nome, url: endereco, chave };
 
@@ -1799,11 +1866,14 @@
 
     m3uVideo.hidden = false;
     m3uFullscreen.disabled = false;
-    m3uPlayerStatus.textContent = "Conectando...";
+    m3uPlayerStatus.textContent = bloqueadoHttp ? MSG_HTTP : "Conectando...";
+
+    const mensagemFalha = () => bloqueadoHttp
+      ? MSG_HTTP
+      : "Falha na reprodução. Confira o endereço, o formato e as permissões do servidor.";
 
     m3uVideo.onerror = () => {
-      m3uPlayerStatus.textContent =
-        "Falha na reprodução. Confira o endereço, o formato e as permissões do servidor.";
+      m3uPlayerStatus.textContent = mensagemFalha();
     };
 
     m3uVideo.onplaying = () => {
@@ -1822,7 +1892,7 @@
 
     const suporteNativo = m3uVideo.canPlayType("application/vnd.apple.mpegurl");
 
-    if (suporteNativo && !(window.Hls && Hls.isSupported()) || /\.mp4(\?|$)/i.test(endereco)) {
+    if ((suporteNativo && !(window.Hls && Hls.isSupported())) || /\.mp4(\?|$)/i.test(endereco)) {
       m3uVideo.src = endereco;
       m3uVideo.play().catch(() => {
         m3uPlayerStatus.textContent = "Transmissão carregada. Pressione Play.";
@@ -1852,8 +1922,9 @@
         if (!data.fatal) return;
 
         if (data.type === Hls.ErrorTypes.NETWORK_ERROR && ++tentativas <= 3) {
-          m3uPlayerStatus.textContent =
-            "Erro de rede. Confira a conexão, o endereço e as permissões CORS.";
+          m3uPlayerStatus.textContent = bloqueadoHttp
+            ? MSG_HTTP
+            : "Erro de rede. Confira a conexão, o endereço e as permissões CORS.";
           instancia.startLoad();
           return;
         }
@@ -1865,7 +1936,7 @@
           return;
         }
 
-        m3uPlayerStatus.textContent = "Não foi possível reproduzir esta transmissão.";
+        m3uPlayerStatus.textContent = mensagemFalha();
         instancia.destroy();
 
         if (hlsInstance === instancia) {
@@ -1935,6 +2006,25 @@
         .catch(erro => console.error("Erro ao registrar PWA:", erro));
     });
   }
+
+  /* =====================================
+     ROTULOS DE ACESSIBILIDADE
+  ===================================== */
+
+  [
+    [prevChannelButton, "Canal anterior"],
+    [nextChannelButton, "Próximo canal"],
+    [theaterButton, "Modo cinema"],
+    [fullscreenButton, "Tela cheia"],
+    [closePlayerButton, "Fechar player"],
+    [heroNextButton, "Próximo destaque"],
+    [m3uFullscreen, "Tela cheia do player M3U"],
+    [searchInput, "Buscar canal"],
+    [playlistSearch, "Filtrar na playlist"],
+    [favoriteButton, "Adicionar à Minha Lista"]
+  ].forEach(([elemento, rotulo]) => elemento.setAttribute("aria-label", rotulo));
+
+  theaterButton.setAttribute("aria-pressed", "false");
 
   /* =====================================
      INICIALIZAÇÃO

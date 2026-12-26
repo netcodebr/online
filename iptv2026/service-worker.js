@@ -1,4 +1,4 @@
-const CACHE_NAME = "canais-by-nel-v10";
+const CACHE_NAME = "canais-by-nel-v11";
 
 const ARQUIVOS = [
   "./",
@@ -10,13 +10,19 @@ const ARQUIVOS = [
   "./logos.js",
   "./manifest.json",
   "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ARQUIVOS))
+      .then(cache => Promise.all(
+        // um arquivo faltando não derruba o cache dos outros
+        ARQUIVOS.map(url =>
+          cache.add(url).catch(erro => console.warn("Não foi possível guardar", url, erro))
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });

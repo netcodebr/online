@@ -1,6 +1,161 @@
-/* Logos dos canais (cdn.worldwide-tv.dev) */
+/*
+  Logos dos canais.
+  Ordem de prioridade:
+  1. c.logo já definido no links.js (LOGOS_EXTERNAS)
+  2. miniatura do redecanaistv.id (MINIATURAS)
+  3. logo do cdn.worldwide-tv.dev (LOGOS)
+  Se a imagem falhar ao carregar, o script.js troca pelo logo vetorial.
+*/
 (() => {
-  const BASE = "https://cdn.worldwide-tv.dev/database/logos/";
+  const BASE_MINIATURAS = "https://redecanaistv.id/assets/imgs-videos/Canais/thumb-";
+
+  /* slug do canal -> nome do arquivo thumb-<nome>.jpg */
+  const MINIATURAS = {
+    adultswim: "adultswim",
+    amc: "amc",
+    amcseries: "amcseries",
+    animalplanet: "animalplanet",
+    arte1: "arte1",
+    axn: "axn",
+    band: "band",
+    bandnews: "bandnews",
+    bandsports: "bandsports",
+    bis: "bis",
+    bloomberg: "bloomberg",
+    boxkidstv: "boxkidstv",
+    "canal-brasil": "canalbrasil",
+    canalrural: "canalrural",
+    cancaonova: "cancaonova",
+    cartoonnetwork: "cartoon",
+    cartoonito: "cartoonito",
+    cazetv: "cazetv1",
+    cazetv2: "cazetv2",
+    cazetv3: "cazetv3",
+    cinemax: "cinemax",
+    cnbcbrasil: "cnbcbrasil",
+    cnnbrasil: "cnnbrasil",
+    cnnbrasilmoney: "cnnbrasilmoney",
+    combate: "combate",
+    curta: "curta",
+    dazn1: "dazn1",
+    dazn2: "dazn2",
+    dazn3: "dazn3",
+    dazn4: "dazn4",
+    discoverychannel: "discovery",
+    discoveryheh: "discoveryhomeihealth",
+    discoveryid: "investigacaodiscovery",
+    discoverykids: "discoverykids",
+    discoveryscience: "discoverysience",
+    discoverytheater: "discoverytheater",
+    discoveryturbo: "discoveryturbo",
+    discoveryworld: "discoveryworld",
+    disneyplus1: "disneyplus1",
+    disneyplus2: "disneyplus2",
+    disneyplus3: "disneyplus3",
+    disneyplus4: "disneyplus4",
+    disneyplus5: "disneyplus5",
+    disneyplus6: "disneyplus6",
+    disneyplus7: "disneyplus7",
+    disneyplus8: "disneyplus8",
+    disneyplus9: "disneyplus9",
+    disneyplus10: "disneyplus10",
+    dogtv: "dogtv",
+    espn: "espn",
+    espn2: "espn2",
+    espn3: "espn3",
+    espn4: "espn4",
+    espn5: "espn5",
+    espn6: "espn6",
+    fishtv: "fishtv",
+    foodnetwork: "foodnetwork",
+    getv: "getv",
+    globonews: "globonews",
+    bobodf: "bobodf",
+    bobomg: "bobomg",
+    bobonordeste: "bobonordeste",
+    globorj: "boborj",
+    globosp: "bobosp",
+    globoplaynovelas: "globoplaynovelas",
+    gloob: "gloob",
+    gloobinho: "gloobinho",
+    gnt: "gnt",
+    hbo: "hbo",
+    hbo2: "hbo2",
+    hbofamily: "hbofamily",
+    hbomundi: "hbomundi",
+    hboplus: "hboplus",
+    hbopop: "hbopop",
+    hbosignature: "hbosignature",
+    hboxtreme: "hboxtreme",
+    hbomax1: "hbomax1",
+    hbomax2: "hbomax2",
+    hbomax3: "hbomax3",
+    hbomax4: "hbomax4",
+    hbomax5: "hbomax5",
+    hgtv: "hgtv",
+    history: "history",
+    history2: "history2",
+    lifetime: "lifetime",
+    megapix: "megapix",
+    modoviagem: "modoviagem",
+    multishow: "multishow",
+    musicboxbrazil: "musicboxbrazil",
+    nsports: "nsports",
+    canaloff: "off",
+    paramountplus: "paramountplus1",
+    paramountplus2: "paramountplus2",
+    paramountplus3: "paramountplus3",
+    paramountplus4: "paramountplus4",
+    premiereclubes: "premiereclubes",
+    premiere2: "premiere2",
+    premiere3: "premiere3",
+    premiere4: "premiere4",
+    premiere5: "premiere5",
+    premiere6: "premiere6",
+    premiere7: "premiere7",
+    primeboxbrazil: "primeboxbrazil",
+    primevideo1: "primevideo1",
+    primevideo2: "primevideo2",
+    primevideo3: "primevideo3",
+    record: "record",
+    recordnews: "recordnews",
+    redetv: "redetv",
+    saborearte: "saboriarte",
+    sbt: "sbt",
+    sbtnews: "sbtnews",
+    sonychannel: "sony",
+    sonymovies: "sonymovies",
+    space: "space",
+    sportv: "sportv1",
+    sportv2: "sportv2",
+    sportv3: "sportv3",
+    sportynet: "sportynet",
+    sportynetplus: "sportynet1",
+    sportynetplus2: "sportynet2",
+    sportynetplus3: "sportynet3",
+    studiouniversal: "studiouniversal",
+    telecineaction: "telecineaction",
+    telecinecult: "telecinecult",
+    telecinefun: "telecinefun",
+    telecinepipoca: "telecinepipoca",
+    telecinepremium: "telecinepremium",
+    telecinetouch: "telecinetouch",
+    tlc: "tlc",
+    tnt: "tnt",
+    tntnovelas: "tntnovelas",
+    tntseries: "tntseries",
+    travelboxbrazil: "travelboxbrazil",
+    tvevangelizar: "tvevangelizar",
+    tvmaranata: "tvmaranata",
+    universaltv: "universal",
+    usa: "usa",
+    warnertv: "warner",
+    xsports: "xsports"
+  };
+
+  const BASE_CDN = "https://cdn.worldwide-tv.dev/database/logos/";
+
+  /* slug do canal -> código do logo no cdn.worldwide-tv.dev (usado só se não houver miniatura) */
   const LOGOS = {
     "agromais": "ch_ka8j6n4gmy",
     "amc": "ch_g2jnmdfm2p.white",
@@ -82,8 +237,17 @@
     "woohoo": "ch_4msnb8956w.white",
     "xsports": "ch_3wyqbmc7a5"
   };
-  // o que você definir em LOGOS_EXTERNAS continua valendo primeiro
+
   (window.CANAIS || []).forEach(c => {
-    if (!c.logo && LOGOS[c.slug]) c.logo = BASE + LOGOS[c.slug] + ".png";
+    if (c.logo) return;
+
+    if (MINIATURAS[c.slug]) {
+      c.logo = BASE_MINIATURAS + MINIATURAS[c.slug] + ".jpg";
+      return;
+    }
+
+    if (LOGOS[c.slug]) {
+      c.logo = BASE_CDN + LOGOS[c.slug] + ".png";
+    }
   });
 })();
