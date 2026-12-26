@@ -1,7 +1,8 @@
+
 {
   "name": "CicloGPS Pro - Ciclocomputador",
   "short_name": "CicloGPS",
-  "description": "Ciclocomputador GPS para bicicleta com histórico de pedais.",
+  "description": "Ciclocomputador GPS profissional para bicicleta.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
