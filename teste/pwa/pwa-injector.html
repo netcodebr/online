@@ -603,10 +603,10 @@
       'use strict';
 
       // ==========================================================
-      // CONSTANTES E TOKENS SEGUROS PARA O PARSER HTML5
+      // CONSTANTES E TOKENS SEGUROS (HTML5 + LIVE SERVER)
       // Monta delimitadores dinamicamente para nunca conter tags de
-      // abertura/fechamento de script ou comentários HTML literais
-      // dentro deste bloco JS (nem em strings, regex ou comentários).
+      // abertura/fechamento de script, comentários HTML ou tags de
+      // fechamento interceptadas pelo Live Server (body, head, svg).
       // ==========================================================
       const LIMITE_BYTES_AUTO = 2 * 1024 * 1024; // 2 MB
       const LIMITE_ALERTA_CACHE = 15 * 1024 * 1024; // 15 MB
@@ -620,6 +620,11 @@
 
       const TAG_SCRIPT_OPEN = '<' + 'script';
       const TAG_SCRIPT_CLOSE = '<' + '/script>';
+      const TAG_HEAD_CLOSE = '<' + '/head>';
+      const TAG_BODY_CLOSE = '<' + '/body>';
+      const TAG_HTML_CLOSE = '<' + '/html>';
+      const TAG_SVG_CLOSE = '<' + '/svg>';
+      const TAG_STYLE_CLOSE = '<' + '/style>';
       const HTML_CM_OPEN = '<' + '!--';
       const HTML_CM_CLOSE = '--' + '>';
 
@@ -637,6 +642,8 @@
       const RX_HEAD_BLOCK = new RegExp(escapeRegExp(HEAD_START) + '[\\s\\S]*?' + escapeRegExp(HEAD_END));
       const RX_SW_BLOCK = new RegExp(escapeRegExp(SW_START) + '[\\s\\S]*?' + escapeRegExp(SW_END));
       const RX_ANY_MARKER = new RegExp(escapeRegExp(HTML_CM_OPEN) + ' PWA-AUTO:(HEAD|SW):START ' + escapeRegExp(HTML_CM_CLOSE));
+      const RX_HEAD_CLOSE = new RegExp(escapeRegExp(TAG_HEAD_CLOSE), 'i');
+      const RX_BODY_CLOSE = new RegExp(escapeRegExp(TAG_BODY_CLOSE), 'i');
 
       // Regex que permanece estritamente dentro de um único bloco de script
       function createSwRegisterRegex(withTrailingWs = false) {
@@ -1078,7 +1085,7 @@
           '  <meta name="theme-color" content="#3b82f6">',
           '  <link rel="manifest" href="./site.webmanifest">',
           '  <link rel="stylesheet" href="./css/style.css">',
-          '</head>',
+          TAG_HEAD_CLOSE,
           '<body>',
           '  <header>',
           '    <h1>Caderno Rápido</h1>',
@@ -1093,8 +1100,8 @@
           "      navigator.serviceWorker.register('./sw-antigo.js');",
           '    }',
           `  ${TAG_SCRIPT_CLOSE}`,
-          '</body>',
-          '</html>'
+          TAG_BODY_CLOSE,
+          TAG_HTML_CLOSE
         ].join('\n');
 
         const demoSobre = [
@@ -1104,12 +1111,12 @@
           '  <meta charset="UTF-8">',
           '  <title>Sobre — Caderno Rápido</title>',
           '  <link rel="stylesheet" href="./css/style.css">',
-          '</head>',
+          TAG_HEAD_CLOSE,
           '<body>',
           '  <h1>Sobre o app</h1>',
           '  <a href="./index.html">Voltar</a>',
-          '</body>',
-          '</html>'
+          TAG_BODY_CLOSE,
+          TAG_HTML_CLOSE
         ].join('\n');
 
         const demoLogo = [
@@ -1117,7 +1124,7 @@
           '  <rect width="120" height="120" rx="28" fill="#4f46e5"/>',
           '  <path d="M35 38h50v10H35zm0 20h50v10H35zm0 20h34v10H35z" fill="#38bdf8"/>',
           '  <circle cx="80" cy="83" r="8" fill="#ffffff"/>',
-          '</svg>'
+          TAG_SVG_CLOSE
         ].join('\n');
 
         const demoManifest = JSON.stringify({
@@ -1705,8 +1712,8 @@
           '    p { font-size: .95rem; opacity: .82; line-height: 1.5; margin-bottom: 24px; }',
           `    button { border: none; border-radius: 12px; padding: 12px 24px; font-size: .95rem; font-weight: 700; cursor: pointer; background: ${accent}; color: ${btnFg}; box-shadow: 0 8px 20px rgba(0,0,0,.2); }`,
           '    button:hover { opacity: .92; }',
-          '  </style>',
-          '</head>',
+          `  ${TAG_STYLE_CLOSE}`,
+          TAG_HEAD_CLOSE,
           '<body>',
           '  <main class="card">',
           '    <div class="icon" aria-hidden="true">',
@@ -1718,14 +1725,14 @@
           '        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>',
           '        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>',
           '        <line x1="12" y1="20" x2="12.01" y2="20"/>',
-          '      </svg>',
+          `      ${TAG_SVG_CLOSE}`,
           '    </div>',
           '    <h1>Você está offline</h1>',
           `    <p>Sem conexão com a internet no momento para carregar esta página de <strong>${safeName}</strong>. Verifique sua rede e tente novamente.</p>`,
           '    <button type="button" onclick="location.reload()">Tentar novamente</button>',
           '  </main>',
-          '</body>',
-          '</html>',
+          TAG_BODY_CLOSE,
+          TAG_HTML_CLOSE,
           ''
         ].join('\n');
       }
@@ -1978,16 +1985,16 @@
 
         if (RX_HEAD_BLOCK.test(html)) {
           html = html.replace(RX_HEAD_BLOCK, headBlock);
-        } else if (/<\/head>/i.test(html)) {
-          html = html.replace(/<\/head>/i, `  ${headBlock}\n</head>`);
+        } else if (RX_HEAD_CLOSE.test(html)) {
+          html = html.replace(RX_HEAD_CLOSE, `  ${headBlock}\n${TAG_HEAD_CLOSE}`);
         } else {
           html = headBlock + '\n' + html;
         }
 
         if (RX_SW_BLOCK.test(html)) {
           html = html.replace(RX_SW_BLOCK, swBlock);
-        } else if (/<\/body>/i.test(html)) {
-          html = html.replace(/<\/body>/i, `  ${swBlock}\n</body>`);
+        } else if (RX_BODY_CLOSE.test(html)) {
+          html = html.replace(RX_BODY_CLOSE, `  ${swBlock}\n${TAG_BODY_CLOSE}`);
         } else {
           html = html + '\n' + swBlock;
         }
