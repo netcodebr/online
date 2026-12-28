@@ -1,0 +1,19 @@
+{
+  "name": "CicloGPS Pro - O Waze dos Ciclistas",
+  "short_name": "CicloGPS",
+  "description": "Ciclocomputador GPS completo com mapa realista de ciclovias, alertas da via e altimetria.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080f1c",
+  "theme_color": "#080f1c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

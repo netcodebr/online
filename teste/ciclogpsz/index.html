@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#080f1c">
+<meta name="description" content="CicloGPS Pro - O Waze dos Ciclistas. Ciclocomputador GPS completo com mapa de ciclovias e alertas da via.">
+<title>CicloGPS Pro • Waze do Pedal</title>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  --bg: #080f1c;
+  --panel: #101c2d;
+  --panel2: #17273c;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --blue: #0ea5e9;
+  --cyan: #22d3ee;
+  --green: #22c55e;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --border: #23354e;
+  --glass: rgba(16, 28, 45, 0.88);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overscroll-behavior-y: contain;
+}
+
+.app {
+  width: 100%;
+  max-width: 780px;
+  margin: auto;
+  padding: 10px 10px 28px;
+}
+
+/* HEADER */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 4px 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+}
+
+.brand span { color: var(--blue); }
+
+.gps-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  transition: 0.3s;
+}
+
+.dot.active {
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  animation: pulse 1.6s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+/* BARRA DE NAVEGAÇÃO ESTILO WAZE */
+.nav-banner {
+  background: linear-gradient(135deg, #0c233c, #0f172a);
+  border: 1px solid #1e3a5f;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(14, 165, 233, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.nav-text { flex: 1; min-width: 0; }
+.nav-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav-sub {
+  font-size: 11px;
+  color: var(--cyan);
+  margin-top: 2px;
+}
+
+/* MAPA REALISTA ESTILO WAZE */
+.map-wrap {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #132033;
+  height: clamp(310px, 46vh, 460px);
+  perspective: 900px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+#map-tilt {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center 65%;
+}
+
+.map-wrap.mode-3d #map-tilt {
+  transform: rotateX(28deg) scale(1.16);
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.map-top-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.map-badge {
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: white;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  pointer-events: auto;
+}
+
+.layer-switcher {
+  display: flex;
+  gap: 4px;
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 3px;
+  border-radius: 999px;
+  pointer-events: auto;
+}
+
+.layer-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.layer-btn.active {
+  background: var(--blue);
+  color: white;
+}
+
+/* BOTÕES FLUTUANTES SOBRE O MAPA */
+.map-fab-col {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fab {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  color: white;
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  padding: 0;
+}
+
+.fab.active {
+  background: var(--blue);
+  border-color: var(--cyan);
+}
+
+.fab-alert {
+  position: absolute;
+  left: 10px;
+  bottom: 12px;
+  z-index: 500;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 10px 14px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.45);
+}
+
+/* MENU DE ALERTAS WAZE */
+.alert-menu {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 62px;
+  z-index: 550;
+  background: rgba(12, 22, 36, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+}
+
+.alert-menu.open { display: grid; }
+
+.alert-opt {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 6px;
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.alert-opt span { font-size: 20px; }
+
+/* PAINEL DE VELOCIDADE & ESTATÍSTICAS */
+.dashboard {
+  margin-top: 10px;
+  background: linear-gradient(160deg, #132236, #0b1320);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px;
+}
+
+.speed-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.speed-number {
+  font-size: clamp(62px, 16vw, 94px);
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-unit {
+  color: var(--cyan);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.speed-bar {
+  height: 7px;
+  background: #1f2e43;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0 6px;
+}
+
+.speed-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--green), var(--cyan), var(--orange), var(--red));
+  transition: width 0.25s ease;
+}
+
+.speed-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.limit-pill {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--orange);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.stat {
+  background: rgba(8, 15, 28, 0.6);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.stat-value {
+  font-size: clamp(16px, 4.4vw, 21px);
+  font-weight: 900;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-unit { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+.blue { color: var(--blue); }
+.green { color: var(--green); }
+.orange { color: var(--orange); }
+.cyan { color: var(--cyan); }
+
+/* CONTROLES */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+button.ctrl {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+button.ctrl:active { transform: scale(0.97); }
+button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.start { background: linear-gradient(135deg, #16a34a, #15803d); }
+.pause { background: linear-gradient(135deg, #d97706, #b45309); }
+.finish { background: linear-gradient(135deg, #dc2626, #991b1b); }
+.save { background: linear-gradient(135deg, #0284c7, #0369a1); }
+.secondary { background: #1e2f46; border: 1px solid var(--border); color: #e2e8f0; }
+.danger { background: #7f1d1d; color: #fecaca; }
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #cbd5e1;
+  margin: 16px 2px 8px;
+  letter-spacing: 0.3px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.info {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 8px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+}
+
+.info strong {
+  display: block;
+  color: white;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.settings-row:last-child { border-bottom: 0; }
+
+input[type=number] {
+  width: 72px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: white;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+input[type=checkbox] { accent-color: var(--blue); transform: scale(1.15); }
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.history-list { display: grid; gap: 8px; }
+
+.ride-item {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px;
+}
+
+.ride-name { font-size: 12px; font-weight: 900; }
+.ride-stats { font-size: 11px; color: #cbd5e1; margin-top: 5px; line-height: 1.55; }
+.ride-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ride-actions button { padding: 6px 10px; font-size: 10px; border-radius: 8px; border: 0; font-weight: 800; cursor: pointer; }
+
+.empty { color: var(--muted); font-size: 11px; text-align: center; padding: 12px; }
+
+.footer {
+  color: #64748b;
+  text-align: center;
+  font-size: 10px;
+  margin-top: 18px;
+  font-weight: 700;
+}
+
+/* MODO TELA CHEIA */
+.app:fullscreen {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.app:fullscreen .map-wrap {
+  height: 55vh;
+}
+
+/* SETA DO CICLISTA ESTILO WAZE */
+.waze-marker {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+}
+
+.hazard-pin {
+  background: white;
+  border: 2px solid #0f172a;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+}
+
+@media(max-width: 420px) {
+  .info-grid { grid-template-columns: repeat(2, 1fr); }
+  .layer-btn { padding: 4px 7px; font-size: 9px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+
+<header>
+  <div class="brand">🚴 CICLO<span>GPS</span> PRO</div>
+  <div class="gps-pill">
+    <span class="dot" id="gpsDot"></span>
+    <span id="gpsLabel">GPS OFF</span>
+  </div>
+</header>
+
+<div class="nav-banner">
+  <div class="nav-icon" id="navIcon">🧭</div>
+  <div class="nav-text">
+    <div class="nav-title" id="navTitle">Pronto para pedalar</div>
+    <div class="nav-sub" id="navSub">Toque em PEDALAR para iniciar o GPS e o mapa</div>
+  </div>
+</div>
+
+<!-- MAPA REALISTA -->
+<div class="map-wrap mode-3d" id="mapWrap">
+  <div id="map-tilt">
+    <div id="map"></div>
+  </div>
+
+  <div class="map-top-bar">
+    <div class="map-badge" id="mapBadge">AGUARDANDO GPS</div>
+    <div class="layer-switcher">
+      <button class="layer-btn active" data-layer="waze">Waze</button>
+      <button class="layer-btn" data-layer="ciclo">Ciclovias</button>
+      <button class="layer-btn" data-layer="sat">Satélite</button>
+    </div>
+  </div>
+
+  <button class="fab-alert" id="alertMenuBtn">⚠️ ALERTA</button>
+
+  <div class="alert-menu" id="alertMenu">
+    <button class="alert-opt" data-type="buraco" data-icon="🕳️" data-label="Buraco na via"><span>🕳️</span>Buraco</button>
+    <button class="alert-opt" data-type="subida" data-icon="⛰️" data-label="Subida íngreme"><span>⛰️</span>Subida</button>
+    <button class="alert-opt" data-type="agua" data-icon="💧" data-label="Ponto de água"><span>💧</span>Água</button>
+    <button class="alert-opt" data-type="ciclovia" data-icon="🚲" data-label="Ciclovia segura"><span>🚲</span>Ciclovia</button>
+    <button class="alert-opt" data-type="perigo" data-icon="🚧" data-label="Obra / Perigo"><span>🚧</span>Perigo</button>
+    <button class="alert-opt" id="closeAlertMenu"><span>✖️</span>Fechar</button>
+  </div>
+
+  <div class="map-fab-col">
+    <button class="fab active" id="toggle3DBtn" title="Visão 3D">3D</button>
+    <button class="fab" id="centerBtn" title="Centralizar">◎</button>
+    <button class="fab" id="fullscreenBtn" title="Tela cheia">⛶</button>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div class="dashboard">
+  <div class="speed-row">
+    <div class="speed-number" id="speed">0.0</div>
+    <div class="speed-unit">KM/H</div>
+  </div>
+
+  <div class="speed-bar">
+    <div class="speed-fill" id="speedFill"></div>
+  </div>
+
+  <div class="speed-footer">
+    <span>0 km/h</span>
+    <span class="limit-pill" id="limitDisplay">⚠️ Alerta: 40 km/h</span>
+    <span>60 km/h</span>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-label">DISTÂNCIA</div>
+      <div class="stat-value blue"><span id="distance">0.00</span> <span class="stat-unit">km</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">VEL. MÉDIA</div>
+      <div class="stat-value green"><span id="average">0.0</span> <span class="stat-unit">km/h</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">TEMPO</div>
+      <div class="stat-value orange" id="timer">00:00:00</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">VEL. MÁXIMA</div>
+      <div class="stat-value"><span id="maximum">0.0</span> <span class="stat-unit">km/h</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">GANHO ELEV.</div>
+      <div class="stat-value cyan">+<span id="elevGain">0</span> <span class="stat-unit">m</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">MOVIMENTO</div>
+      <div class="stat-value" id="movingTimer">00:00:00</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl start" id="startBtn">▶ PEDALAR</button>
+    <button class="ctrl pause" id="pauseBtn" disabled>Ⅱ PAUSAR</button>
+    <button class="ctrl finish" id="finishBtn" disabled>■ FINALIZAR</button>
+  </div>
+
+  <div class="action-row">
+    <button class="ctrl save" id="saveBtn" disabled>💾 SALVAR PEDAL</button>
+    <button class="ctrl secondary" id="resetBtn">↻ NOVO PEDAL</button>
+  </div>
+</div>
+
+<!-- DADOS GPS -->
+<div class="info-grid">
+  <div class="info">PRECISÃO<strong id="accuracy">-- m</strong></div>
+  <div class="info">ALTITUDE<strong id="altitude">-- m</strong></div>
+  <div class="info">LATITUDE<strong id="latitude">--</strong></div>
+  <div class="info">LONGITUDE<strong id="longitude">--</strong></div>
+</div>
+
+<!-- HISTÓRICO -->
+<div class="section-title">🗂️ PEDALADAS SALVAS</div>
+<div class="card">
+  <div class="history-head">
+    <strong>Histórico de pedais</strong>
+    <span id="rideCount">0 pedais</span>
+  </div>
+  <div class="history-list" id="historyList">
+    <div class="empty">Nenhum pedal salvo.</div>
+  </div>
+  <div class="action-row" style="margin-top:10px;">
+    <button class="ctrl secondary" id="exportAllBtn">⇩ EXPORTAR TUDO</button>
+    <button class="ctrl danger" id="clearHistoryBtn">APAGAR TUDO</button>
+  </div>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="section-title">⚙️ CONFIGURAÇÕES</div>
+<div class="card">
+  <div class="settings-row">
+    <label for="followMap">Acompanhar localização</label>
+    <input type="checkbox" id="followMap" checked>
+  </div>
+  <div class="settings-row">
+    <label for="autoRotate">Mapa giratório (direção da bike)</label>
+    <input type="checkbox" id="autoRotate" checked>
+  </div>
+  <div class="settings-row">
+    <label for="speedLimit">Alerta de velocidade (km/h)</label>
+    <input type="number" id="speedLimit" value="40" min="5" max="150">
+  </div>
+  <div class="settings-row">
+    <label for="alertEnabled">Vibração e som no alerta</label>
+    <input type="checkbox" id="alertEnabled" checked>
+  </div>
+  <div class="settings-row">
+    <label for="wakeLockEnabled">Manter tela acesa no guidão</label>
+    <input type="checkbox" id="wakeLockEnabled" checked>
+  </div>
+</div>
+
+<div class="footer">
+  CICLOGPS PRO • O SEU WAZE DO PEDAL
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-rotate@0.6.2/dist/leaflet-rotate.js"></script>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = "ciclogps_rides_v4";
+const ALERTS_KEY = "ciclogps_alerts_v1";
+const MAX_DISPLAY = 60;
+
+// Camadas de mapa realistas
+const TILE_LAYERS = {
+  waze: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    maxZoom: 20,
+    attribution: "© OpenStreetMap © CARTO"
+  }),
+  ciclo: L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png", {
+    maxZoom: 20,
+    attribution: "© CyclOSM © OpenStreetMap"
+  }),
+  sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19,
+    attribution: "© Esri"
+  })
+};
+
+let currentLayerKey = "waze";
+let map = null;
+let marker = null;
+let accuracyCircle = null;
+let route = null;
+let routeOutline = null;
+let startMarker = null;
+let endMarker = null;
+let alertMarkers = [];
+
+let watchId = null;
+let wakeLock = null;
+let lastPosition = null;
+let currentPosition = null;
+let routePoints = [];
+
+let speed = 0;
+let maxSpeed = 0;
+let distance = 0;
+let elevGain = 0;
+let lastAltitude = null;
+let movingMs = 0;
+
+let sessionStarted = false;
+let paused = false;
+let finished = false;
+let rideSaved = false;
+let elapsedBefore = 0;
+let sessionStartTime = null;
+let timerInterval = null;
+let alertLastTime = 0;
+let audioContext = null;
+let currentBearing = 0;
+
+// WAKE LOCK (Mantém a tela acesa no guidão)
+async function requestWakeLock() {
+  if (!$("wakeLockEnabled").checked || !("wakeLock" in navigator)) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+  } catch (e) {
+    console.warn("WakeLock indisponível:", e);
+  }
+}
+
+function releaseWakeLock() {
+  if (wakeLock) {
+    wakeLock.release().catch(() => {});
+    wakeLock = null;
+  }
+}
+
+// TEMPO
+function formatTime(ms) {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  return [Math.floor(t / 3600), Math.floor((t % 3600) / 60), t % 60]
+    .map(v => String(v).padStart(2, "0")).join(":");
+}
+
+function getElapsed() {
+  if (!sessionStarted) return 0;
+  if (paused || finished) return elapsedBefore;
+  return elapsedBefore + Date.now() - sessionStartTime;
+}
+
+function updateTimers() {
+  $("timer").textContent = formatTime(getElapsed());
+  $("movingTimer").textContent = formatTime(movingMs);
+}
+
+function startTimer() {
+  sessionStartTime = Date.now();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    updateTimers();
+    updateStats(false);
+  }, 500);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+// CÁLCULOS GEO
+function calculateDistance(a, b) {
+  const R = 6371000;
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;
+  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1-h));
+}
+
+function calculateBearing(a, b) {
+  const rad = Math.PI / 180;
+  const y = Math.sin((b.lon-a.lon)*rad) * Math.cos(b.lat*rad);
+  const x = Math.cos(a.lat*rad)*Math.sin(b.lat*rad) - Math.sin(a.lat*rad)*Math.cos(b.lat*rad)*Math.cos((b.lon-a.lon)*rad);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+function smoothBearing(target) {
+  const diff = ((target - currentBearing + 540) % 360) - 180;
+  currentBearing = (currentBearing + diff * 0.25 + 360) % 360;
+  return currentBearing;
+}
+
+function updateMapBearing(heading) {
+  if (!map || !$("autoRotate").checked || !Number.isFinite(heading) || speed < 2.5) return;
+  const bearing = smoothBearing(heading);
+  map.setBearing(360 - bearing, { animate: false });
+}
+
+// ESTATÍSTICAS
+function updateStats(refreshTimer = true) {
+  const elapsed = getElapsed();
+  const avg = elapsed > 0 ? distance / (elapsed / 3600000) : 0;
+  $("distance").textContent = distance.toFixed(2);
+  $("average").textContent = avg.toFixed(1);
+  $("maximum").textContent = maxSpeed.toFixed(1);
+  $("elevGain").textContent = Math.round(elevGain);
+  if (refreshTimer) updateTimers();
+}
+
+function updateSpeed(value) {
+  if (!Number.isFinite(value) || value < 0) return;
+  speed = Math.min(value, 200);
+  maxSpeed = Math.max(maxSpeed, speed);
+  $("speed").textContent = speed.toFixed(1);
+  $("speedFill").style.width = Math.min(100, (speed / MAX_DISPLAY) * 100) + "%";
+  checkSpeedAlert();
+}
+
+// SOM E ALERTA
+function playBeep() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    if (!audioContext) audioContext = new C();
+    if (audioContext.state === "suspended") audioContext.resume();
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.frequency.value = 880;
+    gain.gain.value = 0.14;
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.start();
+    osc.stop(audioContext.currentTime + 0.22);
+  } catch (e) {}
+}
+
+function checkSpeedAlert() {
+  if (!$("alertEnabled").checked) return;
+  const limit = Number($("speedLimit").value);
+  if (!Number.isFinite(limit) || limit <= 0) return;
+  if (speed >= limit && Date.now() - alertLastTime > 15000) {
+    alertLastTime = Date.now();
+    $("navIcon").textContent = "⚠️";
+    $("navTitle").textContent = `ATENÇÃO! Acima de ${limit} km/h`;
+    $("navSub").textContent = "Reduza a velocidade se necessário";
+    navigator.vibrate?.([200, 100, 200]);
+    playBeep();
+  }
+}
+
+$("speedLimit").addEventListener("input", () => {
+  $("limitDisplay").textContent = `⚠️ Alerta: ${$("speedLimit").value} km/h`;
+});
+
+// MAPA E CAMADAS
+function createWazeIcon() {
+  return L.divIcon({
+    className: "waze-marker",
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+    html: `<svg viewBox="0 0 36 36" width="34" height="34">
+      <circle cx="18" cy="18" r="15" fill="rgba(14,165,233,0.22)" stroke="#38bdf8" stroke-width="2"/>
+      <path d="M18 5 L28 28 L18 22 L8 28 Z" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>`
+  });
+}
+
+function initializeMap(lat, lon) {
+  if (map || !window.L) return;
+
+  map = L.map("map", {
+    zoomControl: false,
+    rotate: true,
+    bearing: 0,
+    rotateControl: false,
+    touchRotate: true
+  }).setView([lat, lon], 17);
+
+  TILE_LAYERS[currentLayerKey].addTo(map);
+
+  // Linha com borda estilo Waze
+  routeOutline = L.polyline([], {
+    color: "#0369a1",
+    weight: 10,
+    opacity: 0.7,
+    lineJoin: "round",
+    lineCap: "round"
+  }).addTo(map);
+
+  route = L.polyline([], {
+    color: "#38bdf8",
+    weight: 5,
+    opacity: 1,
+    lineJoin: "round",
+    lineCap: "round"
+  }).addTo(map);
+
+  accuracyCircle = L.circle([lat, lon], {
+    radius: 10,
+    color: "#38bdf8",
+    weight: 1,
+    fillColor: "#38bdf8",
+    fillOpacity: 0.12
+  }).addTo(map);
+
+  marker = L.marker([lat, lon], { icon: createWazeIcon(), zIndexOffset: 1000 }).addTo(map);
+
+  loadSavedAlerts();
+  setTimeout(() => map.invalidateSize(), 200);
+}
+
+// TROCA DE CAMADA (WAZE / CICLOVIAS / SATÉLITE)
+document.querySelectorAll(".layer-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.layer;
+    if (key === currentLayerKey) return;
+    document.querySelectorAll(".layer-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    if (map) {
+      map.removeLayer(TILE_LAYERS[currentLayerKey]);
+      TILE_LAYERS[key].addTo(map);
+    }
+    currentLayerKey = key;
+  });
+});
+
+// BOTÃO 3D
+$("toggle3DBtn").addEventListener("click", () => {
+  $("mapWrap").classList.toggle("mode-3d");
+  $("toggle3DBtn").classList.toggle("active");
+  setTimeout(() => map?.invalidateSize(), 350);
+});
+
+// ALERTAS DA VIA (ESTILO WAZE)
+function getAlerts() {
+  try {
+    return JSON.parse(localStorage.getItem(ALERTS_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function addAlertMarker(alert) {
+  if (!map) return;
+  const icon = L.divIcon({
+    className: "",
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    html: `<div class="hazard-pin">${alert.icon}</div>`
+  });
+  const m = L.marker([alert.lat, alert.lon], { icon })
+    .addTo(map)
+    .bindPopup(`<strong>${alert.icon} ${alert.label}</strong><br><small>Marcado no mapa</small>`);
+  alertMarkers.push(m);
+}
+
+function loadSavedAlerts() {
+  getAlerts().forEach(addAlertMarker);
+}
+
+$("alertMenuBtn").addEventListener("click", () => {
+  $("alertMenu").classList.toggle("open");
+});
+
+$("closeAlertMenu").addEventListener("click", () => {
+  $("alertMenu").classList.remove("open");
+});
+
+document.querySelectorAll(".alert-opt[data-type]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    $("alertMenu").classList.remove("open");
+    if (!currentPosition) {
+      alert("Inicie o GPS primeiro para marcar um alerta no mapa.");
+      return;
+    }
+    const newAlert = {
+      type: btn.dataset.type,
+      icon: btn.dataset.icon,
+      label: btn.dataset.label,
+      lat: currentPosition.lat,
+      lon: currentPosition.lon,
+      time: Date.now()
+    };
+    const alerts = getAlerts();
+    alerts.push(newAlert);
+    localStorage.setItem(ALERTS_KEY, JSON.stringify(alerts.slice(-100)));
+    addAlertMarker(newAlert);
+    $("navIcon").textContent = newAlert.icon;
+    $("navTitle").textContent = `Alerta salvo: ${newAlert.label}`;
+    $("navSub").textContent = "Visível no seu mapa para os próximos pedais";
+    navigator.vibrate?.(80);
+  });
+});
+
+// ATUALIZAÇÃO DO MAPA
+function updateMap(lat, lon, accuracy) {
+  if (!window.L) return;
+  initializeMap(lat, lon);
+  const point = [lat, lon];
+  marker.setLatLng(point);
+  accuracyCircle.setLatLng(point).setRadius(Math.max(accuracy || 0, 1));
+
+  if ($("followMap").checked) {
+    map.panTo(point, { animate: true, duration: 0.35 });
+  }
+
+  const prev = routePoints[routePoints.length - 1];
+  if (!prev || calculateDistance(prev, { lat, lon }) >= 2) {
+    routePoints.push({ lat, lon, time: Date.now() });
+    routeOutline.addLatLng(point);
+    route.addLatLng(point);
+  }
+
+  if (!startMarker) {
+    startMarker = L.circleMarker(point, {
+      radius: 7, color: "#fff", fillColor: "#22c55e", fillOpacity: 1, weight: 2
+    }).addTo(map).bindPopup("🏁 Início");
+  }
+
+  if (endMarker) {
+    endMarker.setLatLng(point);
+  } else {
+    endMarker = L.circleMarker(point, {
+      radius: 7, color: "#fff", fillColor: "#ef4444", fillOpacity: 1, weight: 2
+    }).addTo(map).bindPopup("📍 Posição atual");
+  }
+
+  $("mapBadge").textContent = "ROTA AO VIVO";
+}
+
+// GPS
+function onPosition(position) {
+  if (paused || finished) return;
+  const c = position.coords;
+  const lat = c.latitude;
+  const lon = c.longitude;
+  const accuracy = c.accuracy;
+  const now = position.timestamp;
+
+  currentPosition = { lat, lon };
+
+  $("accuracy").textContent = Number.isFinite(accuracy) ? Math.round(accuracy) + " m" : "-- m";
+  $("altitude").textContent = Number.isFinite(c.altitude) ? Math.round(c.altitude) + " m" : "-- m";
+  $("latitude").textContent = lat.toFixed(5);
+  $("longitude").textContent = lon.toFixed(5);
+
+  $("gpsDot").classList.add("active");
+  $("gpsLabel").textContent = `GPS ${Math.round(accuracy || 0)}m`;
+
+  // Ganho de elevação
+  if (Number.isFinite(c.altitude) && accuracy <= 25) {
+    if (lastAltitude !== null) {
+      const diffAlt = c.altitude - lastAltitude;
+      if (diffAlt > 1.5 && diffAlt < 25) elevGain += diffAlt;
+    }
+    lastAltitude = c.altitude;
+  }
+
+  if (accuracy > 35) {
+    updateMap(lat, lon, accuracy);
+    $("navIcon").textContent = "📡";
+    $("navTitle").textContent = "Calibrando sinal GPS...";
+    $("navSub").textContent = `Precisão atual: ${Math.round(accuracy)}m`;
+    return;
+  }
+
+  let calculatedSpeed = Number.isFinite(c.speed) && c.speed >= 0 ? c.speed * 3.6 : null;
+  let heading = null;
+
+  if (lastPosition) {
+    const dt = (now - lastPosition.time) / 1000;
+    if (dt > 0 && dt <= 10) {
+      const d = calculateDistance(lastPosition, { lat, lon });
+      if (d >= 2 && d < 120) {
+        if (calculatedSpeed === null) calculatedSpeed = (d / dt) * 3.6;
+        heading = calculateBearing(lastPosition, { lat, lon });
+        distance += d / 1000;
+        if (calculatedSpeed > 1.5) movingMs += Math.min(dt, 10) * 1000;
+      }
+    }
+  }
+
+  if (Number.isFinite(c.heading) && c.heading >= 0 && (calculatedSpeed ?? 0) > 2.5) {
+    heading = c.heading;
+  }
+
+  updateSpeed(calculatedSpeed ?? 0);
+  if (heading !== null) updateMapBearing(heading);
+
+  lastPosition = { lat, lon, time: now };
+  updateMap(lat, lon, accuracy);
+  updateStats();
+
+  $("navIcon").textContent = "🚴";
+  $("navTitle").textContent = "Pedalando em tempo real";
+  $("navSub").textContent = `${distance.toFixed(2)} km • Ganho: +${Math.round(elevGain)}m`;
+}
+
+function onGPSError(error) {
+  const msgs = {
+    1: "Permissão de GPS negada.",
+    2: "Sinal de GPS indisponível.",
+    3: "Tempo limite do GPS excedido."
+  };
+  $("gpsDot").classList.remove("active");
+  $("gpsLabel").textContent = "SEM GPS";
+  $("navIcon").textContent = "❌";
+  $("navTitle").textContent = msgs[error.code] || "Erro no GPS";
+  $("navSub").textContent = "Verifique a localização do aparelho";
+  if (error.code === 1) stopGPS();
+}
+
+// CONTROLES PRINCIPAIS
+function startGPS() {
+  if (!navigator.geolocation) return alert("Seu aparelho não suporta GPS.");
+  if (!window.isSecureContext) return alert("O GPS exige HTTPS ou localhost.");
+  if (watchId !== null || finished) return;
+
+  if (!sessionStarted) {
+    sessionStarted = true;
+    elapsedBefore = 0;
+    movingMs = 0;
+    distance = 0;
+    elevGain = 0;
+    lastAltitude = null;
+    maxSpeed = 0;
+    routePoints = [];
+    rideSaved = false;
+    $("saveBtn").disabled = true;
+  }
+
+  paused = false;
+  startTimer();
+  requestWakeLock();
+
+  watchId = navigator.geolocation.watchPosition(onPosition, onGPSError, {
+    enableHighAccuracy: true,
+    maximumAge: 1000,
+    timeout: 20000
+  });
+
+  $("startBtn").disabled = true;
+  $("pauseBtn").disabled = false;
+  $("finishBtn").disabled = false;
+  $("navIcon").textContent = "🛰️";
+  $("navTitle").textContent = "Buscando satélites GPS...";
+  $("navSub").textContent = "Vá para um local aberto para melhor precisão";
+}
+
+function stopGPS() {
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+  releaseWakeLock();
+}
+
+function pauseGPS() {
+  if (!sessionStarted || paused || finished) return;
+  elapsedBefore = getElapsed();
+  paused = true;
+  stopTimer();
+  stopGPS();
+  updateSpeed(0);
+  lastPosition = null;
+  $("gpsDot").classList.remove("active");
+  $("gpsLabel").textContent = "PAUSADO";
+  $("startBtn").disabled = false;
+  $("pauseBtn").disabled = true;
+  $("navIcon").textContent = "⏸️";
+  $("navTitle").textContent = "Pedal pausado";
+  $("navSub").textContent = "Toque em PEDALAR para continuar";
+  updateStats();
+}
+
+function finishRide() {
+  if (!sessionStarted || finished) return;
+  if (!confirm("Finalizar este pedal?")) return;
+  elapsedBefore = getElapsed();
+  finished = true;
+  paused = false;
+  stopTimer();
+  stopGPS();
+  updateSpeed(0);
+  lastPosition = null;
+  $("gpsDot").classList.remove("active");
+  $("gpsLabel").textContent = "FIM";
+  $("mapBadge").textContent = "FINALIZADO";
+  $("startBtn").disabled = true;
+  $("pauseBtn").disabled = true;
+  $("finishBtn").disabled = true;
+  $("saveBtn").disabled = false;
+  $("navIcon").textContent = "🏁";
+  $("navTitle").textContent = "Pedal finalizado!";
+  $("navSub").textContent = "Toque em SALVAR PEDAL para guardar no histórico";
+  updateStats();
+}
+
+// HISTÓRICO E EXPORTAÇÃO GPX/JSON
+function getRideHistory() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch (e) { return []; }
+}
+
+function saveRide() {
+  if (!finished || rideSaved) return;
+  const history = getRideHistory();
+  history.unshift({
+    id: Date.now().toString(),
+    date: new Date().toISOString(),
+    distanceKm: Number(distance.toFixed(3)),
+    elapsedMs: elapsedBefore,
+    movingMs: Math.round(movingMs),
+    elevGainM: Math.round(elevGain),
+    averageKmh: elapsedBefore > 0 ? Number((distance / (elapsedBefore / 3600000)).toFixed(2)) : 0,
+    maxSpeedKmh: Number(maxSpeed.toFixed(2)),
+    route: routePoints.slice()
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+  rideSaved = true;
+  $("saveBtn").disabled = true;
+  renderHistory();
+}
+
+function formatDate(d) {
+  return new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+function renderHistory() {
+  const history = getRideHistory();
+  $("rideCount").textContent = `${history.length} pedal(is)`;
+  const list = $("historyList");
+  list.innerHTML = "";
+  if (!history.length) {
+    list.innerHTML = '<div class="empty">Nenhum pedal salvo ainda.</div>';
+    return;
+  }
+  history.forEach(ride => {
+    const item = document.createElement("div");
+    item.className = "ride-item";
+    item.innerHTML = `
+      <div class="ride-name">🚴 ${formatDate(ride.date)}</div>
+      <div class="ride-stats">
+        Distância: <strong>${Number(ride.distanceKm).toFixed(2)} km</strong> • Tempo: ${formatTime(ride.elapsedMs)}<br>
+        Média: ${Number(ride.averageKmh).toFixed(1)} km/h • Máx: ${Number(ride.maxSpeedKmh).toFixed(1)} km/h • Elev: +${ride.elevGainM || 0} m
+      </div>
+    `;
+    const actions = document.createElement("div");
+    actions.className = "ride-actions";
+
+    const view = document.createElement("button");
+    view.className = "secondary";
+    view.textContent = "VER MAPA";
+    view.onclick = () => showSavedRoute(ride);
+
+    const gpx = document.createElement("button");
+    gpx.className = "secondary";
+    gpx.textContent = "GPX";
+    gpx.onclick = () => downloadGPX(ride);
+
+    const del = document.createElement("button");
+    del.className = "danger";
+    del.textContent = "EXCLUIR";
+    del.onclick = () => {
+      if (!confirm("Excluir este pedal?")) return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(getRideHistory().filter(r => r.id !== ride.id)));
+      renderHistory();
+    };
+
+    actions.append(view, gpx, del);
+    item.appendChild(actions);
+    list.appendChild(item);
+  });
+}
+
+function showSavedRoute(ride) {
+  if (!ride.route?.length) return alert("Sem pontos GPS salvos.");
+  const first = ride.route[0];
+  if (!map) initializeMap(first.lat, first.lon);
+  const latlngs = ride.route.map(p => [p.lat, p.lon]);
+  routeOutline.setLatLngs(latlngs);
+  route.setLatLngs(latlngs);
+  map.setBearing(0, { animate: false });
+  map.fitBounds(L.latLngBounds(latlngs), { padding: [24, 24] });
+  $("mapBadge").textContent = "HISTÓRICO";
+  $("mapWrap").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function downloadFile(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadGPX(ride) {
+  const pts = (ride.route || []).map(p => `<trkpt lat="${p.lat}" lon="${p.lon}"><time>${new Date(p.time || ride.date).toISOString()}</time></trkpt>`).join("");
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="CicloGPS Pro" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>CicloGPS Pro</name><trkseg>${pts}</trkseg></trk></gpx>`;
+  downloadFile(`ciclogps-${ride.id}.gpx`, gpx, "application/gpx+xml");
+}
+
+function resetRide() {
+  if (!confirm("Zerar o pedal atual? O histórico será mantido.")) return;
+  stopGPS();
+  stopTimer();
+  speed = maxSpeed = distance = elevGain = movingMs = elapsedBefore = currentBearing = 0;
+  lastAltitude = lastPosition = currentPosition = sessionStartTime = null;
+  sessionStarted = paused = finished = rideSaved = false;
+  routePoints = [];
+  $("speed").textContent = "0.0";
+  $("speedFill").style.width = "0%";
+  $("gpsDot").classList.remove("active");
+  $("gpsLabel").textContent = "GPS OFF";
+  $("mapBadge").textContent = "AGUARDANDO GPS";
+  $("navIcon").textContent = "🧭";
+  $("navTitle").textContent = "Pronto para pedalar";
+  $("navSub").textContent = "Toque em PEDALAR para iniciar o GPS e o mapa";
+  $("startBtn").disabled = false;
+  $("pauseBtn").disabled = true;
+  $("finishBtn").disabled = true;
+  $("saveBtn").disabled = true;
+  if (map) {
+    routeOutline.setLatLngs([]);
+    route.setLatLngs([]);
+  }
+  updateStats();
+}
+
+// EVENTOS
+$("startBtn").addEventListener("click", startGPS);
+$("pauseBtn").addEventListener("click", pauseGPS);
+$("finishBtn").addEventListener("click", finishRide);
+$("saveBtn").addEventListener("click", saveRide);
+$("resetBtn").addEventListener("click", resetRide);
+$("centerBtn").addEventListener("click", () => {
+  if (map && currentPosition) {
+    map.setView([currentPosition.lat, currentPosition.lon], 17);
+    $("followMap").checked = true;
+  }
+});
+$("autoRotate").addEventListener("change", () => {
+  if (!$("autoRotate").checked && map) {
+    map.setBearing(0, { animate: true });
+    currentBearing = 0;
+  }
+});
+$("fullscreenBtn").addEventListener("click", async () => {
+  if (!document.fullscreenElement) await $("app").requestFullscreen?.().catch(() => {});
+  else await document.exitFullscreen?.().catch(() => {});
+  setTimeout(() => map?.invalidateSize(), 300);
+});
+$("exportAllBtn").addEventListener("click", () => {
+  const h = getRideHistory();
+  if (!h.length) return alert("Nenhum pedal salvo.");
+  downloadFile("ciclogps-historico.json", JSON.stringify(h, null, 2), "application/json");
+});
+$("clearHistoryBtn").addEventListener("click", () => {
+  if (confirm("Apagar todos os pedais salvos?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderHistory();
+  }
+});
+
+// SERVICE WORKER
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(console.error);
+  });
+}
+
+renderHistory();
+updateStats();
+</script>
+</body>
+</html>
