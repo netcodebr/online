@@ -342,10 +342,47 @@
               <label class="flex items-start gap-2.5 cursor-pointer">
                 <input id="opt-install-banner" type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
                 <span>
-                  <strong class="block text-xs font-semibold">Incluir snippet <code>beforeinstallprompt</code></strong>
-                  <span class="block text-xs text-slate-500 dark:text-slate-400">Botão discreto para instalar o app.</span>
+                  <strong class="block text-xs font-semibold">Incluir botão de instalar app (<code>beforeinstallprompt</code>)</strong>
+                  <span class="block text-xs text-slate-500 dark:text-slate-400">Verifica o espaço livre automaticamente para não cobrir seus botões.</span>
                 </span>
               </label>
+            </div>
+
+            <!-- Opções avançadas do botão de instalação -->
+            <div id="install-btn-options" class="hidden rounded-xl border border-indigo-500/25 bg-indigo-500/5 p-4 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-install-position">Posicionamento do botão</label>
+                  <select id="cfg-install-position" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="auto" selected>Automático (desvia de botões e barras)</option>
+                    <option value="bottom-right">Canto inferior direito</option>
+                    <option value="bottom-left">Canto inferior esquerdo</option>
+                    <option value="bottom-center">Inferior central</option>
+                    <option value="top-right">Canto superior direito</option>
+                    <option value="top-left">Canto superior esquerdo</option>
+                    <option value="top-center">Superior central</option>
+                    <option value="banner-top">Barra compacta no topo (largura total)</option>
+                    <option value="custom">Sem botão flutuante (usar window.instalarPWA())</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-install-label">Texto do botão</label>
+                  <input id="cfg-install-label" type="text" maxlength="24" value="Instalar app" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-4 text-xs">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="opt-install-dismiss" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                  <span>Botão fechar (×) na sessão</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="opt-install-ios" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                  <span>Mostrar dica manual no iPhone/iPad (Safari)</span>
+                </label>
+              </div>
+              <p id="install-custom-tip" class="hidden text-[11px] text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 rounded-lg px-3 py-2">
+                No modo personalizado, nenhum botão flutuante é criado: ouça o evento <code>pwa:installable</code> para exibir o seu botão e chame <code>window.instalarPWA()</code> no clique.
+              </p>
             </div>
           </div>
         </div>
@@ -678,17 +715,28 @@
           .replace(/^-+|-+$/g, '') || 'meu-app';
       }
 
+      function getContrastColor(hex) {
+        let clean = String(hex || '').replace('#', '').trim();
+        if (clean.length === 3) clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+        if (clean.length !== 6 || /[^0-9a-f]/i.test(clean)) return '#ffffff';
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum > 0.62 ? '#0f172a' : '#ffffff';
+      }
+
       function copyToClipboard(text) {
         try {
           const ta = document.createElement('textarea');
-          ta.value = text;
+          ta.value = String(text ?? '');
           ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
           ta.style.top = '-9999px';
-          ta.style.opacity = '0';
+          ta.style.left = '-9999px';
           document.body.appendChild(ta);
           ta.select();
-          ta.setSelectionRange(0, text.length);
+          ta.setSelectionRange(0, ta.value.length);
           const ok = document.execCommand('copy');
           document.body.removeChild(ta);
           if (ok) {
@@ -1469,15 +1517,19 @@
           ignoreSearch: $('#opt-ignore-search').checked,
           tolerantInstall: $('#opt-tolerant-install').checked,
           includeInstallBanner: $('#opt-install-banner').checked,
+          installPosition: $('#cfg-install-position').value || 'auto',
+          installLabel: ($('#cfg-install-label').value || 'Instalar app').trim(),
+          installDismissible: $('#opt-install-dismiss').checked,
+          installIosHint: $('#opt-install-ios').checked,
           cleanConflicts: $('#opt-clean-conflicts').checked
         };
       }
 
       function buildManifest(cfg) {
-        const obj = {
+        const manifest = {
           name: cfg.name,
           short_name: cfg.shortName,
-          description: cfg.description || undefined,
+          ...(cfg.description ? { description: cfg.description } : {}),
           lang: cfg.lang,
           start_url: cfg.startUrl,
           scope: cfg.scope,
@@ -1486,167 +1538,386 @@
           background_color: cfg.bgColor,
           theme_color: cfg.themeColor,
           icons: [
-            { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-            { src: './icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+            {
+              src: './icons/icon-192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: './icons/icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: './icons/icon-maskable-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable'
+            }
           ]
         };
-        return JSON.stringify(obj, null, 2);
+        return JSON.stringify(manifest, null, 2);
       }
 
       function buildServiceWorker(cfg) {
-        const selected = state.arquivos.filter((a) => a.includeInCache).map((a) => a.path);
-        const assets = Array.from(new Set([
+        const baseAssets = [
           './',
           './manifest.json',
           ...(cfg.includeOffline ? ['./offline.html'] : []),
           './icons/icon-192.png',
           './icons/icon-512.png',
           './icons/icon-maskable-512.png',
-          './icons/apple-touch-icon.png',
-          ...selected
-        ]));
+          './icons/apple-touch-icon.png'
+        ];
+        const selected = state.arquivos
+          .filter((a) => a.includeInCache)
+          .map((a) => a.path)
+          .filter((p) => !/^\.\/(sw|service-worker)\.js$/i.test(p));
 
-        const safeCacheName = cfg.cacheName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const matchOpts = cfg.ignoreSearch ? ', { ignoreSearch: true }' : '';
+        const assets = Array.from(new Set([...baseAssets, ...selected]));
+        const matchOpts = cfg.ignoreSearch ? '{ ignoreSearch: true }' : 'undefined';
+
         const installBody = cfg.tolerantInstall
-          ? 'await Promise.allSettled(ASSETS.map((url) => cache.add(url)));'
-          : 'await cache.addAll(ASSETS);';
+          ? [
+              '    caches.open(CACHE_NAME).then((cache) =>',
+              '      Promise.allSettled(',
+              '        ASSETS.map((url) =>',
+              '          cache.add(url).catch((err) => console.warn("[SW] Falha ao cachear:", url, err))',
+              '        )',
+              '      )',
+              '    )'
+            ].join('\n')
+          : '    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))';
 
         const offlineFallback = cfg.includeOffline
-          ? `if (event.request.mode === 'navigate') {
-        const off = await caches.match('./offline.html');
-        if (off) return off;
-      }`
-          : '';
+          ? "request.mode === 'navigate' ? caches.match('./offline.html', { ignoreSearch: true }).then((r) => r || Response.error()) : Response.error()"
+          : 'Response.error()';
 
-        let fetchHandler = '';
-        if (cfg.strategy === 'cache-first') {
-          fetchHandler = `event.respondWith((async () => {
-    const cached = await caches.match(event.request${matchOpts});
-    if (cached) return cached;
-    try {
-      const response = await fetch(event.request);
-      if (response && response.status === 200 && response.type === 'basic') {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(event.request, response.clone());
-      }
-      return response;
-    } catch {
-      ${offlineFallback}
-      return Response.error();
-    }
-  })());`;
-        } else if (cfg.strategy === 'network-first') {
-          fetchHandler = `event.respondWith((async () => {
-    try {
-      const response = await fetch(event.request);
-      if (response && response.status === 200 && response.type === 'basic') {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(event.request, response.clone());
-      }
-      return response;
-    } catch {
-      const cached = await caches.match(event.request${matchOpts});
-      if (cached) return cached;
-      ${offlineFallback}
-      return Response.error();
-    }
-  })());`;
+        let fetchLogic = '';
+        if (cfg.strategy === 'network-first') {
+          fetchLogic = [
+            '  event.respondWith(',
+            '    fetch(request)',
+            '      .then((response) => {',
+            '        if (response && response.ok && response.type === "basic") {',
+            '          const copy = response.clone();',
+            '          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));',
+            '        }',
+            '        return response;',
+            '      })',
+            `      .catch(() => caches.match(request, ${matchOpts}).then((cached) => cached || (${offlineFallback})))`,
+            '  );'
+          ].join('\n');
+        } else if (cfg.strategy === 'stale-while-revalidate') {
+          fetchLogic = [
+            '  event.respondWith(',
+            `    caches.match(request, ${matchOpts}).then((cached) => {`,
+            '      const networkFetch = fetch(request)',
+            '        .then((response) => {',
+            '          if (response && response.ok && response.type === "basic") {',
+            '            const copy = response.clone();',
+            '            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));',
+            '          }',
+            '          return response;',
+            '        })',
+            `        .catch(() => cached || (${offlineFallback}));`,
+            '      return cached || networkFetch;',
+            '    })',
+            '  );'
+          ].join('\n');
         } else {
-          fetchHandler = `event.respondWith((async () => {
-    const cached = await caches.match(event.request${matchOpts});
-    const networkPromise = fetch(event.request).then(async (response) => {
-      if (response && response.status === 200 && response.type === 'basic') {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(event.request, response.clone());
-      }
-      return response;
-    }).catch(() => undefined);
-    const res = cached || (await networkPromise);
-    if (res) return res;
-    ${offlineFallback}
-    return Response.error();
-  })());`;
+          fetchLogic = [
+            '  event.respondWith(',
+            `    caches.match(request, ${matchOpts}).then((cached) => {`,
+            '      if (cached) return cached;',
+            '      return fetch(request)',
+            '        .then((response) => {',
+            '          if (response && response.ok && response.type === "basic") {',
+            '            const copy = response.clone();',
+            '            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));',
+            '          }',
+            '          return response;',
+            '        })',
+            `        .catch(() => ${offlineFallback});`,
+            '    })',
+            '  );'
+          ].join('\n');
         }
 
-        return `const CACHE_NAME = '${safeCacheName}';
-const ASSETS = ${JSON.stringify(assets, null, 2)};
-
-self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    ${installBody}
-  })());
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  if (!event.request.url.startsWith(self.location.origin)) return;
-  ${fetchHandler}
-});
-`;
+        return [
+          `const CACHE_NAME = ${JSON.stringify(cfg.cacheName)};`,
+          `const ASSETS = ${JSON.stringify(assets, null, 2)};`,
+          '',
+          "self.addEventListener('install', (event) => {",
+          '  event.waitUntil(',
+          installBody,
+          '  );',
+          '  self.skipWaiting();',
+          '});',
+          '',
+          "self.addEventListener('activate', (event) => {",
+          '  event.waitUntil(',
+          '    caches.keys().then((keys) =>',
+          '      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))',
+          '    )',
+          '  );',
+          '  self.clients.claim();',
+          '});',
+          '',
+          "self.addEventListener('fetch', (event) => {",
+          '  const { request } = event;',
+          "  if (request.method !== 'GET') return;",
+          '  const url = new URL(request.url);',
+          "  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;",
+          "  if (url.origin === self.location.origin && /\\/(sw|service-worker)\\.js$/i.test(url.pathname)) return;",
+          '',
+          fetchLogic,
+          '});',
+          ''
+        ].join('\n');
       }
 
       function buildOfflineHtml(cfg) {
-        const safeTheme = /^#[0-9a-f]{3,8}$/i.test(cfg.themeColor) ? cfg.themeColor : '#0f172a';
-        const safeBg = /^#[0-9a-f]{3,8}$/i.test(cfg.bgColor) ? cfg.bgColor : '#0f172a';
-        return `<!DOCTYPE html>
-<html lang="${escapeHtml(cfg.lang)}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Offline — ${escapeHtml(cfg.name)}</title>
-  <meta name="theme-color" content="${escapeHtml(safeTheme)}">
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: ${safeBg};
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
-      text-align: center;
-      padding: 1.5rem;
-    }
-    .card {
-      max-width: 380px;
-      padding: 2rem;
-      border-radius: 1.25rem;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    button {
-      margin-top: 1.25rem;
-      padding: 0.75rem 1.25rem;
-      border: none;
-      border-radius: 0.75rem;
-      background: ${safeTheme};
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Sem conexão</h1>
-    <p>O <strong>${escapeHtml(cfg.name)}</strong> não conseguiu carregar esta página porque você está offline.</p>
-    <button onclick="location.reload()">Tentar novamente</button>
-  </div>
-</body>
-</html>`;
+        const bg = /^#[0-9a-f]{3,8}$/i.test(cfg.bgColor) ? cfg.bgColor : '#0f172a';
+        const accent = /^#[0-9a-f]{3,8}$/i.test(cfg.themeColor) ? cfg.themeColor : '#4f46e5';
+        const fg = getContrastColor(bg);
+        const btnFg = getContrastColor(accent);
+        const safeLang = escapeHtml(cfg.lang || 'pt-BR');
+        const safeName = escapeHtml(cfg.name || 'Aplicativo');
+        return [
+          '<!DOCTYPE html>',
+          `<html lang="${safeLang}">`,
+          '<head>',
+          '  <meta charset="UTF-8">',
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+          `  <meta name="theme-color" content="${escapeHtml(accent)}">`,
+          `  <title>Offline — ${safeName}</title>`,
+          '  <style>',
+          '    * { box-sizing: border-box; margin: 0; padding: 0; }',
+          `    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: ${bg}; color: ${fg}; font-family: system-ui, -apple-system, sans-serif; }`,
+          '    .card { width: 100%; max-width: 420px; border-radius: 20px; padding: 32px 24px; text-align: center; background: rgba(128,128,128,.12); border: 1px solid rgba(128,128,128,.24); backdrop-filter: blur(8px); }',
+          `    .icon { width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: ${accent}; color: ${btnFg}; }`,
+          '    h1 { font-size: 1.35rem; margin-bottom: 10px; }',
+          '    p { font-size: .95rem; opacity: .82; line-height: 1.5; margin-bottom: 24px; }',
+          `    button { border: none; border-radius: 12px; padding: 12px 24px; font-size: .95rem; font-weight: 700; cursor: pointer; background: ${accent}; color: ${btnFg}; box-shadow: 0 8px 20px rgba(0,0,0,.2); }`,
+          '    button:hover { opacity: .92; }',
+          '  </style>',
+          '</head>',
+          '<body>',
+          '  <main class="card">',
+          '    <div class="icon" aria-hidden="true">',
+          '      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',
+          '        <line x1="1" y1="1" x2="23" y2="23"/>',
+          '        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>',
+          '        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>',
+          '        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>',
+          '        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>',
+          '        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>',
+          '        <line x1="12" y1="20" x2="12.01" y2="20"/>',
+          '      </svg>',
+          '    </div>',
+          '    <h1>Você está offline</h1>',
+          `    <p>Sem conexão com a internet no momento para carregar esta página de <strong>${safeName}</strong>. Verifique sua rede e tente novamente.</p>`,
+          '    <button type="button" onclick="location.reload()">Tentar novamente</button>',
+          '  </main>',
+          '</body>',
+          '</html>',
+          ''
+        ].join('\n');
+      }
+
+      function buildInstallSnippet(cfg, safeThemeCss) {
+        if (!cfg.includeInstallBanner) return '';
+
+        const fgColor = getContrastColor(safeThemeCss);
+        const labelJson = JSON.stringify(cfg.installLabel || 'Instalar app');
+        const appNameJson = JSON.stringify(cfg.shortName || cfg.name || 'este app');
+        const posJson = JSON.stringify(cfg.installPosition || 'auto');
+        const allowDismiss = cfg.installDismissible ? 'true' : 'false';
+        const iosHint = cfg.installIosHint ? 'true' : 'false';
+
+        return '\n' + [
+          '    (() => {',
+          '      let deferredPrompt = null;',
+          '      let wrap = null;',
+          '      const posMode = ' + posJson + ';',
+          '      const label = ' + labelJson + ';',
+          '      const appName = ' + appNameJson + ';',
+          '      const bg = ' + JSON.stringify(safeThemeCss) + ';',
+          '      const fg = ' + JSON.stringify(fgColor) + ';',
+          '      const allowDismiss = ' + allowDismiss + ';',
+          '      const showIosHint = ' + iosHint + ';',
+          '      const dismissKey = "pwa-auto-install-dismissed";',
+          '      const isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;',
+          '      const isIosSafari = /iphone|ipad|ipod/i.test(navigator.userAgent) && /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios|opios/i.test(navigator.userAgent);',
+          '      const wasDismissed = () => { try { return sessionStorage.getItem(dismissKey) === "1"; } catch { return false; } };',
+          '      const markDismissed = () => { try { sessionStorage.setItem(dismissKey, "1"); } catch {} };',
+          '      const hideUi = () => { if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap); wrap = null; };',
+          '      const baseCss = "position:fixed;z-index:9999;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box;";',
+          '      const getPresets = (vw, vh, w, h) => {',
+          '        const g = 16;',
+          '        const lift = 80;',
+          '        return [',
+          '          { id: "bottom-right", left: vw - w - g, top: vh - h - g, css: "bottom:16px;right:16px;top:auto;left:auto;transform:none;" },',
+          '          { id: "bottom-left", left: g, top: vh - h - g, css: "bottom:16px;left:16px;top:auto;right:auto;transform:none;" },',
+          '          { id: "bottom-center", left: (vw - w) / 2, top: vh - h - g, css: "bottom:16px;left:50%;top:auto;right:auto;transform:translateX(-50%);" },',
+          '          { id: "top-right", left: vw - w - g, top: g, css: "top:16px;right:16px;bottom:auto;left:auto;transform:none;" },',
+          '          { id: "top-left", left: g, top: g, css: "top:16px;left:16px;bottom:auto;right:auto;transform:none;" },',
+          '          { id: "top-center", left: (vw - w) / 2, top: g, css: "top:16px;left:50%;bottom:auto;right:auto;transform:translateX(-50%);" },',
+          '          { id: "mid-right-low", left: vw - w - g, top: vh - h - lift, css: "bottom:80px;right:16px;top:auto;left:auto;transform:none;" },',
+          '          { id: "mid-left-low", left: g, top: vh - h - lift, css: "bottom:80px;left:16px;top:auto;right:auto;transform:none;" },',
+          '          { id: "mid-right-top", left: vw - w - g, top: lift, css: "top:80px;right:16px;bottom:auto;left:auto;transform:none;" },',
+          '          { id: "mid-left-top", left: g, top: lift, css: "top:80px;left:16px;bottom:auto;right:auto;transform:none;" }',
+          '        ];',
+          '      };',
+          '      const isObstacle = (el, vw, vh) => {',
+          '        if (!el || el === document.documentElement || el === document.body || (wrap && wrap.contains(el))) return false;',
+          '        const st = window.getComputedStyle(el);',
+          '        if (st.display === "none" || st.visibility === "hidden" || st.pointerEvents === "none" || parseFloat(st.opacity) === 0) return false;',
+          '        const hit = el.closest && el.closest("button,a[href],input,select,textarea,summary,video,audio,iframe,nav,header,footer,[role=\\"button\\"],[role=\\"link\\"],[role=\\"tab\\"],[role=\\"navigation\\"],[role=\\"toolbar\\"],[onclick]");',
+          '        if (hit) {',
+          '          const hr = hit.getBoundingClientRect();',
+          '          if (hr.width > 0 && hr.height > 0 && !(hr.width >= vw * 0.92 && hr.height >= vh * 0.65)) return true;',
+          '        }',
+          '        const r = el.getBoundingClientRect();',
+          '        if (r.width <= 0 || r.height <= 0 || (r.width >= vw * 0.92 && r.height >= vh * 0.65)) return false;',
+          '        if (st.cursor === "pointer" && r.width < vw * 0.85 && r.height < vh * 0.5) return true;',
+          '        if (st.position === "fixed" || st.position === "sticky") return true;',
+          '        return false;',
+          '      };',
+          '      const scoreBox = (c, vw, vh, w, h) => {',
+          '        const pad = 8;',
+          '        const x0 = c.left - pad;',
+          '        const y0 = c.top - pad;',
+          '        const bw = w + pad * 2;',
+          '        const bh = h + pad * 2;',
+          '        let hits = 0;',
+          '        for (let ix = 0; ix <= 4; ix++) {',
+          '          const x = Math.min(vw - 2, Math.max(1, x0 + bw * (ix / 4)));',
+          '          for (let iy = 0; iy <= 2; iy++) {',
+          '            const y = Math.min(vh - 2, Math.max(1, y0 + bh * (iy / 2)));',
+          '            const stack = document.elementsFromPoint(x, y);',
+          '            for (let k = 0; k < stack.length; k++) {',
+          '              const node = stack[k];',
+          '              if (wrap && (node === wrap || wrap.contains(node))) continue;',
+          '              if (isObstacle(node, vw, vh)) { hits++; break; }',
+          '            }',
+          '          }',
+          '        }',
+          '        return hits;',
+          '      };',
+          '      const place = () => {',
+          '        if (!wrap || !wrap.parentNode || posMode === "banner-top" || posMode === "custom") return;',
+          '        const vw = window.innerWidth;',
+          '        const vh = window.innerHeight;',
+          '        if (posMode !== "auto") {',
+          '          const preset = getPresets(vw, vh, 0, 0).find((p) => p.id === posMode);',
+          '          if (preset) wrap.style.cssText = baseCss + preset.css;',
+          '          return;',
+          '        }',
+          '        wrap.style.cssText = baseCss + "bottom:16px;right:16px;visibility:hidden;";',
+          '        const rect = wrap.getBoundingClientRect();',
+          '        const w = rect.width || 156;',
+          '        const h = rect.height || 40;',
+          '        const all = getPresets(vw, vh, w, h);',
+          '        const valid = all.filter((c) => c.left >= 4 && c.top >= 4 && c.left + w <= vw - 4 && c.top + h <= vh - 4);',
+          '        const pool = valid.length ? valid : all;',
+          '        let best = pool[0];',
+          '        let bestScore = Infinity;',
+          '        for (let i = 0; i < pool.length; i++) {',
+          '          const sc = scoreBox(pool[i], vw, vh, w, h);',
+          '          if (sc === 0) { best = pool[i]; bestScore = 0; break; }',
+          '          if (sc < bestScore) { best = pool[i]; bestScore = sc; }',
+          '        }',
+          '        wrap.style.cssText = baseCss + best.css + "visibility:visible;";',
+          '      };',
+          '      const showPromptUi = (isIos) => {',
+          '        if (isStandalone || wasDismissed() || posMode === "custom") return;',
+          '        if (!document.body) { window.addEventListener("DOMContentLoaded", () => showPromptUi(isIos), { once: true }); return; }',
+          '        hideUi();',
+          '        wrap = document.createElement("div");',
+          '        wrap.id = "pwa-auto-install-wrap";',
+          '        const isBanner = posMode === "banner-top";',
+          '        if (isBanner) {',
+          '          wrap.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:" + bg + ";color:" + fg + ";box-shadow:0 4px 16px rgba(0,0,0,.25);font-family:system-ui,-apple-system,sans-serif;font-size:13px;box-sizing:border-box;";',
+          '        } else {',
+          '          wrap.style.cssText = baseCss + "visibility:hidden;";',
+          '        }',
+          '        if (isIos) {',
+          '          const msg = document.createElement("span");',
+          '          msg.textContent = "Instale " + appName + ": Compartilhar \u2191 \u2192 Tela de In\u00edcio";',
+          '          msg.style.cssText = isBanner ? "font-weight:600;line-height:1.3;" : "padding:9px 13px;border-radius:12px;background:" + bg + ";color:" + fg + ";font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);line-height:1.3;";',
+          '          wrap.appendChild(msg);',
+          '        } else {',
+          '          if (isBanner) {',
+          '            const txt = document.createElement("span");',
+          '            txt.textContent = "Instale " + appName + " para acesso r\u00e1pido e offline";',
+          '            txt.style.cssText = "font-weight:600;line-height:1.3;flex:1;";',
+          '            wrap.appendChild(txt);',
+          '          }',
+          '          const btn = document.createElement("button");',
+          '          btn.type = "button";',
+          '          btn.textContent = label;',
+          '          btn.style.cssText = isBanner ? "padding:7px 14px;border:none;border-radius:8px;background:rgba(255,255,255,.22);color:" + fg + ";font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;" : "padding:10px 16px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:" + bg + ";color:" + fg + ";font-weight:600;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap;";',
+          '          btn.onclick = () => window.instalarPWA();',
+          '          wrap.appendChild(btn);',
+          '        }',
+          '        if (allowDismiss) {',
+          '          const x = document.createElement("button");',
+          '          x.type = "button";',
+          '          x.setAttribute("aria-label", "Fechar aviso de instala\u00e7\u00e3o");',
+          '          x.textContent = "\u00d7";',
+          '          x.style.cssText = "width:28px;height:28px;border:none;border-radius:999px;background:" + (isBanner ? "rgba(128,128,128,.22)" : "rgba(15,23,42,.82)") + ";color:#fff;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25);flex-shrink:0;";',
+          '          x.onclick = () => { markDismissed(); hideUi(); };',
+          '          wrap.appendChild(x);',
+          '        }',
+          '        document.body.appendChild(wrap);',
+          '        requestAnimationFrame(() => {',
+          '          place();',
+          '          setTimeout(place, 400);',
+          '        });',
+          '      };',
+          '      window.instalarPWA = async () => {',
+          '        if (deferredPrompt) {',
+          '          const p = deferredPrompt;',
+          '          deferredPrompt = null;',
+          '          hideUi();',
+          '          p.prompt();',
+          '          await p.userChoice.catch(() => null);',
+          '          return true;',
+          '        }',
+          '        if (showIosHint && isIosSafari && !isStandalone) {',
+          '          showPromptUi(true);',
+          '          return false;',
+          '        }',
+          '        return false;',
+          '      };',
+          '      window.repositionPwaInstall = place;',
+          '      if (!isStandalone) {',
+          '        window.addEventListener("beforeinstallprompt", (e) => {',
+          '          e.preventDefault();',
+          '          deferredPrompt = e;',
+          '          window.dispatchEvent(new CustomEvent("pwa:installable", { detail: { ios: false } }));',
+          '          showPromptUi(false);',
+          '        });',
+          '        window.addEventListener("appinstalled", () => {',
+          '          deferredPrompt = null;',
+          '          hideUi();',
+          '        });',
+          '        if (showIosHint && isIosSafari) {',
+          '          window.addEventListener("load", () => {',
+          '            window.dispatchEvent(new CustomEvent("pwa:installable", { detail: { ios: true } }));',
+          '            showPromptUi(true);',
+          '          });',
+          '        }',
+          '        let rTimer;',
+          '        window.addEventListener("resize", () => { clearTimeout(rTimer); rTimer = setTimeout(place, 120); });',
+          '        window.addEventListener("orientationchange", () => setTimeout(place, 200));',
+          '      }',
+          '    })();'
+        ].join('\n');
       }
 
       function injectIntoHtml(htmlOriginal, cfg) {
@@ -1690,18 +1961,7 @@ self.addEventListener('fetch', (event) => {
   <meta name="apple-mobile-web-app-title" content="${escapeHtml(cfg.shortName)}">
   ${HEAD_END}`;
 
-        const bannerSnippet = cfg.includeInstallBanner
-          ? `\n    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const b = document.createElement('button');
-      b.textContent = 'Instalar app';
-      b.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;padding:10px 16px;border:none;border-radius:10px;background:${safeThemeCss};color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;';
-      b.onclick = async () => { b.remove(); deferredPrompt.prompt(); deferredPrompt = null; };
-      document.body.appendChild(b);
-    });`
-          : '';
+        const bannerSnippet = buildInstallSnippet(cfg, safeThemeCss);
 
         const swBlock = `${SW_START}
   ${TAG_SCRIPT_OPEN}>
@@ -2042,6 +2302,16 @@ self.addEventListener('fetch', (event) => {
           $(sel).addEventListener('input', updateValidationChecklist);
           $(sel).addEventListener('change', updateValidationChecklist);
         });
+
+        // Exibir/ocultar opções avançadas do botão de instalar
+        const syncInstallOptsUi = () => {
+          const on = $('#opt-install-banner').checked;
+          $('#install-btn-options').classList.toggle('hidden', !on);
+          $('#install-custom-tip').classList.toggle('hidden', $('#cfg-install-position').value !== 'custom');
+        };
+        $('#opt-install-banner').addEventListener('change', syncInstallOptsUi);
+        $('#cfg-install-position').addEventListener('change', syncInstallOptsUi);
+        syncInstallOptsUi();
 
         // Filtros do cache
         $('#cache-search').addEventListener('input', renderCacheTable);
