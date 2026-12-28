@@ -1025,3 +1025,422 @@ $("#clearSearch")?.addEventListener("click", () => {
 
 loadFavorites();
 loadData();
+
+/* =========================================
+   SPTRANS OLHO VIVO - TEMPO REAL
+========================================= */
+
+const LIVE_API = "https://api.olhovivo.sptrans.com.br/v2.1";
+
+let liveToken = null;
+let liveTimer = null;
+let liveLayer = null;
+let liveMarkers = new Map();
+let liveBusy = false;
+
+/* Interface de conexão */
+
+function installLivePanel() {
+  if ($("#livePanel")) return;
+
+  const mapElement = $("#map");
+  if (!mapElement) return;
+
+  mapElement.insertAdjacentHTML("beforebegin", `
+    <section id="livePanel" style="
+      background: #111827;
+      color: white;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    ">
+
+      <div style="
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+        flex-wrap:wrap;
+      ">
+        <strong style="font-size:16px">
+          🚌 Rastreamento ao vivo
+        </strong>
+
+        <span id="liveStatus" style="
+          color:#fbbf24;
+          font-size:12px;
+        ">
+          Desconectado
+        </span>
+      </div>
+
+      <p style="font-size:13px;color:#94a3b8">
+        Conecte sua conta Olho Vivo para visualizar os
+        ônibus em circulação em São Paulo.
+      </p>
+
+      <div id="liveLogin" style="
+        display:flex;
+        gap:8px;
+        flex-wrap:wrap;
+      ">
+        <input
+          id="liveTokenInput"
+          type="password"
+          autocomplete="off"
+          placeholder="Digite seu token SPTrans"
+          style="
+            flex:1;
+            min-width:180px;
+            padding:11px;
+            border-radius:7px;
+            border:1px solid #475569;
+            background:#1e293b;
+            color:white;
+          "
+        >
+
+        <button
+          id="liveConnect"
+          type="button"
+          style="
+            padding:11px 16px;
+            border:0;
+            border-radius:7px;
+            background:#16a34a;
+            color:white;
+            font-weight:bold;
+            cursor:pointer;
+          "
+        >
+          Conectar
+        </button>
+      </div>
+
+      <div id="liveConnected" style="display:none">
+        <div style="
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          gap:10px;
+          flex-wrap:wrap;
+        ">
+          <span id="liveCount">
+            0 veículos encontrados
+          </span>
+
+          <button
+            id="liveDisconnect"
+            type="button"
+            style="
+              padding:9px 13px;
+              border:0;
+              border-radius:7px;
+              background:#dc2626;
+              color:white;
+              cursor:pointer;
+            "
+          >
+            Desconectar
+          </button>
+        </div>
+
+        <p id="liveUpdated" style="
+          color:#94a3b8;
+          font-size:12px;
+          margin-bottom:0;
+        ">
+          Aguardando primeira atualização...
+        </p>
+      </div>
+
+      <p id="liveError" style="
+        color:#fca5a5;
+        font-size:13px;
+        margin-bottom:0;
+      "></p>
+
+    </section>
+  `);
+
+  $("#liveConnect").addEventListener("click", connectLive);
+  $("#liveDisconnect").addEventListener("click", disconnectLive);
+}
+
+/* Mensagens de status */
+
+function setLiveStatus(message, color = "#fbbf24") {
+  const element = $("#liveStatus");
+
+  if (!element) return;
+
+  element.textContent = message;
+  element.style.color = color;
+}
+
+/* Autenticação */
+
+async function connectLive() {
+  const input = $("#liveTokenInput");
+  const button = $("#liveConnect");
+  const error = $("#liveError");
+
+  const token = input?.value.trim();
+
+  if (!token) {
+    error.textContent = "Digite seu token da SPTrans.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Conectando...";
+  error.textContent = "";
+
+  try {
+    const url = new URL(
+      `${LIVE_API}/Login/Autenticar`
+    );
+
+    url.searchParams.set("token", token);
+
+    const response = await fetch(url.href, {
+      method: "POST",
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `Erro HTTP ${response.status} na autenticação.`
+      );
+    }
+
+    const result = (await response.text())
+      .trim()
+      .replace(/^"|"$/g, "")
+      .toLowerCase();
+
+    if (result !== "true") {
+      throw new Error(
+        "Token inválido ou autenticação recusada pela SPTrans."
+      );
+    }
+
+    liveToken = token;
+
+    input.value = "";
+
+    $("#liveLogin").style.display = "none";
+    $("#liveConnected").style.display = "block";
+
+    setLiveStatus("Conectado", "#4ade80");
+
+    await updateLivePositions();
+
+    liveTimer = setInterval(
+      updateLivePositions,
+      15000
+    );
+
+  } catch (error) {
+    console.error("Erro Olho Vivo:", error);
+
+    error.textContent =
+      error.message.includes("Failed to fetch")
+        ? "Falha de conexão. Pode ser bloqueio CORS da API ou problema de rede. Consulte o console."
+        : error.message;
+
+    setLiveStatus("Falha na conexão", "#f87171");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Conectar";
+  }
+}
+
+/* Buscar posições dos ônibus */
+
+async function updateLivePositions() {
+  if (!liveToken || liveBusy) return;
+
+  if (!state.map || !window.L) {
+    $("#liveError").textContent =
+      "O mapa ainda não está disponível.";
+    return;
+  }
+
+  liveBusy = true;
+
+  try {
+    const response = await fetch(
+      `${LIVE_API}/Posicao`,
+      {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Erro HTTP ${response.status} ao consultar veículos.`
+      );
+    }
+
+    const data = await response.json();
+
+    if (!data || !Array.isArray(data.l)) {
+      throw new Error(
+        "A resposta da SPTrans não possui posições válidas."
+      );
+    }
+
+    if (!liveLayer) {
+      liveLayer = L.layerGroup().addTo(state.map);
+    }
+
+    const activeVehicles = new Set();
+
+    let total = 0;
+
+    data.l.forEach(line => {
+      (line.vs || []).forEach(vehicle => {
+        const lat = Number(vehicle.py);
+        const lon = Number(vehicle.px);
+
+        if (
+          !Number.isFinite(lat) ||
+          !Number.isFinite(lon) ||
+          lat === 0 ||
+          lon === 0
+        ) {
+          return;
+        }
+
+        const prefix = String(vehicle.p);
+        const id = `${line.cl}:${prefix}`;
+
+        activeVehicles.add(id);
+        total++;
+
+        const popup = `
+          <strong>🚌 ${escapeHTML(prefix)}</strong>
+          <br>
+          Linha: ${escapeHTML(line.c)}
+          <br>
+          Origem: ${escapeHTML(line.lt1 || "—")}
+          <br>
+          Destino: ${escapeHTML(line.lt0 || "—")}
+          <br>
+          Sentido: ${line.sl === 1 ? "Ida" : "Volta"}
+          <br>
+          Acessível: ${vehicle.a ? "Sim" : "Não"}
+          <br>
+          Atualização: ${
+            escapeHTML(
+              vehicle.ta
+                ? new Date(vehicle.ta).toLocaleTimeString("pt-BR")
+                : data.hr || "—"
+            )
+          }
+        `;
+
+        let marker = liveMarkers.get(id);
+
+        if (marker) {
+          marker.setLatLng([lat, lon]);
+          marker.setPopupContent(popup);
+
+        } else {
+          const icon = L.divIcon({
+            className: "live-bus-icon",
+            html: `
+              <div style="
+                font-size:23px;
+                width:32px;
+                height:32px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                background:white;
+                border:2px solid #16a34a;
+                border-radius:50%;
+                box-shadow:0 2px 7px #0005;
+              ">🚌</div>
+            `,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+          });
+
+          marker = L.marker([lat, lon], { icon })
+            .bindPopup(popup)
+            .addTo(liveLayer);
+
+          liveMarkers.set(id, marker);
+        }
+      });
+    });
+
+    /* Remover veículos que não aparecem mais */
+
+    for (const [id, marker] of liveMarkers) {
+      if (!activeVehicles.has(id)) {
+        liveLayer.removeLayer(marker);
+        liveMarkers.delete(id);
+      }
+    }
+
+    $("#liveCount").textContent =
+      `${formatNumber(total)} ônibus encontrados`;
+
+    $("#liveUpdated").textContent =
+      `Última atualização: ${
+        new Date().toLocaleTimeString("pt-BR")
+      } · Atualização automática a cada 15 segundos.`;
+
+    $("#liveError").textContent = "";
+
+    setLiveStatus("Ao vivo", "#4ade80");
+
+  } catch (error) {
+    console.error("Erro ao consultar posições:", error);
+
+    $("#liveError").textContent = error.message;
+
+    setLiveStatus("Erro na consulta", "#f87171");
+
+  } finally {
+    liveBusy = false;
+  }
+}
+
+/* Desconectar */
+
+function disconnectLive() {
+  if (liveTimer) {
+    clearInterval(liveTimer);
+    liveTimer = null;
+  }
+
+  liveToken = null;
+  liveBusy = false;
+
+  if (liveLayer) {
+    liveLayer.clearLayers();
+    state.map?.removeLayer(liveLayer);
+    liveLayer = null;
+  }
+
+  liveMarkers.clear();
+
+  $("#liveLogin").style.display = "flex";
+  $("#liveConnected").style.display = "none";
+  $("#liveTokenInput").value = "";
+  $("#liveError").textContent = "";
+
+  setLiveStatus("Desconectado");
+}
+
+/* Instalar interface */
+
+installLivePanel();
