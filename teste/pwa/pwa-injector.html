@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA Injector — Conversor &amp; Injetor de PWA</title>
+  <!-- Fontes Inter e JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- JSZip via CDN (com verificação de disponibilidade no JS) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Toast / Notificação flutuante (substitui alert/confirm) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-slate-700/60 bg-slate-900 text-white px-4 py-3 text-sm shadow-2xl transition-all"></div>
+
+  <!-- Cabeçalho fixo -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/90 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20 shrink-0">
+          <!-- Ícone inline SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">PWA Injector</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Conversor &amp; Injetor de PWA 100% client-side</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="jszip-badge" class="hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-slate-200/70 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Verificando JSZip…
+        </span>
+        <button id="btn-theme" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="w-5 h-5 block dark:hidden text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Etapas -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-3" aria-label="Etapas do conversor">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="stepper">
+        <button type="button" data-step="1" class="step-btn flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold border transition-all">
+          <span class="step-num w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0">1</span>
+          <span class="truncate">Importar</span>
+        </button>
+        <button type="button" data-step="2" class="step-btn flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold border transition-all">
+          <span class="step-num w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0">2</span>
+          <span class="truncate">Configurar &amp; Conflitos</span>
+        </button>
+        <button type="button" data-step="3" class="step-btn flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold border transition-all">
+          <span class="step-num w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0">3</span>
+          <span class="truncate">Cache (sw.js)</span>
+        </button>
+        <button type="button" data-step="4" class="step-btn flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold border transition-all">
+          <span class="step-num w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0">4</span>
+          <span class="truncate">Revisar &amp; Exportar</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Aviso caso JSZip não carregue -->
+    <div id="jszip-warning" class="hidden rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 px-4 py-3 text-sm flex items-start gap-3">
+      <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div>
+        <strong>JSZip não foi carregado (offline ou CDN bloqueado).</strong> A importação e exportação em <code>.zip</code> ficarão indisponíveis, mas você ainda pode importar pastas/arquivos, visualizar o código gerado, copiar e baixar cada arquivo individualmente.
+      </div>
+    </div>
+
+    <!-- Checklist Compacto de Validação PWA -->
+    <section id="validation-bar" class="hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Checklist PWA</span>
+          <span id="project-summary-pill" class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-medium">0 arquivos</span>
+        </div>
+        <span id="cache-size-badge" class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">Cache: 0 KB</span>
+      </div>
+      <div id="checklist-items" class="flex flex-wrap gap-2 text-xs"></div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 1: IMPORTAR PROJETO
+    ========================================================== -->
+    <section id="step-1" class="step-panel space-y-6">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Importar projeto web existente</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Selecione a pasta do seu site, arquivos soltos ou um <code class="font-mono text-xs bg-slate-200/70 dark:bg-slate-800 px-1.5 py-0.5 rounded">.zip</code>. Tudo roda localmente no seu navegador — nada é enviado para servidores.
+            </p>
+          </div>
+          <button id="btn-load-demo" type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm px-4 py-3 shadow-lg shadow-indigo-500/20 transition-all shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Testar com projeto de exemplo
+          </button>
+        </div>
+
+        <!-- Área de Drag & Drop -->
+        <div id="dropzone"
+          class="relative rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 hover:border-indigo-500 dark:hover:border-indigo-400 transition-all p-6 sm:p-12 text-center">
+          <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="text-base font-semibold">Arraste e solte a pasta do projeto, arquivos ou um .zip aqui</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Lixo automático ignorado: <code class="font-mono">.git/</code>, <code class="font-mono">node_modules/</code>, <code class="font-mono">.vscode/</code>, <code class="font-mono">.DS_Store</code>, <code class="font-mono">*.map</code>
+          </p>
+
+          <!-- Botões de Importação -->
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button id="btn-pick-folder" type="button"
+              class="inline-flex items-center gap-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 font-semibold text-sm px-4 py-2.5 transition-opacity">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              Selecionar Pasta
+            </button>
+
+            <button id="btn-pick-zip" type="button"
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm px-4 py-2.5 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+              Importar ZIP
+            </button>
+
+            <button id="btn-pick-files" type="button"
+              class="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm px-4 py-2.5 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Selecionar Arquivos
+            </button>
+
+            <button id="btn-pick-fsa" type="button"
+              class="inline-flex items-center gap-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 font-semibold text-sm px-4 py-2.5 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Abrir Pasta Direta (gravar no disco)
+            </button>
+          </div>
+
+          <p id="fsa-status" class="mt-4 text-xs text-slate-500 dark:text-slate-400"></p>
+
+          <!-- Inputs ocultos -->
+          <input id="input-folder" type="file" webkitdirectory multiple class="hidden">
+          <input id="input-zip" type="file" accept=".zip,application/zip" class="hidden">
+          <input id="input-files" type="file" multiple class="hidden">
+        </div>
+
+        <!-- Cards informativos -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4">
+            <h3 class="text-sm font-semibold mb-1">Caminhos relativos (<code class="font-mono text-xs">./</code>)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Pronto para hospedar tanto na raiz quanto em subpastas do GitHub Pages sem quebrar links ou ícones.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4">
+            <h3 class="text-sm font-semibold mb-1">Atualização idempotente</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Usa marcadores <code class="font-mono text-xs">PWA-AUTO</code> para atualizar projetos já convertidos sem duplicar tags nem destruir sua formatação.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4">
+            <h3 class="text-sm font-semibold mb-1">Ícones em tempo real</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Gera 192, 512, maskable e apple-touch-icon (180) via Canvas a partir de SVG, PNG ou iniciais.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 2: CONFIGURAÇÃO, CONFLITOS & ÍCONES
+    ========================================================== -->
+    <section id="step-2" class="step-panel hidden space-y-6">
+      <!-- Alertas de importação -->
+      <div id="import-alerts" class="space-y-2"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Coluna Esquerda: Formulário -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Páginas HTML e Conflitos -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-lg font-bold">Páginas HTML &amp; Conflitos Detectados</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Escolha em quais arquivos HTML as tags do PWA serão injetadas.</p>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
+                <input id="opt-clean-conflicts" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                <span>Limpar/substituir tags antigas duplicadas</span>
+              </label>
+            </div>
+            <div id="html-pages-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Dados do Manifest & SW -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
+            <h2 class="text-lg font-bold">Identidade do App &amp; Service Worker</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-name">Nome completo (<code>name</code>)</label>
+                <input id="cfg-name" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ex.: Meu App Web">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-short-name">Nome curto (<code>short_name</code>)</label>
+                <input id="cfg-short-name" type="text" maxlength="20" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ex.: MeuApp">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-lang">Idioma (<code>lang</code>)</label>
+                <input id="cfg-lang" type="text" value="pt-BR" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-desc">Descrição (<code>description</code>)</label>
+                <input id="cfg-desc" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Breve descrição do seu aplicativo">
+              </div>
+
+              <!-- Cores -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-theme-color">Cor do tema (<code>theme_color</code>)</label>
+                <div class="flex items-center gap-2">
+                  <input id="cfg-theme-picker" type="color" value="#0f172a" class="h-10 w-12 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer">
+                  <input id="cfg-theme-color" type="text" value="#0f172a" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-bg-color">Cor de fundo (<code>background_color</code>)</label>
+                <div class="flex items-center gap-2">
+                  <input id="cfg-bg-picker" type="color" value="#0f172a" class="h-10 w-12 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer">
+                  <input id="cfg-bg-color" type="text" value="#0f172a" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+              </div>
+
+              <!-- Display & Orientation -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-display">Modo de exibição (<code>display</code>)</label>
+                <select id="cfg-display" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="standalone" selected>standalone (recomendado)</option>
+                  <option value="fullscreen">fullscreen</option>
+                  <option value="minimal-ui">minimal-ui</option>
+                  <option value="browser">browser</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-orientation">Orientação (<code>orientation</code>)</label>
+                <select id="cfg-orientation" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="any" selected>any</option>
+                  <option value="portrait">portrait</option>
+                  <option value="landscape">landscape</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-start-url"><code>start_url</code></label>
+                <input id="cfg-start-url" type="text" value="./" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-scope"><code>scope</code></label>
+                <input id="cfg-scope" type="text" value="./" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <!-- Cache Name & Estratégia -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-cache-name">Nome do cache (<code>CACHE_NAME</code>)</label>
+                <div class="flex items-center gap-2">
+                  <input id="cfg-cache-name" type="text" value="meu-app-v1" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <button id="btn-bump-cache" type="button" title="Incrementar versão do cache"
+                    class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-2 text-xs font-bold font-mono transition-colors">
+                    +v
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-strategy">Estratégia do Service Worker</label>
+                <select id="cfg-strategy" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="cache-first" selected>Cache-First (mais rápido/offline)</option>
+                  <option value="network-first">Network-First (sempre busca novo)</option>
+                  <option value="stale-while-revalidate">Stale-While-Revalidate (híbrido)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Toggles -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="opt-offline-html" type="checkbox" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+                <span>
+                  <strong class="block text-xs font-semibold">Gerar <code>offline.html</code> estilizado</strong>
+                  <span class="block text-xs text-slate-500 dark:text-slate-400">Fallback quando não houver rede nem cache.</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="opt-ignore-search" type="checkbox" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+                <span>
+                  <strong class="block text-xs font-semibold">Usar <code>ignoreSearch: true</code></strong>
+                  <span class="block text-xs text-slate-500 dark:text-slate-400">Compatível com <code>app.js?v=8</code> no cache.</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="opt-tolerant-install" type="checkbox" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+                <span>
+                  <strong class="block text-xs font-semibold">Instalação tolerante a falhas</strong>
+                  <span class="block text-xs text-slate-500 dark:text-slate-400">Usa <code>Promise.allSettled</code> para um 404 não travar o SW.</span>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="opt-install-banner" type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+                <span>
+                  <strong class="block text-xs font-semibold">Incluir snippet <code>beforeinstallprompt</code></strong>
+                  <span class="block text-xs text-slate-500 dark:text-slate-400">Botão discreto para instalar o app.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Ícones do PWA -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold">Ícones do PWA</h2>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-medium">Canvas API</span>
+            </div>
+
+            <!-- Fonte do ícone -->
+            <div>
+              <span class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Origem do ícone</span>
+              <div id="icon-candidates" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button id="btn-upload-icon" type="button" class="text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 px-3 py-2 transition-colors">
+                  Enviar imagem personalizada
+                </button>
+                <button id="btn-use-initials" type="button" class="text-xs font-semibold rounded-lg border border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 px-3 py-2 transition-colors">
+                  Gerar por iniciais
+                </button>
+                <input id="input-custom-icon" type="file" accept="image/*,.svg" class="hidden">
+              </div>
+            </div>
+
+            <!-- Iniciais -->
+            <div id="initials-box" class="hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 flex items-center gap-3">
+              <div class="flex-1">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1" for="cfg-initials">Iniciais (até 3 letras)</label>
+                <input id="cfg-initials" type="text" maxlength="3" value="PW" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Usa gradiente baseado em <code>theme_color</code>.</div>
+            </div>
+
+            <!-- Controles de padding e fundo -->
+            <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-medium">Padding <code>maskable</code> (Android)</span>
+                  <span id="lbl-pad-maskable" class="font-mono">16%</span>
+                </div>
+                <input id="cfg-pad-maskable" type="range" min="0" max="30" value="16" class="w-full accent-indigo-600">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-medium">Padding <code>apple-touch-icon</code> (iOS)</span>
+                  <span id="lbl-pad-ios" class="font-mono">8%</span>
+                </div>
+                <input id="cfg-pad-ios" type="range" min="0" max="24" value="8" class="w-full accent-indigo-600">
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium mb-1" for="cfg-icon-bg-mode">Cor de fundo (maskable &amp; iOS)</label>
+                <select id="cfg-icon-bg-mode" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs">
+                  <option value="theme" selected>Sincronizar com theme_color</option>
+                  <option value="background">Sincronizar com background_color</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Pré-visualização -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+              <span class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-3">Simulação em tela inicial</span>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-950 p-3 border border-slate-200 dark:border-slate-800">
+                  <img id="preview-icon-circle" alt="Android círculo" class="w-16 h-16 mx-auto rounded-full object-cover shadow-md bg-slate-800">
+                  <span class="block text-[11px] mt-2 text-slate-500">Android (Círculo)</span>
+                </div>
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-950 p-3 border border-slate-200 dark:border-slate-800">
+                  <img id="preview-icon-squircle" alt="iOS arredondado" class="w-16 h-16 mx-auto rounded-[22%] object-cover shadow-md bg-slate-800">
+                  <span class="block text-[11px] mt-2 text-slate-500">iOS (180×180)</span>
+                </div>
+                <div class="rounded-xl bg-slate-100 dark:bg-slate-950 p-3 border border-slate-200 dark:border-slate-800">
+                  <img id="preview-icon-any" alt="Ícone padrão" class="w-16 h-16 mx-auto rounded-xl object-contain shadow-md bg-slate-200/60 dark:bg-slate-800">
+                  <span class="block text-[11px] mt-2 text-slate-500">Padrão (512×512)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação Inferior -->
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" data-nav="1" class="nav-btn rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold hover:bg-slate-200/60 dark:hover:bg-slate-800">← Voltar</button>
+        <button type="button" data-nav="3" class="nav-btn rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 text-sm font-semibold shadow-lg shadow-indigo-500/20">Revisar Cache (sw.js) →</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 3: CACHE (SW.JS)
+    ========================================================== -->
+    <section id="step-3" class="step-panel hidden space-y-6">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Arquivos no Cache Offline (<code>ASSETS</code> do <code>sw.js</code>)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Arquivos maiores que 2 MB ficam desmarcados por padrão. <code>./</code>, <code>./manifest.json</code>, <code>./offline.html</code> e <code>./icons/*.png</code> são incluídos automaticamente.</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="cache-stats-text" class="text-sm font-bold font-mono">0 marcados • 0 KB</div>
+            <div class="w-48 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-1 sm:ml-auto">
+              <div id="cache-meter-bar" class="h-full bg-emerald-500 transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros e Ações -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="cache-search" type="search" placeholder="Filtrar por nome ou caminho..." class="w-full sm:w-56 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="cache-filter" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm">
+              <option value="all">Todos</option>
+              <option value="checked">Marcados</option>
+              <option value="large">Grandes (&gt; 2 MB)</option>
+              <option value="code">HTML / CSS / JS</option>
+              <option value="media">Mídia / Fontes</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-cache-auto" type="button" class="text-xs font-semibold rounded-lg border border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 px-3 py-2 hover:bg-indigo-500/20">Seleção automática</button>
+            <button id="btn-cache-all" type="button" class="text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">Marcar visíveis</button>
+            <button id="btn-cache-none" type="button" class="text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">Desmarcar visíveis</button>
+          </div>
+        </div>
+
+        <!-- Tabela -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-950 text-xs uppercase text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="p-3 w-12 text-center">Cache</th>
+                <th class="p-3">Caminho relativo</th>
+                <th class="p-3 w-24">Tipo</th>
+                <th class="p-3 w-28 text-right">Tamanho</th>
+              </tr>
+            </thead>
+            <tbody id="cache-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" data-nav="2" class="nav-btn rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold hover:bg-slate-200/60 dark:hover:bg-slate-800">← Voltar</button>
+        <button type="button" data-nav="4" class="nav-btn rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 text-sm font-semibold shadow-lg shadow-indigo-500/20">Revisar &amp; Exportar →</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 4: REVISAR & EXPORTAR
+    ========================================================== -->
+    <section id="step-4" class="step-panel hidden space-y-6">
+      <!-- Barra de Exportação -->
+      <div class="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-500/10 via-white to-cyan-500/10 dark:from-indigo-500/15 dark:via-slate-900 dark:to-cyan-500/10 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold">Pronto para exportar!</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+              Inspecione os arquivos gerados abaixo e escolha entre baixar apenas o patch (ideal para GitHub Pages), o projeto completo ou gravar direto na pasta.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button id="btn-export-patch" type="button"
+              class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm px-4 py-3 shadow-lg shadow-indigo-500/20 transition-all">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Baixar Só Patch (pwa-patch.zip)
+            </button>
+            <button id="btn-export-full" type="button"
+              class="inline-flex items-center gap-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 font-semibold text-sm px-4 py-3 transition-opacity">
+              Projeto Completo (.zip)
+            </button>
+            <button id="btn-write-fsa" type="button"
+              class="hidden inline-flex items-center gap-2 rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 font-semibold text-sm px-4 py-3 transition-colors">
+              Gravar direto na pasta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Abas de inspeção -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div class="border-b border-slate-200 dark:border-slate-800 px-4 pt-3 flex items-center justify-between gap-2 flex-wrap">
+          <div id="preview-tabs" class="flex items-center gap-1 overflow-x-auto pb-2"></div>
+          <div id="preview-actions" class="flex items-center gap-2 pb-2">
+            <button id="btn-copy-code" type="button" class="text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">Copiar</button>
+            <button id="btn-dl-single" type="button" class="text-xs font-semibold rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-3 py-2 hover:opacity-90">Baixar este arquivo</button>
+          </div>
+        </div>
+
+        <div id="preview-body" class="p-4 bg-slate-50 dark:bg-slate-950"></div>
+      </div>
+
+      <!-- Dicas pós-exportação -->
+      <div id="post-export-box" class="hidden rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-sm">
+        <h3 class="font-bold text-emerald-800 dark:text-emerald-300 mb-2">Próximos passos para testar seu PWA</h3>
+        <ol class="list-decimal list-inside space-y-1 text-slate-700 dark:text-slate-300 text-xs sm:text-sm">
+          <li>Sirva a pasta via <strong>HTTPS</strong> ou <code>localhost</code> (Service Workers não funcionam em <code>file://</code>).</li>
+          <li>Abra o Chrome/Edge e pressione <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-xs">F12</kbd> → aba <strong>Application</strong>.</li>
+          <li>Confira <strong>Manifest</strong> (nome, cores e ícones) e <strong>Service Workers</strong> (status <em>activated and is running</em>).</li>
+          <li>Teste o modo offline marcando a caixa <strong>Offline</strong> em Application → Service Workers e recarregando a página.</li>
+        </ol>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" data-nav="3" class="nav-btn rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold hover:bg-slate-200/60 dark:hover:bg-slate-800">← Voltar</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================================
+      // CONSTANTES E TOKENS SEGUROS PARA O PARSER HTML5
+      // Monta delimitadores dinamicamente para nunca conter tags de
+      // abertura/fechamento de script ou comentários HTML literais
+      // dentro deste bloco JS (nem em strings, regex ou comentários).
+      // ==========================================================
+      const LIMITE_BYTES_AUTO = 2 * 1024 * 1024; // 2 MB
+      const LIMITE_ALERTA_CACHE = 15 * 1024 * 1024; // 15 MB
+      const IGNORAR_RX = [
+        /^(\.git|node_modules|\.vscode)\//i,
+        /(^|\/)(\.git|node_modules|\.vscode)\//i,
+        /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i,
+        /\.map$/i
+      ];
+      const EXTS_CACHE_PADRAO = /\.(html?|css|js|mjs|json|svg|png|jpe?g|webp|woff2?|ttf|ico)$/i;
+
+      const TAG_SCRIPT_OPEN = '<' + 'script';
+      const TAG_SCRIPT_CLOSE = '<' + '/script>';
+      const HTML_CM_OPEN = '<' + '!--';
+      const HTML_CM_CLOSE = '--' + '>';
+
+      const HEAD_START = HTML_CM_OPEN + ' PWA-AUTO:HEAD:START ' + HTML_CM_CLOSE;
+      const HEAD_END = HTML_CM_OPEN + ' PWA-AUTO:HEAD:END ' + HTML_CM_CLOSE;
+      const HEAD_SLOT = HTML_CM_OPEN + ' PWA-AUTO:HEAD:SLOT ' + HTML_CM_CLOSE;
+      const SW_START = HTML_CM_OPEN + ' PWA-AUTO:SW:START ' + HTML_CM_CLOSE;
+      const SW_END = HTML_CM_OPEN + ' PWA-AUTO:SW:END ' + HTML_CM_CLOSE;
+      const SW_SLOT = HTML_CM_OPEN + ' PWA-AUTO:SW:SLOT ' + HTML_CM_CLOSE;
+
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      const RX_HEAD_BLOCK = new RegExp(escapeRegExp(HEAD_START) + '[\\s\\S]*?' + escapeRegExp(HEAD_END));
+      const RX_SW_BLOCK = new RegExp(escapeRegExp(SW_START) + '[\\s\\S]*?' + escapeRegExp(SW_END));
+      const RX_ANY_MARKER = new RegExp(escapeRegExp(HTML_CM_OPEN) + ' PWA-AUTO:(HEAD|SW):START ' + escapeRegExp(HTML_CM_CLOSE));
+
+      // Regex que permanece estritamente dentro de um único bloco de script
+      function createSwRegisterRegex(withTrailingWs = false) {
+        const tail = withTrailingWs ? '\\s*' : '';
+        const openEsc = escapeRegExp(TAG_SCRIPT_OPEN);
+        const closeEsc = escapeRegExp(TAG_SCRIPT_CLOSE);
+        return new RegExp(
+          openEsc + '\\b[^>]*>(?:(?!' + closeEsc + ')[\\s\\S])*?navigator\\.serviceWorker\\.register\\s*\\((?:(?!' + closeEsc + ')[\\s\\S])*?' + closeEsc + tail,
+          'gi'
+        );
+      }
+
+      // ==========================================================
+      // ESTADO GLOBAL DA APLICAÇÃO
+      // ==========================================================
+      const state = {
+        step: 1,
+        projectName: '',
+        arquivos: [],
+        dirHandle: null,
+        hasOldSw: false,
+        oldManifestPath: null,
+        warnings: [],
+        iconSource: { mode: 'initials', candidateIndex: -1, customBlob: null, customName: null },
+        generatedIcons: {},
+        generatedIconUrls: {},
+        activePreviewTab: 'manifest.json',
+        htmlPreviewMode: 'code'
+      };
+
+      // ==========================================================
+      // UTILITÁRIOS GERAIS
+      // ==========================================================
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      let toastTimer = null;
+
+      function showToast(msg, type = 'info') {
+        const el = $('#toast');
+        if (!el) return;
+        const palette = {
+          info: 'border-slate-700 bg-slate-900 text-white',
+          success: 'border-emerald-500/50 bg-emerald-950 text-emerald-100',
+          error: 'border-red-500/50 bg-red-950 text-red-100'
+        };
+        el.className = 'fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm shadow-2xl transition-all ' + (palette[type] || palette.info);
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 4000);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '0 B';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function slugify(str) {
+        return String(str || 'meu-app')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'meu-app';
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast('Código copiado para a área de transferência!', 'success');
+          } else {
+            showToast('Não foi possível copiar automaticamente. Selecione e copie manualmente.', 'error');
+          }
+        } catch (err) {
+          showToast('Erro ao copiar: ' + err.message, 'error');
+        }
+      }
+
+      function downloadBlob(blob, filename) {
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) {
+          showToast('Erro ao baixar arquivo: ' + err.message, 'error');
+        }
+      }
+
+      function updateJsZipStatus() {
+        const ok = typeof window.JSZip !== 'undefined';
+        const badge = $('#jszip-badge');
+        const warning = $('#jszip-warning');
+        if (!badge || !warning) return;
+        if (ok) {
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> JSZip OK';
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20';
+          warning.classList.add('hidden');
+        } else {
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> JSZip offline';
+          badge.className = 'hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20';
+          warning.classList.remove('hidden');
+        }
+      }
+
+      // ==========================================================
+      // INICIALIZAÇÃO DE AMBIENTE (TEMA, JSZIP, FSA)
+      // ==========================================================
+      function initEnvironment() {
+        // Restaura tema salvo (claro/escuro)
+        try {
+          const saved = localStorage.getItem('pwa-injector-theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {
+          // Ignora indisponibilidade de localStorage
+        }
+
+        $('#btn-theme').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('pwa-injector-theme', isDark ? 'dark' : 'light');
+          } catch {
+            // Ignora
+          }
+        });
+
+        // Verifica JSZip após carga do defer
+        if (document.readyState === 'complete') {
+          updateJsZipStatus();
+        } else {
+          window.addEventListener('load', updateJsZipStatus);
+        }
+
+        // Verifica suporte à File System Access API
+        const fsaStatus = $('#fsa-status');
+        if (typeof window.showDirectoryPicker === 'function') {
+          fsaStatus.textContent = 'File System Access API disponível neste navegador (pode gravar direto no disco).';
+        } else {
+          fsaStatus.textContent = 'Seu navegador/contexto não suporta gravação direta em pasta (showDirectoryPicker). Use Selecionar Pasta ou Importar ZIP.';
+          $('#btn-pick-fsa').classList.add('opacity-60');
+        }
+      }
+
+      // ==========================================================
+      // NAVEGAÇÃO ENTRE ETAPAS
+      // ==========================================================
+      function goToStep(num) {
+        if (num > 1 && state.arquivos.length === 0) {
+          showToast('Importe um projeto ou clique em "Testar com projeto de exemplo" primeiro.', 'error');
+          return;
+        }
+        state.step = num;
+        $$('.step-panel').forEach((p, idx) => {
+          p.classList.toggle('hidden', idx + 1 !== num);
+        });
+        $$('.step-btn').forEach((btn) => {
+          const s = Number(btn.dataset.step);
+          const numEl = btn.querySelector('.step-num');
+          if (s === num) {
+            btn.className = 'step-btn flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold border border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 transition-all';
+            numEl.className = 'step-num w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0 bg-indigo-600 text-white';
+          } else if (s < num) {
+            btn.className = 'step-btn flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold border border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:text-emerald-400 transition-all';
+            numEl.className = 'step-num w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0 bg-emerald-500 text-white';
+          } else {
+            btn.className = 'step-btn flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all';
+            numEl.className = 'step-num w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+          }
+        });
+
+        if (num === 3) renderCacheTable();
+        if (num === 4) renderPreviewStep();
+        updateValidationChecklist();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ==========================================================
+      // IMPORTAÇÃO DE ARQUIVOS (PASTA, ZIP, MULTI, FSA, DEMO)
+      // ==========================================================
+      function stripCommonRoot(entries) {
+        if (entries.length === 0) return entries;
+        const firstSegments = entries.map((e) => e.rawPath.split('/')[0]);
+        const allHaveSlash = entries.every((e) => e.rawPath.includes('/'));
+        const singleRoot = allHaveSlash && firstSegments.every((s) => s === firstSegments[0]);
+        if (singleRoot) {
+          state.projectName = firstSegments[0];
+          return entries.map((e) => ({ ...e, relPath: e.rawPath.split('/').slice(1).join('/') }));
+        }
+        return entries.map((e) => ({ ...e, relPath: e.rawPath }));
+      }
+
+      async function ingestEntries(rawEntries, { dirHandle = null } = {}) {
+        state.dirHandle = dirHandle;
+        state.hasOldSw = false;
+        state.oldManifestPath = null;
+        state.warnings = [];
+
+        const normalized = stripCommonRoot(rawEntries.map((e) => ({
+          ...e,
+          rawPath: String(e.rawPath || '').replace(/^\/+/, '').replace(/\\/g, '/')
+        })));
+
+        const arquivos = [];
+        for (const item of normalized) {
+          const rel = item.relPath.replace(/^\/+/, '');
+          if (!rel) continue;
+          if (IGNORAR_RX.some((rx) => rx.test(rel))) continue;
+
+          if (/^(sw|service-worker)\.js$/i.test(rel)) {
+            state.hasOldSw = true;
+            continue;
+          }
+
+          const isHtml = /\.html?$/i.test(rel);
+          const isIndex = /^index\.html?$/i.test(rel);
+          const isManifest = /(^|\/)(manifest\.json|manifest\.webmanifest|site\.webmanifest)$/i.test(rel);
+          const isIconCandidate = /\.(svg|png|jpe?g|webp)$/i.test(rel) && /(icon|logo|favicon|brand|app)/i.test(rel);
+
+          let text = null;
+          if (isHtml || isManifest || /\.svg$/i.test(rel)) {
+            try {
+              text = typeof item.text === 'string' ? item.text : await item.blob.text();
+            } catch {
+              text = null;
+            }
+          }
+
+          const size = item.size ?? item.blob.size;
+          arquivos.push({
+            path: './' + rel,
+            cleanPath: rel,
+            name: rel.split('/').pop(),
+            size,
+            blob: item.blob,
+            text,
+            isHtml,
+            isIndex,
+            isManifest,
+            isIconCandidate,
+            includeInCache: EXTS_CACHE_PADRAO.test(rel) && size <= LIMITE_BYTES_AUTO,
+            injectPwa: isIndex || (isHtml && !rel.includes('/')),
+            conflicts: isHtml && text ? detectHtmlConflicts(text) : []
+          });
+        }
+
+        // Se nenhum index.html estiver na raiz, seleciona o primeiro HTML
+        if (!arquivos.some((a) => a.isIndex)) {
+          const firstHtml = arquivos.find((a) => a.isHtml);
+          if (firstHtml) firstHtml.injectPwa = true;
+        }
+
+        // Ordena: index.html primeiro, depois HTMLs, depois alfabético
+        arquivos.sort((a, b) => {
+          if (a.isIndex !== b.isIndex) return a.isIndex ? -1 : 1;
+          if (a.isHtml !== b.isHtml) return a.isHtml ? -1 : 1;
+          return a.cleanPath.localeCompare(b.cleanPath);
+        });
+
+        state.arquivos = arquivos;
+        if (state.arquivos.length === 0) {
+          showToast('Nenhum arquivo válido encontrado na seleção.', 'error');
+          return;
+        }
+
+        extractDefaultsFromProject();
+        renderImportAlerts();
+        renderHtmlPagesList();
+        renderIconCandidates();
+        await regenerateIcons();
+        updateValidationChecklist();
+        $('#btn-write-fsa').classList.toggle('hidden', !state.dirHandle);
+        $('#validation-bar').classList.remove('hidden');
+
+        showToast(`${arquivos.length} arquivo(s) importado(s) e analisado(s)!`, 'success');
+        goToStep(2);
+      }
+
+      function detectHtmlConflicts(html) {
+        const list = [];
+        const checks = [
+          { type: 'manifest', label: '<link rel="manifest">', rx: /<link\b[^>]*rel\s*=\s*["']?manifest["']?[^>]*>/gi },
+          { type: 'theme-color', label: '<meta name="theme-color">', rx: /<meta\b[^>]*name\s*=\s*["']?theme-color["']?[^>]*>/gi },
+          { type: 'apple-touch-icon', label: '<link rel="apple-touch-icon">', rx: /<link\b[^>]*rel\s*=\s*["']?apple-touch-icon(?:-precomposed)?["']?[^>]*>/gi },
+          { type: 'apple-capable', label: '<meta name="apple-mobile-web-app-capable">', rx: /<meta\b[^>]*name\s*=\s*["']?apple-mobile-web-app-capable["']?[^>]*>/gi },
+          { type: 'mobile-capable', label: '<meta name="mobile-web-app-capable">', rx: /<meta\b[^>]*name\s*=\s*["']?mobile-web-app-capable["']?[^>]*>/gi },
+          { type: 'apple-title', label: '<meta name="apple-mobile-web-app-title">', rx: /<meta\b[^>]*name\s*=\s*["']?apple-mobile-web-app-title["']?[^>]*>/gi },
+          { type: 'sw-register', label: 'serviceWorker.register(...) antigo', rx: createSwRegisterRegex(false) }
+        ];
+
+        // Remove blocos já gerenciados por PWA-AUTO antes de contar conflitos externos
+        const cleaned = html
+          .replace(RX_HEAD_BLOCK, '')
+          .replace(RX_SW_BLOCK, '');
+
+        const hasMarkers = RX_ANY_MARKER.test(html);
+        for (const c of checks) {
+          const matches = cleaned.match(c.rx);
+          if (matches && matches.length) {
+            list.push({ type: c.type, label: c.label, count: matches.length, samples: matches });
+          }
+        }
+        if (hasMarkers) {
+          list.push({ type: 'pwa-auto-markers', label: 'Marcadores PWA-AUTO (atualização idempotente)', count: 1, samples: [] });
+        }
+        return list;
+      }
+
+      function extractDefaultsFromProject() {
+        const indexFile = state.arquivos.find((a) => a.isIndex) || state.arquivos.find((a) => a.isHtml);
+        const manifestFile = state.arquivos.find((a) => a.isManifest);
+
+        if (manifestFile && manifestFile.name.toLowerCase() !== 'manifest.json') {
+          state.oldManifestPath = manifestFile.path;
+        }
+
+        let name = '';
+        let shortName = '';
+        let desc = '';
+        let themeColor = '#0f172a';
+        let bgColor = '#0f172a';
+        let lang = 'pt-BR';
+
+        if (indexFile && indexFile.text) {
+          const tMatch = indexFile.text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+          if (tMatch) name = tMatch[1].trim();
+          const dMatch = indexFile.text.match(/<meta\b[^>]*name\s*=\s*["']description["'][^>]*content\s*=\s*["']([^"']*)["'][^>]*>/i);
+          if (dMatch) desc = dMatch[1].trim();
+          const tcMatch = indexFile.text.match(/<meta\b[^>]*name\s*=\s*["']theme-color["'][^>]*content\s*=\s*["']([^"']*)["'][^>]*>/i);
+          if (tcMatch && /^#[0-9a-f]{3,8}$/i.test(tcMatch[1].trim())) themeColor = tcMatch[1].trim();
+          const lMatch = indexFile.text.match(/<html\b[^>]*lang\s*=\s*["']([^"']+)["']/i);
+          if (lMatch) lang = lMatch[1].trim();
+        }
+
+        if (manifestFile && manifestFile.text) {
+          try {
+            const m = JSON.parse(manifestFile.text);
+            if (m.name) name = m.name;
+            if (m.short_name) shortName = m.short_name;
+            if (m.description) desc = m.description;
+            if (m.theme_color) themeColor = m.theme_color;
+            if (m.background_color) bgColor = m.background_color;
+            if (m.lang) lang = m.lang;
+          } catch {
+            state.warnings.push(`O arquivo ${manifestFile.path} não pôde ser lido como JSON válido.`);
+          }
+        }
+
+        if (!name) name = state.projectName || 'Meu App Web';
+        if (!shortName) shortName = name.slice(0, 12).trim();
+
+        $('#cfg-name').value = name;
+        $('#cfg-short-name').value = shortName;
+        $('#cfg-desc').value = desc;
+        $('#cfg-lang').value = lang;
+        setColorPair('theme', themeColor);
+        setColorPair('bg', bgColor);
+        $('#cfg-cache-name').value = `${slugify(shortName || name)}-v1`;
+        $('#cfg-initials').value = (shortName || name).replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || 'PW';
+
+        const firstCandIdx = state.arquivos.findIndex((a) => a.isIconCandidate);
+        if (firstCandIdx >= 0) {
+          state.iconSource = { mode: 'candidate', candidateIndex: firstCandIdx, customBlob: null, customName: null };
+        } else {
+          state.iconSource = { mode: 'initials', candidateIndex: -1, customBlob: null, customName: null };
+        }
+      }
+
+      function setColorPair(kind, hex) {
+        if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+          if (/^#[0-9a-f]{3}$/i.test(hex)) {
+            hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+          } else {
+            return;
+          }
+        }
+        if (kind === 'theme') {
+          $('#cfg-theme-color').value = hex;
+          $('#cfg-theme-picker').value = hex;
+        } else {
+          $('#cfg-bg-color').value = hex;
+          $('#cfg-bg-picker').value = hex;
+        }
+      }
+
+      // Projeto de exemplo em memória
+      async function loadDemoProject() {
+        const demoIndex = [
+          '<!DOCTYPE html>',
+          '<html lang="pt-BR">',
+          '<head>',
+          '  <meta charset="UTF-8">',
+          '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+          '  <title>Caderno Rápido — Notas Offline</title>',
+          '  <meta name="description" content="Anotações leves que funcionam direto no navegador.">',
+          '  <meta name="theme-color" content="#3b82f6">',
+          '  <link rel="manifest" href="./site.webmanifest">',
+          '  <link rel="stylesheet" href="./css/style.css">',
+          '</head>',
+          '<body>',
+          '  <header>',
+          '    <h1>Caderno Rápido</h1>',
+          '    <nav><a href="./sobre.html">Sobre</a></nav>',
+          '  </header>',
+          '  <main>',
+          '    <p>Digite suas notas abaixo.</p>',
+          '  </main>',
+          `  ${TAG_SCRIPT_OPEN} src="./js/app.js">${TAG_SCRIPT_CLOSE}`,
+          `  ${TAG_SCRIPT_OPEN}>`,
+          "    if ('serviceWorker' in navigator) {",
+          "      navigator.serviceWorker.register('./sw-antigo.js');",
+          '    }',
+          `  ${TAG_SCRIPT_CLOSE}`,
+          '</body>',
+          '</html>'
+        ].join('\n');
+
+        const demoSobre = [
+          '<!DOCTYPE html>',
+          '<html lang="pt-BR">',
+          '<head>',
+          '  <meta charset="UTF-8">',
+          '  <title>Sobre — Caderno Rápido</title>',
+          '  <link rel="stylesheet" href="./css/style.css">',
+          '</head>',
+          '<body>',
+          '  <h1>Sobre o app</h1>',
+          '  <a href="./index.html">Voltar</a>',
+          '</body>',
+          '</html>'
+        ].join('\n');
+
+        const demoLogo = [
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">',
+          '  <rect width="120" height="120" rx="28" fill="#4f46e5"/>',
+          '  <path d="M35 38h50v10H35zm0 20h50v10H35zm0 20h34v10H35z" fill="#38bdf8"/>',
+          '  <circle cx="80" cy="83" r="8" fill="#ffffff"/>',
+          '</svg>'
+        ].join('\n');
+
+        const demoManifest = JSON.stringify({
+          name: 'Caderno Rápido',
+          short_name: 'Caderno',
+          theme_color: '#4f46e5',
+          background_color: '#0f172a'
+        }, null, 2);
+
+        const entries = [
+          { rawPath: 'caderno-rapido/index.html', blob: new Blob([demoIndex], { type: 'text/html' }), text: demoIndex },
+          { rawPath: 'caderno-rapido/sobre.html', blob: new Blob([demoSobre], { type: 'text/html' }), text: demoSobre },
+          { rawPath: 'caderno-rapido/site.webmanifest', blob: new Blob([demoManifest], { type: 'application/json' }), text: demoManifest },
+          { rawPath: 'caderno-rapido/css/style.css', blob: new Blob(['body { font-family: sans-serif; margin: 0; padding: 2rem; }'], { type: 'text/css' }) },
+          { rawPath: 'caderno-rapido/js/app.js', blob: new Blob(['console.log("Caderno Rápido carregado");'], { type: 'text/javascript' }) },
+          { rawPath: 'caderno-rapido/assets/logo.svg', blob: new Blob([demoLogo], { type: 'image/svg+xml' }), text: demoLogo },
+          { rawPath: 'caderno-rapido/assets/video-promo.mp4', blob: new Blob([new Uint8Array(2560000)], { type: 'video/mp4' }), size: 2560000 },
+          { rawPath: 'caderno-rapido/sw.js', blob: new Blob(['// antigo'], { type: 'text/javascript' }) }
+        ];
+        await ingestEntries(entries);
+      }
+
+      // Leitura recursiva via File System Access API
+      async function readDirHandleRecursive(handle, prefix = '') {
+        const out = [];
+        for await (const [name, entry] of handle.entries()) {
+          const path = prefix ? `${prefix}/${name}` : name;
+          if (entry.kind === 'directory') {
+            if (/^(\.git|node_modules|\.vscode)$/i.test(name)) continue;
+            const sub = await readDirHandleRecursive(entry, path);
+            out.push(...sub);
+          } else {
+            const file = await entry.getFile();
+            out.push({ rawPath: path, blob: file, size: file.size });
+          }
+        }
+        return out;
+      }
+
+      // Leitura recursiva de Drag & Drop via webkitGetAsEntry
+      async function readEntryRecursive(entry, prefix = '') {
+        const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+        if (entry.isFile) {
+          return new Promise((resolve) => {
+            entry.file((file) => resolve([{ rawPath: path, blob: file, size: file.size }]), () => resolve([]));
+          });
+        }
+        if (entry.isDirectory) {
+          if (/^(\.git|node_modules|\.vscode)$/i.test(entry.name)) return [];
+          const reader = entry.createReader();
+          const allEntries = [];
+          const readBatch = () => new Promise((resolve) => {
+            reader.readEntries(async (batch) => {
+              if (!batch.length) return resolve();
+              for (const child of batch) {
+                const sub = await readEntryRecursive(child, path);
+                allEntries.push(...sub);
+              }
+              await readBatch();
+              resolve();
+            }, () => resolve());
+          });
+          await readBatch();
+          return allEntries;
+        }
+        return [];
+      }
+
+      async function handleZipFile(file) {
+        if (typeof window.JSZip === 'undefined') {
+          showToast('JSZip não está carregado. Use Selecionar Pasta ou Arquivos.', 'error');
+          return;
+        }
+        try {
+          const zip = await window.JSZip.loadAsync(file);
+          const entries = [];
+          const tasks = [];
+          zip.forEach((relPath, zipEntry) => {
+            if (zipEntry.dir) return;
+            tasks.push(
+              zipEntry.async('blob').then((blob) => {
+                entries.push({ rawPath: relPath, blob, size: blob.size });
+              })
+            );
+          });
+          await Promise.all(tasks);
+          await ingestEntries(entries);
+        } catch (err) {
+          showToast('Erro ao ler arquivo ZIP: ' + err.message, 'error');
+        }
+      }
+
+      // ==========================================================
+      // RENDERIZAÇÃO ETAPA 2
+      // ==========================================================
+      function renderImportAlerts() {
+        const box = $('#import-alerts');
+        const alerts = [];
+        if (state.hasOldSw) {
+          alerts.push(`<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 px-4 py-2.5 text-xs">
+            <strong>Service Worker antigo detectado:</strong> o arquivo <code>sw.js</code> / <code>service-worker.js</code> raiz foi ignorado do precache e será substituído pelo novo <code>sw.js</code> gerado.
+          </div>`);
+        }
+        if (state.oldManifestPath) {
+          alerts.push(`<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 px-4 py-2.5 text-xs">
+            <strong>Manifest com nome diferente detectado:</strong> encontramos <code>${escapeHtml(state.oldManifestPath)}</code>. Os dados foram importados para o formulário; o novo arquivo será salvo como <code>manifest.json</code> (remova o antigo depois para evitar arquivo órfão).
+          </div>`);
+        }
+        for (const w of state.warnings) {
+          alerts.push(`<div class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 px-4 py-2.5 text-xs">${escapeHtml(w)}</div>`);
+        }
+        box.innerHTML = alerts.join('');
+      }
+
+      function renderHtmlPagesList() {
+        const list = $('#html-pages-list');
+        const htmlFiles = state.arquivos.filter((a) => a.isHtml);
+        if (htmlFiles.length === 0) {
+          list.innerHTML = '<p class="text-xs text-red-500">Nenhum arquivo HTML encontrado no projeto.</p>';
+          return;
+        }
+        list.innerHTML = htmlFiles.map((f) => {
+          const idx = state.arquivos.indexOf(f);
+          const realConflicts = f.conflicts.filter((c) => c.type !== 'pwa-auto-markers');
+          const hasMarkers = f.conflicts.some((c) => c.type === 'pwa-auto-markers');
+          const badges = [];
+          if (f.isIndex) badges.push('<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold">principal</span>');
+          if (hasMarkers) badges.push('<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">PWA-AUTO</span>');
+          if (realConflicts.length > 0) {
+            const total = realConflicts.reduce((s, c) => s + c.count, 0);
+            badges.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">${total} tag(s) antiga(s)</span>`);
+          }
+          const detail = realConflicts.length > 0
+            ? `<div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+                ${realConflicts.map((c) => `<span class="font-mono bg-amber-500/10 px-2 py-0.5 rounded">${escapeHtml(c.label)} (${c.count})</span>`).join('')}
+              </div>`
+            : '';
+          return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" class="html-inject-chk rounded text-indigo-600" data-idx="${idx}" ${f.injectPwa ? 'checked' : ''}>
+                <span class="font-mono text-xs sm:text-sm truncate">${escapeHtml(f.path)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[10px] shrink-0">${badges.join('')}</div>
+            </label>
+            ${detail}
+          </div>`;
+        }).join('');
+
+        $$('.html-inject-chk').forEach((chk) => {
+          chk.addEventListener('change', (e) => {
+            state.arquivos[Number(e.target.dataset.idx)].injectPwa = e.target.checked;
+            updateValidationChecklist();
+          });
+        });
+      }
+
+      function renderIconCandidates() {
+        const box = $('#icon-candidates');
+        const cands = state.arquivos
+          .map((a, idx) => ({ a, idx }))
+          .filter(({ a }) => /\.(svg|png|jpe?g|webp)$/i.test(a.cleanPath));
+
+        if (cands.length === 0) {
+          box.innerHTML = '<p class="text-xs text-slate-500">Nenhuma imagem encontrada. Usando geração por iniciais.</p>';
+        } else {
+          box.innerHTML = cands.map(({ a, idx }) => {
+            const active = state.iconSource.mode === 'candidate' && state.iconSource.candidateIndex === idx;
+            return `<button type="button" data-icon-idx="${idx}" class="icon-cand-btn w-full flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-mono transition-colors ${active ? 'border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <span class="truncate">${escapeHtml(a.path)}</span>
+              ${a.isIconCandidate ? '<span class="text-[10px] font-sans px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 shrink-0">sugerido</span>' : ''}
+            </button>`;
+          }).join('');
+
+          $$('.icon-cand-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              state.iconSource = { mode: 'candidate', candidateIndex: Number(btn.dataset.iconIdx), customBlob: null, customName: null };
+              renderIconCandidates();
+              await regenerateIcons();
+            });
+          });
+        }
+
+        $('#initials-box').classList.toggle('hidden', state.iconSource.mode !== 'initials');
+      }
+
+      // ==========================================================
+      // GERAÇÃO DE ÍCONES VIA CANVAS (COM TRATAMENTO PARA SVG)
+      // ==========================================================
+      async function loadImageFromBlob(blob, filename = '') {
+        let finalBlob = blob;
+        const looksLikeSvg = blob.type === 'image/svg+xml' || /\.svg$/i.test(filename) || (!blob.type && blob.size < 200000);
+        if (looksLikeSvg) {
+          const text = await blob.text();
+          if (text.includes('<svg')) {
+            let svgText = text;
+            const hasWidth = /<svg[^>]*\bwidth\s*=/i.test(svgText);
+            const hasHeight = /<svg[^>]*\bheight\s*=/i.test(svgText);
+            if (!hasWidth || !hasHeight) {
+              const vb = svgText.match(/viewBox\s*=\s*["']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+              const w = vb ? vb[1] : '512';
+              const h = vb ? vb[2] : '512';
+              svgText = svgText.replace(/<svg\b/i, `<svg width="${w}" height="${h}"`);
+            }
+            finalBlob = new Blob([svgText], { type: 'image/svg+xml' });
+          }
+        }
+        const url = URL.createObjectURL(finalBlob);
+        try {
+          return await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = url;
+          });
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      async function drawIconCanvas(size, { bg = null, paddingPct = 0, img = null, initials = 'PW', themeColor = '#4f46e5' } = {}) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        if (bg) {
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, size, size);
+        }
+
+        if (img) {
+          const pad = size * paddingPct;
+          const area = size - pad * 2;
+          const scale = Math.min(area / (img.width || size), area / (img.height || size));
+          const w = (img.width || size) * scale;
+          const h = (img.height || size) * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, themeColor || '#4f46e5');
+          grad.addColorStop(1, '#06b6d4');
+          ctx.fillStyle = bg || grad;
+          ctx.fillRect(0, 0, size, size);
+          if (bg) {
+            ctx.fillStyle = grad;
+            const pad = size * Math.max(paddingPct, 0.08);
+            const r = (size - pad * 2) * 0.24;
+            roundRect(ctx, pad, pad, size - pad * 2, size - pad * 2, r);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+            ctx.lineWidth = Math.max(2, size * 0.01);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 ${Math.round(size * 0.36)}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText((initials || 'PW').toUpperCase(), size / 2, size / 2 + size * 0.02);
+        }
+
+        return await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      }
+
+      async function regenerateIcons() {
+        const themeColor = $('#cfg-theme-color').value || '#0f172a';
+        const bgColor = $('#cfg-bg-color').value || '#0f172a';
+        const solidBg = $('#cfg-icon-bg-mode').value === 'background' ? bgColor : themeColor;
+        const padMask = Number($('#cfg-pad-maskable').value) / 100;
+        const padIos = Number($('#cfg-pad-ios').value) / 100;
+        const initials = $('#cfg-initials').value || 'PW';
+
+        let sourceImg = null;
+        try {
+          if (state.iconSource.mode === 'candidate' && state.arquivos[state.iconSource.candidateIndex]) {
+            const cand = state.arquivos[state.iconSource.candidateIndex];
+            sourceImg = await loadImageFromBlob(cand.blob, cand.name);
+          } else if (state.iconSource.mode === 'custom' && state.iconSource.customBlob) {
+            sourceImg = await loadImageFromBlob(state.iconSource.customBlob, state.iconSource.customName || '');
+          }
+        } catch {
+          showToast('Não foi possível renderizar a imagem selecionada; usando iniciais.', 'error');
+          sourceImg = null;
+        }
+
+        Object.values(state.generatedIconUrls).forEach((u) => URL.revokeObjectURL(u));
+
+        const b192 = await drawIconCanvas(192, { img: sourceImg, initials, themeColor });
+        const b512 = await drawIconCanvas(512, { img: sourceImg, initials, themeColor });
+        const bMask = await drawIconCanvas(512, { bg: solidBg, paddingPct: padMask, img: sourceImg, initials, themeColor });
+        const bIos = await drawIconCanvas(180, { bg: solidBg, paddingPct: padIos, img: sourceImg, initials, themeColor });
+
+        state.generatedIcons = {
+          'icons/icon-192.png': b192,
+          'icons/icon-512.png': b512,
+          'icons/icon-maskable-512.png': bMask,
+          'icons/apple-touch-icon.png': bIos
+        };
+        state.generatedIconUrls = {
+          'icons/icon-192.png': URL.createObjectURL(b192),
+          'icons/icon-512.png': URL.createObjectURL(b512),
+          'icons/icon-maskable-512.png': URL.createObjectURL(bMask),
+          'icons/apple-touch-icon.png': URL.createObjectURL(bIos)
+        };
+
+        $('#preview-icon-circle').src = state.generatedIconUrls['icons/icon-maskable-512.png'];
+        $('#preview-icon-squircle').src = state.generatedIconUrls['icons/apple-touch-icon.png'];
+        $('#preview-icon-any').src = state.generatedIconUrls['icons/icon-512.png'];
+      }
+
+      // ==========================================================
+      // ETAPA 3: TABELA DO CACHE
+      // ==========================================================
+      function getFilteredCacheItems() {
+        const q = $('#cache-search').value.trim().toLowerCase();
+        const filter = $('#cache-filter').value;
+        return state.arquivos.map((a, idx) => ({ a, idx })).filter(({ a }) => {
+          if (q && !a.path.toLowerCase().includes(q)) return false;
+          if (filter === 'checked' && !a.includeInCache) return false;
+          if (filter === 'large' && a.size <= LIMITE_BYTES_AUTO) return false;
+          if (filter === 'code' && !/\.(html?|css|js|mjs|json)$/i.test(a.cleanPath)) return false;
+          if (filter === 'media' && !/\.(svg|png|jpe?g|webp|woff2?|ttf|ico|mp4|mp3)$/i.test(a.cleanPath)) return false;
+          return true;
+        });
+      }
+
+      function renderCacheTable() {
+        const tbody = $('#cache-table-body');
+        const rows = getFilteredCacheItems();
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-slate-500 font-sans">Nenhum arquivo corresponde ao filtro.</td></tr>';
+        } else {
+          tbody.innerHTML = rows.map(({ a, idx }) => {
+            const isLarge = a.size > LIMITE_BYTES_AUTO;
+            const ext = (a.name.split('.').pop() || 'file').toUpperCase();
+            return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 ${isLarge ? 'bg-amber-500/5' : ''}">
+              <td class="p-3 text-center">
+                <input type="checkbox" class="cache-item-chk rounded text-indigo-600" data-idx="${idx}" ${a.includeInCache ? 'checked' : ''}>
+              </td>
+              <td class="p-3 break-all">${escapeHtml(a.path)}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-bold">${escapeHtml(ext)}</span></td>
+              <td class="p-3 text-right ${isLarge ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}">${formatBytes(a.size)}</td>
+            </tr>`;
+          }).join('');
+
+          $$('.cache-item-chk').forEach((chk) => {
+            chk.addEventListener('change', (e) => {
+              state.arquivos[Number(e.target.dataset.idx)].includeInCache = e.target.checked;
+              updateCacheStats();
+              updateValidationChecklist();
+            });
+          });
+        }
+        updateCacheStats();
+      }
+
+      function updateCacheStats() {
+        const checked = state.arquivos.filter((a) => a.includeInCache);
+        const totalBytes = checked.reduce((s, a) => s + a.size, 0);
+        const pct = Math.min(100, (totalBytes / LIMITE_ALERTA_CACHE) * 100);
+        $('#cache-stats-text').textContent = `${checked.length} marcados • ${formatBytes(totalBytes)}`;
+        const bar = $('#cache-meter-bar');
+        bar.style.width = `${pct}%`;
+        bar.className = 'h-full transition-all ' + (totalBytes > LIMITE_ALERTA_CACHE ? 'bg-red-500' : totalBytes > LIMITE_ALERTA_CACHE * 0.6 ? 'bg-amber-500' : 'bg-emerald-500');
+      }
+
+      // ==========================================================
+      // GERADORES DE CÓDIGO (MANIFEST, SW.JS, OFFLINE.HTML, INJEÇÃO)
+      // ==========================================================
+      function getConfig() {
+        return {
+          name: $('#cfg-name').value.trim() || 'Meu App Web',
+          shortName: $('#cfg-short-name').value.trim() || 'MeuApp',
+          description: $('#cfg-desc').value.trim(),
+          lang: $('#cfg-lang').value.trim() || 'pt-BR',
+          themeColor: $('#cfg-theme-color').value.trim() || '#0f172a',
+          bgColor: $('#cfg-bg-color').value.trim() || '#0f172a',
+          display: $('#cfg-display').value,
+          orientation: $('#cfg-orientation').value,
+          startUrl: $('#cfg-start-url').value.trim() || './',
+          scope: $('#cfg-scope').value.trim() || './',
+          cacheName: $('#cfg-cache-name').value.trim() || 'meu-app-v1',
+          strategy: $('#cfg-strategy').value,
+          includeOffline: $('#opt-offline-html').checked,
+          ignoreSearch: $('#opt-ignore-search').checked,
+          tolerantInstall: $('#opt-tolerant-install').checked,
+          includeInstallBanner: $('#opt-install-banner').checked,
+          cleanConflicts: $('#opt-clean-conflicts').checked
+        };
+      }
+
+      function buildManifest(cfg) {
+        const obj = {
+          name: cfg.name,
+          short_name: cfg.shortName,
+          description: cfg.description || undefined,
+          lang: cfg.lang,
+          start_url: cfg.startUrl,
+          scope: cfg.scope,
+          display: cfg.display,
+          orientation: cfg.orientation,
+          background_color: cfg.bgColor,
+          theme_color: cfg.themeColor,
+          icons: [
+            { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: './icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+        return JSON.stringify(obj, null, 2);
+      }
+
+      function buildServiceWorker(cfg) {
+        const selected = state.arquivos.filter((a) => a.includeInCache).map((a) => a.path);
+        const assets = Array.from(new Set([
+          './',
+          './manifest.json',
+          ...(cfg.includeOffline ? ['./offline.html'] : []),
+          './icons/icon-192.png',
+          './icons/icon-512.png',
+          './icons/icon-maskable-512.png',
+          './icons/apple-touch-icon.png',
+          ...selected
+        ]));
+
+        const safeCacheName = cfg.cacheName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const matchOpts = cfg.ignoreSearch ? ', { ignoreSearch: true }' : '';
+        const installBody = cfg.tolerantInstall
+          ? 'await Promise.allSettled(ASSETS.map((url) => cache.add(url)));'
+          : 'await cache.addAll(ASSETS);';
+
+        const offlineFallback = cfg.includeOffline
+          ? `if (event.request.mode === 'navigate') {
+        const off = await caches.match('./offline.html');
+        if (off) return off;
+      }`
+          : '';
+
+        let fetchHandler = '';
+        if (cfg.strategy === 'cache-first') {
+          fetchHandler = `event.respondWith((async () => {
+    const cached = await caches.match(event.request${matchOpts});
+    if (cached) return cached;
+    try {
+      const response = await fetch(event.request);
+      if (response && response.status === 200 && response.type === 'basic') {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(event.request, response.clone());
+      }
+      return response;
+    } catch {
+      ${offlineFallback}
+      return Response.error();
+    }
+  })());`;
+        } else if (cfg.strategy === 'network-first') {
+          fetchHandler = `event.respondWith((async () => {
+    try {
+      const response = await fetch(event.request);
+      if (response && response.status === 200 && response.type === 'basic') {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(event.request, response.clone());
+      }
+      return response;
+    } catch {
+      const cached = await caches.match(event.request${matchOpts});
+      if (cached) return cached;
+      ${offlineFallback}
+      return Response.error();
+    }
+  })());`;
+        } else {
+          fetchHandler = `event.respondWith((async () => {
+    const cached = await caches.match(event.request${matchOpts});
+    const networkPromise = fetch(event.request).then(async (response) => {
+      if (response && response.status === 200 && response.type === 'basic') {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(event.request, response.clone());
+      }
+      return response;
+    }).catch(() => undefined);
+    const res = cached || (await networkPromise);
+    if (res) return res;
+    ${offlineFallback}
+    return Response.error();
+  })());`;
+        }
+
+        return `const CACHE_NAME = '${safeCacheName}';
+const ASSETS = ${JSON.stringify(assets, null, 2)};
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    ${installBody}
+  })());
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
+  ${fetchHandler}
+});
+`;
+      }
+
+      function buildOfflineHtml(cfg) {
+        const safeTheme = /^#[0-9a-f]{3,8}$/i.test(cfg.themeColor) ? cfg.themeColor : '#0f172a';
+        const safeBg = /^#[0-9a-f]{3,8}$/i.test(cfg.bgColor) ? cfg.bgColor : '#0f172a';
+        return `<!DOCTYPE html>
+<html lang="${escapeHtml(cfg.lang)}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline — ${escapeHtml(cfg.name)}</title>
+  <meta name="theme-color" content="${escapeHtml(safeTheme)}">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: ${safeBg};
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .card {
+      max-width: 380px;
+      padding: 2rem;
+      border-radius: 1.25rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    button {
+      margin-top: 1.25rem;
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-radius: 0.75rem;
+      background: ${safeTheme};
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sem conexão</h1>
+    <p>O <strong>${escapeHtml(cfg.name)}</strong> não conseguiu carregar esta página porque você está offline.</p>
+    <button onclick="location.reload()">Tentar novamente</button>
+  </div>
+</body>
+</html>`;
+      }
+
+      function injectIntoHtml(htmlOriginal, cfg) {
+        let html = htmlOriginal;
+        const removed = [];
+
+        if (cfg.cleanConflicts) {
+          // Protege blocos já gerenciados por PWA-AUTO para não listá-los como tags antigas removidas
+          const hadHeadMarker = RX_HEAD_BLOCK.test(html);
+          const hadSwMarker = RX_SW_BLOCK.test(html);
+          if (hadHeadMarker) html = html.replace(RX_HEAD_BLOCK, HEAD_SLOT);
+          if (hadSwMarker) html = html.replace(RX_SW_BLOCK, SW_SLOT);
+
+          const rules = [
+            /<link\b[^>]*rel\s*=\s*["']?manifest["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?theme-color["']?[^>]*>\s*/gi,
+            /<link\b[^>]*rel\s*=\s*["']?apple-touch-icon(?:-precomposed)?["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?apple-mobile-web-app-capable["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?mobile-web-app-capable["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?apple-mobile-web-app-title["']?[^>]*>\s*/gi,
+            createSwRegisterRegex(true)
+          ];
+          for (const rx of rules) {
+            html = html.replace(rx, (match) => {
+              removed.push(match.trim().slice(0, 120));
+              return '';
+            });
+          }
+
+          if (hadHeadMarker) html = html.replace(HEAD_SLOT, HEAD_START + HEAD_END);
+          if (hadSwMarker) html = html.replace(SW_SLOT, SW_START + SW_END);
+        }
+
+        const safeThemeCss = /^#[0-9a-f]{3,8}$/i.test(cfg.themeColor) ? cfg.themeColor : '#0f172a';
+        const headBlock = `${HEAD_START}
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="${escapeHtml(cfg.themeColor)}">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="${escapeHtml(cfg.shortName)}">
+  ${HEAD_END}`;
+
+        const bannerSnippet = cfg.includeInstallBanner
+          ? `\n    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const b = document.createElement('button');
+      b.textContent = 'Instalar app';
+      b.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;padding:10px 16px;border:none;border-radius:10px;background:${safeThemeCss};color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;';
+      b.onclick = async () => { b.remove(); deferredPrompt.prompt(); deferredPrompt = null; };
+      document.body.appendChild(b);
+    });`
+          : '';
+
+        const swBlock = `${SW_START}
+  ${TAG_SCRIPT_OPEN}>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch((err) => console.warn('Falha ao registrar Service Worker:', err));
+      });
+    }${bannerSnippet}
+  ${TAG_SCRIPT_CLOSE}
+  ${SW_END}`;
+
+        if (RX_HEAD_BLOCK.test(html)) {
+          html = html.replace(RX_HEAD_BLOCK, headBlock);
+        } else if (/<\/head>/i.test(html)) {
+          html = html.replace(/<\/head>/i, `  ${headBlock}\n</head>`);
+        } else {
+          html = headBlock + '\n' + html;
+        }
+
+        if (RX_SW_BLOCK.test(html)) {
+          html = html.replace(RX_SW_BLOCK, swBlock);
+        } else if (/<\/body>/i.test(html)) {
+          html = html.replace(/<\/body>/i, `  ${swBlock}\n</body>`);
+        } else {
+          html = html + '\n' + swBlock;
+        }
+
+        return { html, headBlock, swBlock, removed };
+      }
+
+      // ==========================================================
+      // CHECKLIST DE VALIDAÇÃO
+      // ==========================================================
+      function updateValidationChecklist() {
+        if (state.arquivos.length === 0) return;
+        const cfg = getConfig();
+        const totalCache = state.arquivos.filter((a) => a.includeInCache).reduce((s, a) => s + a.size, 0);
+        const relOk = cfg.startUrl.startsWith('./') && cfg.scope.startsWith('./');
+        const hasConflicts = !cfg.cleanConflicts && state.arquivos.some((a) => a.injectPwa && a.conflicts.some((c) => c.type !== 'pwa-auto-markers'));
+
+        $('#project-summary-pill').textContent = `${state.arquivos.length} arquivos`;
+        $('#cache-size-badge').textContent = `Cache: ${formatBytes(totalCache)}`;
+
+        const checks = [
+          { ok: !!cfg.name, label: 'Nome' },
+          { ok: Object.keys(state.generatedIcons).length === 4, label: 'Ícones 192/512/mask/180' },
+          { ok: true, label: 'manifest.json' },
+          { ok: true, label: 'sw.js' },
+          { ok: relOk, label: 'Caminhos ./' },
+          { ok: !hasConflicts, label: hasConflicts ? 'Conflitos pendentes' : 'Sem conflitos' }
+        ];
+
+        $('#checklist-items').innerHTML = checks.map((c) => `
+          <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium border ${c.ok ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'}">
+            ${c.ok ? '✓' : '!'} ${escapeHtml(c.label)}
+          </span>
+        `).join('');
+      }
+
+      // ==========================================================
+      // ETAPA 4: PRÉVIA E EXPORTAÇÃO
+      // ==========================================================
+      function buildAllOutputs() {
+        const cfg = getConfig();
+        const files = {};
+        const htmlDetails = {};
+        files['manifest.json'] = buildManifest(cfg);
+        files['sw.js'] = buildServiceWorker(cfg);
+        if (cfg.includeOffline) files['offline.html'] = buildOfflineHtml(cfg);
+
+        for (const a of state.arquivos) {
+          if (a.isHtml && a.injectPwa && a.text !== null) {
+            const res = injectIntoHtml(a.text, cfg);
+            files[a.cleanPath] = res.html;
+            htmlDetails[a.cleanPath] = res;
+          }
+        }
+        return { files, htmlDetails };
+      }
+
+      function renderPreviewStep() {
+        const { files, htmlDetails } = buildAllOutputs();
+        const tabKeys = Object.keys(files).concat(['icons/']);
+        if (!tabKeys.includes(state.activePreviewTab)) state.activePreviewTab = 'manifest.json';
+
+        $('#preview-tabs').innerHTML = tabKeys.map((k) => {
+          const active = k === state.activePreviewTab;
+          return `<button type="button" data-tab="${escapeHtml(k)}" class="preview-tab-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold whitespace-nowrap transition-colors ${active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">${escapeHtml(k)}</button>`;
+        }).join('');
+
+        $$('.preview-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activePreviewTab = btn.dataset.tab;
+            renderPreviewStep();
+          });
+        });
+
+        const body = $('#preview-body');
+        const isIconsTab = state.activePreviewTab === 'icons/';
+        $('#preview-actions').classList.toggle('hidden', isIconsTab);
+
+        if (isIconsTab) {
+          const names = Object.keys(state.generatedIcons);
+          body.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            ${names.map((name) => `
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-center">
+                <img src="${escapeHtml(state.generatedIconUrls[name] || '')}" alt="${escapeHtml(name)}" class="w-24 h-24 mx-auto rounded-xl object-contain bg-slate-100 dark:bg-slate-800 mb-2">
+                <div class="text-[11px] font-mono break-all mb-2">${escapeHtml(name)}</div>
+                <button type="button" data-dl-icon="${escapeHtml(name)}" class="dl-icon-btn w-full text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white py-2">Baixar PNG</button>
+              </div>
+            `).join('')}
+          </div>`;
+          $$('.dl-icon-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const name = btn.dataset.dlIcon;
+              downloadBlob(state.generatedIcons[name], name.split('/').pop());
+            });
+          });
+          return;
+        }
+
+        const isHtml = Boolean(htmlDetails[state.activePreviewTab]);
+        const toggleBar = isHtml
+          ? `<div class="flex flex-wrap items-center gap-2 mb-3">
+              <button type="button" data-mode="code" class="html-mode-btn text-xs font-semibold px-3 py-1.5 rounded-lg ${state.htmlPreviewMode === 'code' ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800'}">Ver HTML atualizado</button>
+              <button type="button" data-mode="diff" class="html-mode-btn text-xs font-semibold px-3 py-1.5 rounded-lg ${state.htmlPreviewMode === 'diff' ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800'}">Resumo das alterações</button>
+            </div>`
+          : '';
+
+        if (isHtml && state.htmlPreviewMode === 'diff') {
+          const d = htmlDetails[state.activePreviewTab];
+          body.innerHTML = `${toggleBar}
+            <div class="space-y-4 text-xs">
+              <div>
+                <div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Bloco injetado no &lt;head&gt;</div>
+                <pre class="rounded-xl bg-slate-900 text-emerald-200 p-3 overflow-x-auto font-mono">${escapeHtml(d.headBlock)}</pre>
+              </div>
+              <div>
+                <div class="font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Bloco injetado antes de &lt;/body&gt;</div>
+                <pre class="rounded-xl bg-slate-900 text-emerald-200 p-3 overflow-x-auto font-mono">${escapeHtml(d.swBlock)}</pre>
+              </div>
+              <div>
+                <div class="font-semibold text-amber-600 dark:text-amber-400 mb-1">Tags antigas removidas (${d.removed.length})</div>
+                ${d.removed.length ? `<pre class="rounded-xl bg-slate-900 text-amber-200 p-3 overflow-x-auto font-mono">${escapeHtml(d.removed.join('\n'))}</pre>` : '<p class="text-slate-500">Nenhuma tag antiga removida.</p>'}
+              </div>
+            </div>`;
+        } else {
+          body.innerHTML = `${toggleBar}<pre class="rounded-xl bg-slate-900 text-slate-100 p-4 overflow-x-auto font-mono text-xs max-h-[520px] leading-relaxed">${escapeHtml(files[state.activePreviewTab])}</pre>`;
+        }
+
+        $$('.html-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.htmlPreviewMode = btn.dataset.mode;
+            renderPreviewStep();
+          });
+        });
+      }
+
+      async function exportZip(patchOnly) {
+        if (typeof window.JSZip === 'undefined') {
+          showToast('JSZip não está carregado. Baixe os arquivos individualmente nas abas acima.', 'error');
+          return;
+        }
+        try {
+          const zip = new window.JSZip();
+          const { files } = buildAllOutputs();
+
+          if (!patchOnly) {
+            for (const a of state.arquivos) {
+              zip.file(a.cleanPath, a.blob);
+            }
+          }
+          for (const [path, content] of Object.entries(files)) {
+            zip.file(path, content);
+          }
+          for (const [path, blob] of Object.entries(state.generatedIcons)) {
+            zip.file(path, blob);
+          }
+
+          const slug = slugify(getConfig().shortName || getConfig().name);
+          const filename = patchOnly ? 'pwa-patch.zip' : `${slug}-com-pwa.zip`;
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          downloadBlob(zipBlob, filename);
+          $('#post-export-box').classList.remove('hidden');
+          showToast(`${filename} gerado com sucesso!`, 'success');
+        } catch (err) {
+          showToast('Erro ao gerar ZIP: ' + err.message, 'error');
+        }
+      }
+
+      async function writeDirectlyToFolder() {
+        if (!state.dirHandle) return;
+        const { files } = buildAllOutputs();
+        try {
+          const allEntries = [
+            ...Object.entries(files).map(([path, content]) => ({ path, data: content })),
+            ...Object.entries(state.generatedIcons).map(([path, blob]) => ({ path, data: blob }))
+          ];
+
+          for (const entry of allEntries) {
+            const parts = entry.path.split('/');
+            let dir = state.dirHandle;
+            for (let i = 0; i < parts.length - 1; i++) {
+              dir = await dir.getDirectoryHandle(parts[i], { create: true });
+            }
+            const fileHandle = await dir.getFileHandle(parts[parts.length - 1], { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(entry.data);
+            await writable.close();
+          }
+          $('#post-export-box').classList.remove('hidden');
+          showToast('Arquivos gravados diretamente na pasta do projeto!', 'success');
+        } catch (err) {
+          showToast('Erro ao gravar na pasta: ' + err.message, 'error');
+        }
+      }
+
+      // ==========================================================
+      // REGISTRO DE EVENTOS
+      // ==========================================================
+      function bindEvents() {
+        $$('.step-btn').forEach((btn) => btn.addEventListener('click', () => goToStep(Number(btn.dataset.step))));
+        $$('.nav-btn').forEach((btn) => btn.addEventListener('click', () => goToStep(Number(btn.dataset.nav))));
+
+        $('#btn-load-demo').addEventListener('click', loadDemoProject);
+
+        $('#btn-pick-folder').addEventListener('click', () => $('#input-folder').click());
+        $('#btn-pick-zip').addEventListener('click', () => $('#input-zip').click());
+        $('#btn-pick-files').addEventListener('click', () => $('#input-files').click());
+
+        $('#input-folder').addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          await ingestEntries(files.map((f) => ({ rawPath: f.webkitRelativePath || f.name, blob: f, size: f.size })));
+          e.target.value = '';
+        });
+
+        $('#input-files').addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          await ingestEntries(files.map((f) => ({ rawPath: f.name, blob: f, size: f.size })));
+          e.target.value = '';
+        });
+
+        $('#input-zip').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) await handleZipFile(file);
+          e.target.value = '';
+        });
+
+        $('#btn-pick-fsa').addEventListener('click', async () => {
+          if (typeof window.showDirectoryPicker !== 'function') {
+            showToast('showDirectoryPicker não está disponível aqui. Use Selecionar Pasta ou Importar ZIP.', 'error');
+            return;
+          }
+          try {
+            const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            const entries = await readDirHandleRecursive(handle);
+            state.projectName = handle.name;
+            await ingestEntries(entries, { dirHandle: handle });
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              showToast('Acesso negado ou indisponível. Use Selecionar Pasta ou ZIP.', 'error');
+            }
+          }
+        });
+
+        // Drag & Drop
+        const dz = $('#dropzone');
+        dz.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dz.classList.add('border-indigo-500', 'bg-indigo-500/5');
+        });
+        dz.addEventListener('dragleave', () => {
+          dz.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+        });
+        dz.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          dz.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+          const items = Array.from(e.dataTransfer.items || []);
+          if (items.length === 1 && items[0].kind === 'file') {
+            const f = items[0].getAsFile();
+            if (f && /\.zip$/i.test(f.name)) {
+              await handleZipFile(f);
+              return;
+            }
+          }
+          const entries = [];
+          for (const item of items) {
+            const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+            if (entry) {
+              const sub = await readEntryRecursive(entry);
+              entries.push(...sub);
+            } else {
+              const f = item.getAsFile();
+              if (f) entries.push({ rawPath: f.name, blob: f, size: f.size });
+            }
+          }
+          if (entries.length) await ingestEntries(entries);
+        });
+
+        // Sincronização dos color pickers
+        $('#cfg-theme-picker').addEventListener('input', (e) => { $('#cfg-theme-color').value = e.target.value; regenerateIcons(); });
+        $('#cfg-theme-color').addEventListener('input', (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) { $('#cfg-theme-picker').value = e.target.value; regenerateIcons(); } });
+        $('#cfg-bg-picker').addEventListener('input', (e) => { $('#cfg-bg-color').value = e.target.value; regenerateIcons(); });
+        $('#cfg-bg-color').addEventListener('input', (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) { $('#cfg-bg-picker').value = e.target.value; regenerateIcons(); } });
+
+        // Incrementar versão do cache
+        $('#btn-bump-cache').addEventListener('click', () => {
+          const el = $('#cfg-cache-name');
+          const m = el.value.match(/^(.*-v)(\d+)$/);
+          el.value = m ? `${m[1]}${Number(m[2]) + 1}` : `${el.value}-v2`;
+        });
+
+        // Controles de ícones
+        $('#btn-upload-icon').addEventListener('click', () => $('#input-custom-icon').click());
+        $('#input-custom-icon').addEventListener('change', async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          state.iconSource = { mode: 'custom', candidateIndex: -1, customBlob: f, customName: f.name };
+          renderIconCandidates();
+          await regenerateIcons();
+          e.target.value = '';
+        });
+        $('#btn-use-initials').addEventListener('click', async () => {
+          state.iconSource = { mode: 'initials', candidateIndex: -1, customBlob: null, customName: null };
+          renderIconCandidates();
+          await regenerateIcons();
+        });
+        $('#cfg-initials').addEventListener('input', () => regenerateIcons());
+        $('#cfg-pad-maskable').addEventListener('input', (e) => { $('#lbl-pad-maskable').textContent = `${e.target.value}%`; regenerateIcons(); });
+        $('#cfg-pad-ios').addEventListener('input', (e) => { $('#lbl-pad-ios').textContent = `${e.target.value}%`; regenerateIcons(); });
+        $('#cfg-icon-bg-mode').addEventListener('change', () => regenerateIcons());
+
+        // Atualizar checklist ao editar campos
+        ['#cfg-name', '#cfg-start-url', '#cfg-scope', '#opt-clean-conflicts'].forEach((sel) => {
+          $(sel).addEventListener('input', updateValidationChecklist);
+          $(sel).addEventListener('change', updateValidationChecklist);
+        });
+
+        // Filtros do cache
+        $('#cache-search').addEventListener('input', renderCacheTable);
+        $('#cache-filter').addEventListener('change', renderCacheTable);
+        $('#btn-cache-auto').addEventListener('click', () => {
+          state.arquivos.forEach((a) => { a.includeInCache = EXTS_CACHE_PADRAO.test(a.cleanPath) && a.size <= LIMITE_BYTES_AUTO; });
+          renderCacheTable();
+          updateValidationChecklist();
+        });
+        $('#btn-cache-all').addEventListener('click', () => {
+          getFilteredCacheItems().forEach(({ a }) => { a.includeInCache = true; });
+          renderCacheTable();
+          updateValidationChecklist();
+        });
+        $('#btn-cache-none').addEventListener('click', () => {
+          getFilteredCacheItems().forEach(({ a }) => { a.includeInCache = false; });
+          renderCacheTable();
+          updateValidationChecklist();
+        });
+
+        // Prévia e exportação
+        $('#btn-copy-code').addEventListener('click', () => {
+          const { files } = buildAllOutputs();
+          const content = files[state.activePreviewTab];
+          if (content !== undefined) copyToClipboard(content);
+        });
+        $('#btn-dl-single').addEventListener('click', () => {
+          const { files } = buildAllOutputs();
+          const content = files[state.activePreviewTab];
+          if (content !== undefined) {
+            downloadBlob(new Blob([content], { type: 'text/plain;charset=utf-8' }), state.activePreviewTab.split('/').pop());
+          }
+        });
+        $('#btn-export-patch').addEventListener('click', () => exportZip(true));
+        $('#btn-export-full').addEventListener('click', () => exportZip(false));
+        $('#btn-write-fsa').addEventListener('click', writeDirectlyToFolder);
+      }
+
+      // Inicialização
+      initEnvironment();
+      bindEvents();
+      goToStep(1);
+    })();
+  </script>
+</body>
+</html>
