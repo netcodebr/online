@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA Injector — Conversor & Injetor de PWA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M35 12L17 36h13l-2 16 19-25H34z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .drop-active {
+      border-color: #6366f1 !important;
+      background-color: rgba(99, 102, 241, 0.08) !important;
+    }
+    pre::-webkit-scrollbar,
+    .scroll-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    pre::-webkit-scrollbar-thumb,
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    .icon-mask-circle { border-radius: 50%; }
+    .icon-mask-squircle { border-radius: 24%; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/30 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">PWA Injector</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">100% no navegador • Offline &amp; SEO Ready</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-reset-app" type="button" class="hidden text-xs font-medium px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+          Novo projeto
+        </button>
+        <button id="btn-theme" type="button" aria-label="Alternar tema" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de Etapas -->
+  <nav id="stepper" class="hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-2 overflow-x-auto scroll-thin">
+      <button data-step="1" class="step-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">
+        <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center">1</span>
+        Importar
+      </button>
+      <span class="text-slate-300 dark:text-slate-700">/</span>
+      <button data-step="2" class="step-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">
+        <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center">2</span>
+        Configurar &amp; SEO
+      </button>
+      <span class="text-slate-300 dark:text-slate-700">/</span>
+      <button data-step="3" class="step-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">
+        <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center">3</span>
+        Cache sw.js
+      </button>
+      <span class="text-slate-300 dark:text-slate-700">/</span>
+      <button data-step="4" class="step-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">
+        <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center">4</span>
+        Revisar &amp; Exportar
+      </button>
+    </div>
+  </nav>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ETAPA 1: Importar Projeto -->
+    <section id="step-1" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          Privacidade total • nenhum arquivo sai do seu aparelho
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Transforme qualquer site em PWA + SEO completo</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+          Selecione a pasta ou o <code>.zip</code> do projeto. O app detecta HTML, CSS, JS, ícones, conflitos antigos, gera <code>manifest.json</code>, <code>sw.js</code>, <code>offline.html</code>, ícones e tags Open Graph / Twitter / JSON-LD.
+        </p>
+      </div>
+
+      <div id="dropzone" class="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center transition">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold mb-1">Arraste um arquivo <code>.zip</code> aqui ou escolha como importar</h3>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6">Ignoramos automaticamente <code>.git</code>, <code>node_modules</code>, <code>.vscode</code> e arquivos de sistema.</p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="btn-pick-folder" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h5l2 2h11v10H3z"/>
+            </svg>
+            Selecionar pasta
+          </button>
+
+          <button id="btn-pick-zip" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-sm font-semibold transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            Abrir .zip
+          </button>
+
+          <button id="btn-pick-fs" type="button" class="hidden inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-sm font-semibold transition">
+            Gravar direto na pasta (API)
+          </button>
+        </div>
+
+        <input id="input-folder" type="file" webkitdirectory directory multiple class="hidden">
+        <input id="input-zip" type="file" accept=".zip,application/zip" class="hidden">
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5">
+        <div class="text-center sm:text-left">
+          <h4 class="text-sm font-bold">Quer ver como funciona agora?</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Carrega um projeto de exemplo com <code>index.html</code>, CSS, JS, logo SVG e tags antigas para você testar a detecção de conflitos.</p>
+        </div>
+        <button id="btn-load-demo" type="button" class="shrink-0 px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-semibold transition">
+          Testar com projeto de exemplo
+        </button>
+      </div>
+    </section>
+
+    <!-- ETAPA 2: Configurar & SEO -->
+    <section id="step-2" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Coluna Esquerda (2/3) -->
+        <div class="lg:col-span-2 space-y-6">
+
+          <!-- Identidade do PWA -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-lg font-bold">Identidade do App (<code>manifest.json</code>)</h2>
+              <span id="badge-project-summary" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-name">Nome completo</label>
+                <input id="cfg-name" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Meu App Web">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-short-name">Nome curto (até 12 caracteres)</label>
+                <input id="cfg-short-name" type="text" maxlength="20" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="MeuApp">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-desc">Descrição</label>
+                <input id="cfg-desc" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Descrição rápida do seu aplicativo web.">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-theme-color">Cor do tema (<code>theme_color</code>)</label>
+                <div class="flex items-center gap-2">
+                  <input id="cfg-theme-picker" type="color" value="#4f46e5" class="w-10 h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer">
+                  <input id="cfg-theme-color" type="text" value="#4f46e5" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-bg-color">Cor de fundo (<code>background_color</code>)</label>
+                <div class="flex items-center gap-2">
+                  <input id="cfg-bg-picker" type="color" value="#0f172a" class="w-10 h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer">
+                  <input id="cfg-bg-color" type="text" value="#0f172a" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-display">Modo de exibição</label>
+                <select id="cfg-display" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="standalone" selected>standalone (app nativo)</option>
+                  <option value="fullscreen">fullscreen (tela cheia)</option>
+                  <option value="minimal-ui">minimal-ui</option>
+                  <option value="browser">browser</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-orientation">Orientação</label>
+                <select id="cfg-orientation" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="any" selected>any (livre)</option>
+                  <option value="portrait">portrait (retrato)</option>
+                  <option value="landscape">landscape (paisagem)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-start-url"><code>start_url</code></label>
+                <input id="cfg-start-url" type="text" value="./" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-scope"><code>scope</code></label>
+                <input id="cfg-scope" type="text" value="./" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-cache-name">Nome do cache (<code>sw.js</code>)</label>
+                <input id="cfg-cache-name" type="text" value="app-pwa-v1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-strategy">Estratégia do Service Worker</label>
+                <select id="cfg-strategy" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="cache-first" selected>Cache-First (mais rápido offline)</option>
+                  <option value="network-first">Network-First (sempre tenta rede)</option>
+                  <option value="stale-while-revalidate">Stale-While-Revalidate (equilíbrio)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label class="inline-flex items-center gap-2 font-medium cursor-pointer">
+                <input id="opt-include-offline" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                <span>Gerar página <code>offline.html</code> de reserva</span>
+              </label>
+              <label class="inline-flex items-center gap-2 font-medium cursor-pointer">
+                <input id="opt-include-install-btn" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                <span>Incluir botão de instalar app</span>
+              </label>
+            </div>
+
+            <!-- Opções avançadas do botão de instalação -->
+            <div id="install-btn-options" class="rounded-xl border border-indigo-500/25 bg-indigo-500/5 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-bold text-indigo-700 dark:text-indigo-300">Configuração do Botão de Instalação Inteligente</h3>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">anti-sobreposição</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-install-pos">Posicionamento</label>
+                  <select id="cfg-install-pos" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="auto" selected>Automático (acha espaço livre na tela)</option>
+                    <option value="bottom-right">Canto inferior direito</option>
+                    <option value="bottom-left">Canto inferior esquerdo</option>
+                    <option value="top-right">Canto superior direito</option>
+                    <option value="top-left">Canto superior esquerdo</option>
+                    <option value="top-banner">Barra compacta no topo</option>
+                    <option value="custom">Personalizado (só window.instalarPWA())</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-install-label">Texto do botão</label>
+                  <input id="cfg-install-label" type="text" value="Instalar app" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="opt-install-dismiss" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                  <span>Botão fechar (×) salvo na sessão</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input id="opt-install-ios" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                  <span>Dica manual para iPhone/iPad (Safari)</span>
+                </label>
+              </div>
+              <p id="install-custom-tip" class="hidden text-[11px] text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 rounded-lg px-3 py-2">
+                No modo personalizado, nenhum botão flutuante é criado: ouça o evento <code>pwa:installable</code> para exibir o seu botão e chame <code>window.instalarPWA()</code> no clique.
+              </p>
+            </div>
+          </div>
+
+          <!-- Open Graph & X (Twitter) Cards + SEO -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold">Open Graph, X (Twitter) &amp; SEO</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Gera <code>og:title</code>, <code>og:description</code>, <code>og:image</code>, <code>twitter:card</code>, <code>description</code>, <code>canonical</code> e JSON-LD.</p>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-3 py-1.5 rounded-lg border border-emerald-500/25">
+                <input id="opt-include-og" type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Injetar tags sociais</span>
+              </label>
+            </div>
+
+            <div id="og-options-wrap" class="space-y-4">
+              <!-- Medidor rápido de saúde social -->
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold">Saúde Social:</span>
+                  <span id="og-health-score" class="px-2 py-0.5 rounded-full font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">100/100</span>
+                </div>
+                <div id="og-health-tags" class="flex flex-wrap gap-1.5 text-[11px] font-mono"></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-og-url">URL pública do app (<code>og:url</code>, <code>canonical</code> e <code>og:image</code> absoluto)</label>
+                  <input id="cfg-og-url" type="url" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="https://netcodebr.github.io/storage/admin">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-og-type">Tipo (<code>og:type</code>)</label>
+                  <select id="cfg-og-type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="website" selected>website</option>
+                    <option value="article">article</option>
+                    <option value="product">product</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-twitter-card">Formato X/Twitter (<code>twitter:card</code>)</label>
+                  <select id="cfg-twitter-card" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="summary_large_image" selected>summary_large_image (recomendado)</option>
+                    <option value="summary">summary (quadrado compacto)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-twitter-site">Perfil X/Twitter (<code>twitter:site</code>, opcional)</label>
+                  <input id="cfg-twitter-site" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="@seuusuario">
+                </div>
+
+                <div class="flex items-end pb-1.5">
+                  <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+                    <input id="opt-generate-og-image" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                    <span>Gerar <code>icons/og-image.png</code> (1200×630)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Extras de SEO & Dados Estruturados -->
+              <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <label class="inline-flex items-center gap-2 font-medium cursor-pointer">
+                  <input id="opt-include-seo" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                  <span>Incluir <code>meta description</code> e <code>link canonical</code></span>
+                </label>
+                <label class="inline-flex items-center gap-2 font-medium cursor-pointer">
+                  <input id="opt-include-jsonld" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                  <span>Incluir JSON-LD (<code>WebApplication</code>)</span>
+                </label>
+                <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
+                  <label class="font-semibold text-slate-600 dark:text-slate-300" for="cfg-schema-category">Categoria (Schema.org):</label>
+                  <select id="cfg-schema-category" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="UtilitiesApplication" selected>UtilitiesApplication (Utilitários)</option>
+                    <option value="BusinessApplication">BusinessApplication (Negócios)</option>
+                    <option value="ProductivityApplication">ProductivityApplication (Produtividade)</option>
+                    <option value="EntertainmentApplication">EntertainmentApplication (Entretenimento)</option>
+                    <option value="GameApplication">GameApplication (Jogos)</option>
+                    <option value="EducationalApplication">EducationalApplication (Educação)</option>
+                  </select>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400 sm:ml-auto">Salvo no <code>localStorage</code></span>
+                </div>
+              </div>
+
+              <!-- Prévia de compartilhamento -->
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <span class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Prévia de compartilhamento (Facebook / LinkedIn / X)</span>
+                <div class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden max-w-md bg-white dark:bg-slate-950 shadow-sm">
+                  <img id="preview-og-image" alt="Prévia Open Graph 1200x630" class="w-full aspect-[1200/630] object-cover bg-slate-800">
+                  <div class="p-3">
+                    <div id="preview-og-domain" class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold truncate">SEU-DOMINIO.COM</div>
+                    <div id="preview-og-title" class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate mt-0.5">Meu App Web</div>
+                    <div id="preview-og-desc" class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">Descrição exibida ao compartilhar o link.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detecção e Limpeza de Conflitos -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold">Diagnóstico &amp; Conflitos no HTML</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Verificamos tags antigas fora dos marcadores <code>PWA-AUTO</code> para evitar duplicação.</p>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer bg-amber-500/10 text-amber-700 dark:text-amber-300 px-3 py-1.5 rounded-lg border border-amber-500/25">
+                <input id="opt-clean-conflicts" type="checkbox" checked class="rounded text-amber-600 focus:ring-amber-500">
+                <span>Limpar tags antigas automaticamente</span>
+              </label>
+            </div>
+            <div id="conflicts-container" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita (1/3): Ícones -->
+        <div class="space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold">Ícones do PWA</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Gerados automaticamente em <code>192×192</code>, <code>512×512</code>, <code>maskable</code> e <code>180×180</code> (iOS).</p>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-icon-source">Fonte do ícone</label>
+              <select id="cfg-icon-source" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="initials">Gerar ícone por iniciais</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-upload-icon" type="button" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+                Enviar imagem (SVG/PNG)
+              </button>
+              <input id="input-custom-icon" type="file" accept="image/*,.svg" class="hidden">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-initials">Iniciais (quando sem imagem)</label>
+              <input id="cfg-initials" type="text" maxlength="3" value="PW" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-mask-pad">Padding Maskable</label>
+                <input id="cfg-mask-pad" type="range" min="0" max="30" value="16" class="w-full accent-indigo-600">
+                <span id="lbl-mask-pad" class="font-mono text-[11px] text-slate-500">16%</span>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1" for="cfg-ios-pad">Padding iOS</label>
+                <input id="cfg-ios-pad" type="range" min="0" max="25" value="8" class="w-full accent-indigo-600">
+                <span id="lbl-ios-pad" class="font-mono text-[11px] text-slate-500">8%</span>
+              </div>
+            </div>
+
+            <!-- Prévias de ícones -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="space-y-1.5">
+                  <div class="w-16 h-16 mx-auto bg-slate-100 dark:bg-slate-800 icon-mask-circle overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700">
+                    <img id="preview-icon-circle" alt="Prévia circular" class="w-full h-full object-cover">
+                  </div>
+                  <span class="block text-[10px] text-slate-500 font-medium">Android (maskable)</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="w-16 h-16 mx-auto bg-slate-100 dark:bg-slate-800 icon-mask-squircle overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700">
+                    <img id="preview-icon-squircle" alt="Prévia iOS" class="w-full h-full object-cover">
+                  </div>
+                  <span class="block text-[10px] text-slate-500 font-medium">iOS (180×180)</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="w-16 h-16 mx-auto bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-700">
+                    <img id="preview-icon-any" alt="Prévia padrão" class="w-full h-full object-cover">
+                  </div>
+                  <span class="block text-[10px] text-slate-500 font-medium">Any (512×512)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Checklist rápido de validação -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <h3 class="text-sm font-bold">Checklist PWA</h3>
+            <ul id="validation-checklist" class="space-y-1.5 text-xs"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button data-goto="1" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-900 text-sm font-semibold transition">
+          ← Voltar
+        </button>
+        <button data-goto="3" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+          Próximo: Cache sw.js →
+        </button>
+      </div>
+    </section>
+
+    <!-- ETAPA 3: Cache Offline (sw.js) -->
+    <section id="step-3" class="hidden space-y-6">
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Arquivos no Precache do <code>sw.js</code></h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Arquivos maiores que 2 MB ficam desmarcados por padrão para não pesar a instalação offline. O próprio <code>sw.js</code> nunca entra no precache.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="cache-stats" class="font-mono px-3 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold">0 arquivos • 0 KB</span>
+            <button id="btn-cache-all" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">Marcar todos</button>
+            <button id="btn-cache-none" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">Desmarcar</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="cache-search" type="search" placeholder="Filtrar por nome ou extensão (ex: .css, icons, index)..." class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="max-h-[420px] overflow-y-auto scroll-thin border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-200 dark:divide-slate-800">
+          <div id="cache-file-list"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button data-goto="2" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-900 text-sm font-semibold transition">
+          ← Voltar
+        </button>
+        <button id="btn-build-review" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+          Gerar e Revisar →
+        </button>
+      </div>
+    </section>
+
+    <!-- ETAPA 4: Revisar & Exportar -->
+    <section id="step-4" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Exportação -->
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <h2 class="text-lg font-bold">Exportar Projeto</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Escolha se deseja baixar apenas os arquivos novos/modificados (patch) ou o projeto completo.</p>
+
+            <div class="space-y-2.5">
+              <button id="btn-export-patch" type="button" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+                <span>Baixar só patch (PWA + HTML)</span>
+                <span class="text-[11px] opacity-85 font-mono">.zip</span>
+              </button>
+
+              <button id="btn-export-full" type="button" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-sm font-semibold transition">
+                <span>Baixar projeto completo</span>
+                <span class="text-[11px] opacity-85 font-mono">.zip</span>
+              </button>
+
+              <button id="btn-write-disk" type="button" class="hidden w-full flex items-center justify-between px-4 py-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-sm font-semibold transition">
+                <span>Gravar direto na pasta aberta</span>
+                <span class="text-[11px] font-mono">API</span>
+              </button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+              <h3 class="text-xs font-bold mb-2">Arquivos gerados / atualizados</h3>
+              <ul id="generated-summary-list" class="space-y-1 text-xs font-mono text-slate-600 dark:text-slate-400"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visualizador de código -->
+        <div class="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60">
+            <div id="preview-tabs" class="flex flex-wrap gap-1.5"></div>
+            <button id="btn-copy-code" type="button" class="shrink-0 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              Copiar código
+            </button>
+          </div>
+          <pre id="code-preview" class="p-4 text-[11px] sm:text-xs font-mono leading-relaxed overflow-auto max-h-[520px] bg-slate-950 text-slate-100 flex-1"></pre>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button data-goto="3" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-900 text-sm font-semibold transition">
+          ← Voltar ao Cache
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast de notificações -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl border border-slate-700/40 dark:border-slate-300/40"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // Delimitadores dinâmicos (evitam conflito com parser HTML5
+      // e com a injeção automática de reload do Live Server)
+      // ============================================================
+      const TAG_SCRIPT_OPEN = '<' + 'script>';
+      const TAG_SCRIPT_CLOSE = '</' + 'script>';
+      const TAG_HEAD_CLOSE = '</' + 'head>';
+      const TAG_BODY_CLOSE = '</' + 'body>';
+      const TAG_HTML_CLOSE = '</' + 'html>';
+      const TAG_STYLE_CLOSE = '</' + 'style>';
+      const TAG_SVG_CLOSE = '</' + 'svg>';
+      const HTML_CM_OPEN = '<!' + '-- ';
+      const HTML_CM_CLOSE = ' --' + '>';
+      const HEAD_START = HTML_CM_OPEN + 'PWA-AUTO:HEAD:START' + HTML_CM_CLOSE;
+      const HEAD_END = HTML_CM_OPEN + 'PWA-AUTO:HEAD:END' + HTML_CM_CLOSE;
+      const SW_START = HTML_CM_OPEN + 'PWA-AUTO:SW:START' + HTML_CM_CLOSE;
+      const SW_END = HTML_CM_OPEN + 'PWA-AUTO:SW:END' + HTML_CM_CLOSE;
+
+      // ============================================================
+      // Utilitários básicos
+      // ============================================================
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      const state = {
+        files: [],
+        dirHandle: null,
+        generatedIcons: {},
+        generatedIconUrls: {},
+        customIconFile: null,
+        conflicts: [],
+        outputFiles: {},
+        activePreviewKey: 'manifest.json',
+        htmlContents: {}
+      };
+
+      const IGNORE_PATTERNS = [
+        /^(\.git|node_modules|\.vscode|\.idea|__MACOSX)\//i,
+        /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i,
+        /\.map$/i
+      ];
+      const CACHE_EXT_RX = /\.(html?|css|js|mjs|json|svg|png|jpe?g|webp|gif|woff2?|ttf|ico)$/i;
+      const AUTO_CACHE_MAX_BYTES = 2 * 1024 * 1024;
+      const STORAGE_KEY = 'pwa_injector_seo_prefs_v1';
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeAttrRx(str) {
+        return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.className = 'fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold shadow-xl border ' +
+          (isError
+            ? 'bg-red-600 text-white border-red-400/40'
+            : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-700/40 dark:border-slate-300/40');
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+      }
+
+      function getContrastColor(hex) {
+        const c = String(hex || '#4f46e5').replace('#', '');
+        if (c.length !== 6) return '#ffffff';
+        const r = parseInt(c.slice(0, 2), 16);
+        const g = parseInt(c.slice(2, 4), 16);
+        const b = parseInt(c.slice(4, 6), 16);
+        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+        return yiq >= 150 ? '#0f172a' : '#ffffff';
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) showToast('Código copiado para a área de transferência.');
+          else showToast('Não foi possível copiar automaticamente.', true);
+        } catch (err) {
+          showToast('Erro ao copiar texto.', true);
+        }
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function createSwRegisterRegex(withTrailingWs) {
+        const openRx = '<script\\b(?![^>]*\\bsrc=)[^>]*>';
+        const bodyRx = '(?:(?!' + TAG_SCRIPT_CLOSE + ')[\\s\\S])*?serviceWorker\\.register\\s*\\((?:(?!' + TAG_SCRIPT_CLOSE + ')[\\s\\S])*?';
+        return new RegExp(openRx + bodyRx + TAG_SCRIPT_CLOSE + (withTrailingWs ? '\\s*' : ''), 'gi');
+      }
+
+      // ============================================================
+      // Navegação por etapas
+      // ============================================================
+      function goToStep(num) {
+        for (let i = 1; i <= 4; i++) {
+          $('#step-' + i).classList.toggle('hidden', i !== num);
+        }
+        $('#stepper').classList.toggle('hidden', num === 1 && state.files.length === 0);
+        $('#btn-reset-app').classList.toggle('hidden', state.files.length === 0);
+
+        $$('.step-btn').forEach((btn) => {
+          const s = Number(btn.dataset.step);
+          const badge = btn.querySelector('span');
+          if (s === num) {
+            btn.className = 'step-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-indigo-600 text-white transition';
+            badge.className = 'w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center bg-white/20 text-white';
+          } else if (s < num) {
+            btn.className = 'step-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 transition';
+            badge.className = 'w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center bg-emerald-500/20 text-emerald-700 dark:text-emerald-400';
+          } else {
+            btn.className = 'step-btn flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+            badge.className = 'w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center bg-slate-200 dark:bg-slate-800 text-slate-500';
+          }
+        });
+      }
+
+      // ============================================================
+      // Preferências SEO / Open Graph no localStorage
+      // ============================================================
+      function saveSeoPrefs() {
+        try {
+          const prefs = {
+            ogUrl: ($('#cfg-og-url').value || '').trim(),
+            ogType: $('#cfg-og-type').value || 'website',
+            twitterCard: $('#cfg-twitter-card').value || 'summary_large_image',
+            twitterSite: ($('#cfg-twitter-site').value || '').trim(),
+            includeSeo: $('#opt-include-seo').checked,
+            includeJsonLd: $('#opt-include-jsonld').checked,
+            schemaCategory: $('#cfg-schema-category').value || 'UtilitiesApplication'
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        } catch (err) {
+          // Ignora caso localStorage esteja indisponível
+        }
+      }
+
+      function loadSeoPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const prefs = JSON.parse(raw);
+          if (prefs.ogUrl && !$('#cfg-og-url').value) $('#cfg-og-url').value = prefs.ogUrl;
+          if (prefs.ogType) $('#cfg-og-type').value = prefs.ogType;
+          if (prefs.twitterCard) $('#cfg-twitter-card').value = prefs.twitterCard;
+          if (prefs.twitterSite && !$('#cfg-twitter-site').value) $('#cfg-twitter-site').value = prefs.twitterSite;
+          if (typeof prefs.includeSeo === 'boolean') $('#opt-include-seo').checked = prefs.includeSeo;
+          if (typeof prefs.includeJsonLd === 'boolean') $('#opt-include-jsonld').checked = prefs.includeJsonLd;
+          if (prefs.schemaCategory) $('#cfg-schema-category').value = prefs.schemaCategory;
+        } catch (err) {
+          // Ignora erro de parse ou bloqueio
+        }
+      }
+
+      // ============================================================
+      // Leitura de arquivos (pasta, zip, File System API, demo)
+      // ============================================================
+      function normalizeRelPath(raw) {
+        let p = String(raw || '').replace(/\\/g, '/').replace(/^\.\//, '');
+        const parts = p.split('/').filter(Boolean);
+        return parts.join('/');
+      }
+
+      function shouldIgnorePath(rel) {
+        if (!rel) return true;
+        if (IGNORE_PATTERNS.some((rx) => rx.test(rel))) return true;
+        if (/^sw\.js$/i.test(rel)) return true;
+        return false;
+      }
+
+      async function ingestEntries(entries, dirHandle = null) {
+        try {
+          state.dirHandle = dirHandle;
+          state.files = [];
+          state.htmlContents = {};
+          state.conflicts = [];
+          state.customIconFile = null;
+
+          // Se todos compartilham uma única pasta raiz, remove o prefixo
+          const splitAll = entries.map((e) => normalizeRelPath(e.rawPath).split('/'));
+          const hasCommonRoot = splitAll.length > 0 && splitAll.every((p) => p.length > 1) && splitAll.every((p) => p[0] === splitAll[0][0]);
+
+          for (let i = 0; i < entries.length; i++) {
+            const parts = hasCommonRoot ? splitAll[i].slice(1) : splitAll[i];
+            const rel = parts.join('/');
+            if (shouldIgnorePath(rel)) continue;
+
+            const blob = entries[i].blob;
+            const size = blob.size;
+            const isHtml = /\.html?$/i.test(rel);
+            const isIndex = /^index\.html?$/i.test(rel);
+            const isManifest = /^manifest\.(json|webmanifest)$/i.test(rel);
+            const isImageCandidate = /(icon|logo|favicon).*\.(svg|png|jpe?g|webp)$/i.test(rel);
+            const includeCache = CACHE_EXT_RX.test(rel) && size <= AUTO_CACHE_MAX_BYTES;
+
+            state.files.push({
+              rel,
+              path: './' + rel,
+              name: parts[parts.length - 1],
+              size,
+              blob,
+              isHtml,
+              isIndex,
+              isManifest,
+              isImageCandidate,
+              includeCache
+            });
+          }
+
+          if (state.files.length === 0) {
+            showToast('Nenhum arquivo válido encontrado.', true);
+            return;
+          }
+
+          // Lê todos os HTMLs e procura manifest existente
+          for (const f of state.files) {
+            if (f.isHtml) {
+              const text = await f.blob.text();
+              state.htmlContents[f.rel] = text;
+            }
+          }
+
+          await autoFillFromProject();
+          detectAllConflicts();
+          populateIconSources();
+          await regenerateIcons();
+          renderCacheList();
+          updateValidationChecklist();
+          updateOgHealthAndPreview();
+
+          $('#badge-project-summary').textContent = `${state.files.length} arquivos`;
+          goToStep(2);
+          showToast(`Projeto carregado: ${state.files.length} arquivos analisados.`);
+        } catch (err) {
+          console.error(err);
+          showToast('Erro ao processar arquivos do projeto.', true);
+        }
+      }
+
+      async function autoFillFromProject() {
+        const indexFile = state.files.find((f) => f.isIndex) || state.files.find((f) => f.isHtml);
+        if (indexFile) {
+          const html = state.htmlContents[indexFile.rel] || '';
+          const mTitle = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+          if (mTitle) {
+            const title = mTitle[1].replace(/\s+/g, ' ').trim();
+            $('#cfg-name').value = title;
+            $('#cfg-short-name').value = title.slice(0, 12).trim();
+            $('#cfg-initials').value = title.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'PW';
+          }
+          const mTheme = html.match(/<meta\b[^>]*name\s*=\s*["']?theme-color["']?[^>]*content\s*=\s*["']([^"']+)["']/i);
+          if (mTheme && /^#[0-9a-f]{3,6}$/i.test(mTheme[1].trim())) {
+            setColorInput('theme', mTheme[1].trim());
+          }
+          const mDesc = html.match(/<meta\b[^>]*name\s*=\s*["']?description["']?[^>]*content\s*=\s*["']([^"']+)["']/i);
+          if (mDesc) $('#cfg-desc').value = mDesc[1].trim();
+        }
+
+        const manifestFile = state.files.find((f) => f.isManifest);
+        if (manifestFile) {
+          try {
+            const m = JSON.parse(await manifestFile.blob.text());
+            if (m.name) $('#cfg-name').value = m.name;
+            if (m.short_name) $('#cfg-short-name').value = m.short_name;
+            if (m.description) $('#cfg-desc').value = m.description;
+            if (m.theme_color && /^#[0-9a-f]{3,6}$/i.test(m.theme_color)) setColorInput('theme', m.theme_color);
+            if (m.background_color && /^#[0-9a-f]{3,6}$/i.test(m.background_color)) setColorInput('bg', m.background_color);
+            if (m.display) $('#cfg-display').value = m.display;
+            if (m.orientation) $('#cfg-orientation').value = m.orientation;
+          } catch (err) {
+            // Ignora manifest inválido
+          }
+        }
+
+        if (!$('#cfg-name').value) $('#cfg-name').value = 'Meu App Web';
+        if (!$('#cfg-short-name').value) $('#cfg-short-name').value = 'MeuApp';
+        if (!$('#cfg-desc').value) $('#cfg-desc').value = 'Aplicativo web rápido, responsivo e instalável.';
+      }
+
+      function setColorInput(kind, value) {
+        if (kind === 'theme') {
+          $('#cfg-theme-color').value = value;
+          if (/^#[0-9a-f]{6}$/i.test(value)) $('#cfg-theme-picker').value = value;
+        } else {
+          $('#cfg-bg-color').value = value;
+          if (/^#[0-9a-f]{6}$/i.test(value)) $('#cfg-bg-picker').value = value;
+        }
+      }
+
+      // ============================================================
+      // Detecção de conflitos
+      // ============================================================
+      function stripManagedBlocks(html) {
+        return html
+          .replace(new RegExp(escapeAttrRx(HEAD_START) + '[\\s\\S]*?' + escapeAttrRx(HEAD_END), 'g'), '')
+          .replace(new RegExp(escapeAttrRx(SW_START) + '[\\s\\S]*?' + escapeAttrRx(SW_END), 'g'), '');
+      }
+
+      function detectHtmlConflicts(html) {
+        const cleanHtml = stripManagedBlocks(html);
+        const list = [];
+        const checks = [
+          { type: 'manifest', label: '<link rel="manifest">', rx: /<link\b[^>]*rel\s*=\s*["']?manifest["']?[^>]*>/gi },
+          { type: 'theme-color', label: '<meta name="theme-color">', rx: /<meta\b[^>]*name\s*=\s*["']?theme-color["']?[^>]*>/gi },
+          { type: 'apple-touch-icon', label: '<link rel="apple-touch-icon">', rx: /<link\b[^>]*rel\s*=\s*["']?apple-touch-icon(?:-precomposed)?["']?[^>]*>/gi },
+          { type: 'apple-capable', label: '<meta name="apple-mobile-web-app-capable">', rx: /<meta\b[^>]*name\s*=\s*["']?apple-mobile-web-app-capable["']?[^>]*>/gi },
+          { type: 'mobile-capable', label: '<meta name="mobile-web-app-capable">', rx: /<meta\b[^>]*name\s*=\s*["']?mobile-web-app-capable["']?[^>]*>/gi },
+          { type: 'apple-title', label: '<meta name="apple-mobile-web-app-title">', rx: /<meta\b[^>]*name\s*=\s*["']?apple-mobile-web-app-title["']?[^>]*>/gi },
+          { type: 'meta-description', label: '<meta name="description">', rx: /<meta\b[^>]*name\s*=\s*["']?description["']?[^>]*>/gi },
+          { type: 'canonical', label: '<link rel="canonical">', rx: /<link\b[^>]*rel\s*=\s*["']?canonical["']?[^>]*>/gi },
+          { type: 'json-ld', label: 'Dados estruturados (application/ld+json)', rx: new RegExp('<script\\b[^>]*type\\s*=\\s*["\']?application/ld\\+json["\']?[^>]*>[\\s\\S]*?' + TAG_SCRIPT_CLOSE, 'gi') },
+          { type: 'og-tags', label: 'Tags Open Graph (og:*)', rx: /<meta\b[^>]*property\s*=\s*["']?og:[a-z:_-]+["']?[^>]*>/gi },
+          { type: 'twitter-tags', label: 'Tags X/Twitter (twitter:*)', rx: /<meta\b[^>]*name\s*=\s*["']?twitter:[a-z:_-]+["']?[^>]*>/gi },
+          { type: 'sw-register', label: 'serviceWorker.register(...) antigo', rx: createSwRegisterRegex(false) }
+        ];
+
+        for (const c of checks) {
+          const matches = cleanHtml.match(c.rx);
+          if (matches && matches.length > 0) {
+            list.push({ type: c.type, label: c.label, count: matches.length });
+          }
+        }
+        return list;
+      }
+
+      function detectAllConflicts() {
+        const container = $('#conflicts-container');
+        const all = [];
+
+        for (const f of state.files) {
+          if (!f.isHtml) continue;
+          const found = detectHtmlConflicts(state.htmlContents[f.rel] || '');
+          for (const item of found) {
+            all.push({ file: f.rel, ...item });
+          }
+        }
+        state.conflicts = all;
+
+        if (all.length === 0) {
+          container.innerHTML = `<div class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-3 py-2.5 font-medium">✓ Nenhum conflito encontrado — os HTMLs estão limpos para receber o bloco <code>PWA-AUTO</code>.</div>`;
+          return;
+        }
+
+        container.innerHTML = all.map((c) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2">
+            <div>
+              <span class="font-mono font-bold text-amber-800 dark:text-amber-300">${escapeHtml(c.file)}</span>
+              <span class="text-slate-600 dark:text-slate-300"> — ${escapeHtml(c.label)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 font-mono text-[10px] font-bold text-amber-800 dark:text-amber-200">${c.count}×</span>
+          </div>
+        `).join('');
+      }
+
+      // ============================================================
+      // Geração de Ícones e OG Image via Canvas
+      // ============================================================
+      function populateIconSources() {
+        const sel = $('#cfg-icon-source');
+        sel.innerHTML = '<option value="initials">Gerar ícone por iniciais</option>';
+        const candidates = state.files.filter((f) => /\.(svg|png|jpe?g|webp)$/i.test(f.rel));
+        candidates.sort((a, b) => (b.isImageCandidate ? 1 : 0) - (a.isImageCandidate ? 1 : 0));
+
+        for (const f of candidates) {
+          const opt = document.createElement('option');
+          opt.value = 'file:' + f.rel;
+          opt.textContent = (f.isImageCandidate ? '★ ' : '') + f.rel;
+          sel.appendChild(opt);
+        }
+
+        const preferred = candidates.find((f) => f.isImageCandidate);
+        if (preferred) sel.value = 'file:' + preferred.rel;
+      }
+
+      async function loadImageFromBlob(blob, filename = '') {
+        let workBlob = blob;
+        if (/\.svg$/i.test(filename) || blob.type === 'image/svg+xml') {
+          const txt = await blob.text();
+          workBlob = new Blob([txt], { type: 'image/svg+xml' });
+        }
+        const url = URL.createObjectURL(workBlob);
+        try {
+          return await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = url;
+          });
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function drawIconCanvas(size, { bg = null, paddingPct = 0, img = null, initials = 'PW', themeColor = '#4f46e5' } = {}) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        if (bg) {
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, size, size);
+        }
+
+        if (img) {
+          const pad = size * paddingPct;
+          const area = size - pad * 2;
+          const iw = img.width || area;
+          const ih = img.height || area;
+          const scale = Math.min(area / iw, area / ih);
+          const w = iw * scale;
+          const h = ih * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        } else {
+          if (!bg) {
+            ctx.fillStyle = themeColor;
+            roundRect(ctx, 0, 0, size, size, size * 0.22);
+            ctx.fill();
+          }
+          ctx.fillStyle = getContrastColor(bg || themeColor);
+          ctx.font = `800 ${Math.round(size * 0.38)}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(initials || 'PW').slice(0, 3).toUpperCase(), size / 2, size / 2 + size * 0.02);
+        }
+        return await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      }
+
+      async function drawOgImageCanvas({ bg = '#0f172a', themeColor = '#4f46e5', img = null } = {}) {
+        const W = 1200;
+        const H = 630;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, bg);
+        grad.addColorStop(1, themeColor);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath();
+        ctx.arc(W - 140, 120, 260, 0, Math.PI * 2);
+        ctx.fill();
+
+        const title = ($('#cfg-name').value || 'Meu App Web').trim();
+        const desc = ($('#cfg-desc').value || 'Aplicativo web rápido, responsivo e instalável.').trim();
+        const fg = getContrastColor(bg);
+
+        const iconSize = 160;
+        const iconX = 88;
+        const iconY = (H - iconSize) / 2;
+        ctx.save();
+        roundRect(ctx, iconX, iconY, iconSize, iconSize, 36);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fill();
+        ctx.clip();
+        if (img) {
+          const pad = 16;
+          const area = iconSize - pad * 2;
+          const iw = img.width || area;
+          const ih = img.height || area;
+          const scale = Math.min(area / iw, area / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          ctx.drawImage(img, iconX + (iconSize - dw) / 2, iconY + (iconSize - dh) / 2, dw, dh);
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 64px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(($('#cfg-initials').value || 'PW').toUpperCase(), iconX + iconSize / 2, iconY + iconSize / 2 + 4);
+        }
+        ctx.restore();
+
+        const textX = iconX + iconSize + 56;
+        const maxW = W - textX - 88;
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = '800 62px Inter, sans-serif';
+        const titleShort = title.length > 28 ? title.slice(0, 27) + '…' : title;
+        ctx.fillText(titleShort, textX, 200, maxW);
+
+        ctx.font = '500 32px Inter, sans-serif';
+        ctx.fillStyle = fg === '#ffffff' ? 'rgba(255,255,255,0.82)' : 'rgba(15,23,42,0.82)';
+        const descShort = desc.length > 74 ? desc.slice(0, 73) + '…' : desc;
+        ctx.fillText(descShort, textX, 290, maxW);
+
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillStyle = fg === '#ffffff' ? 'rgba(255,255,255,0.68)' : 'rgba(15,23,42,0.68)';
+        ctx.fillText('PWA • OFFLINE READY', textX, 380, maxW);
+
+        return await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      }
+
+      async function regenerateIcons() {
+        Object.values(state.generatedIconUrls).forEach((u) => URL.revokeObjectURL(u));
+
+        const srcVal = $('#cfg-icon-source').value;
+        const initials = ($('#cfg-initials').value || 'PW').trim();
+        const themeColor = $('#cfg-theme-color').value || '#4f46e5';
+        const bgColor = $('#cfg-bg-color').value || '#0f172a';
+        const solidBg = bgColor;
+        const padMask = Number($('#cfg-mask-pad').value) / 100;
+        const padIos = Number($('#cfg-ios-pad').value) / 100;
+
+        let sourceImg = null;
+        try {
+          if (srcVal === 'custom' && state.customIconFile) {
+            sourceImg = await loadImageFromBlob(state.customIconFile, state.customIconFile.name);
+          } else if (srcVal.startsWith('file:')) {
+            const rel = srcVal.slice(5);
+            const f = state.files.find((x) => x.rel === rel);
+            if (f) sourceImg = await loadImageFromBlob(f.blob, f.name);
+          }
+        } catch (err) {
+          sourceImg = null;
+        }
+
+        const b192 = await drawIconCanvas(192, { img: sourceImg, initials, themeColor });
+        const b512 = await drawIconCanvas(512, { img: sourceImg, initials, themeColor });
+        const bMask = await drawIconCanvas(512, { bg: solidBg, paddingPct: padMask, img: sourceImg, initials, themeColor });
+        const bIos = await drawIconCanvas(180, { bg: solidBg, paddingPct: padIos, img: sourceImg, initials, themeColor });
+        const bOg = await drawOgImageCanvas({ bg: bgColor, themeColor, img: sourceImg });
+
+        state.generatedIcons = {
+          'icons/icon-192.png': b192,
+          'icons/icon-512.png': b512,
+          'icons/icon-maskable-512.png': bMask,
+          'icons/apple-touch-icon.png': bIos,
+          ...($('#opt-generate-og-image').checked ? { 'icons/og-image.png': bOg } : {})
+        };
+        state.generatedIconUrls = {
+          'icons/icon-192.png': URL.createObjectURL(b192),
+          'icons/icon-512.png': URL.createObjectURL(b512),
+          'icons/icon-maskable-512.png': URL.createObjectURL(bMask),
+          'icons/apple-touch-icon.png': URL.createObjectURL(bIos),
+          'icons/og-image.png': URL.createObjectURL(bOg)
+        };
+
+        $('#preview-icon-circle').src = state.generatedIconUrls['icons/icon-maskable-512.png'];
+        $('#preview-icon-squircle').src = state.generatedIconUrls['icons/apple-touch-icon.png'];
+        $('#preview-icon-any').src = state.generatedIconUrls['icons/icon-512.png'];
+        $('#preview-og-image').src = state.generatedIconUrls['icons/og-image.png'];
+        updateOgHealthAndPreview();
+      }
+
+      // ============================================================
+      // Configuração e Prévia Social
+      // ============================================================
+      function getConfig() {
+        return {
+          name: ($('#cfg-name').value || 'Meu App Web').trim(),
+          shortName: ($('#cfg-short-name').value || 'MeuApp').trim(),
+          description: ($('#cfg-desc').value || '').trim(),
+          themeColor: ($('#cfg-theme-color').value || '#4f46e5').trim(),
+          bgColor: ($('#cfg-bg-color').value || '#0f172a').trim(),
+          display: $('#cfg-display').value,
+          orientation: $('#cfg-orientation').value,
+          startUrl: ($('#cfg-start-url').value || './').trim(),
+          scope: ($('#cfg-scope').value || './').trim(),
+          cacheName: ($('#cfg-cache-name').value || 'app-pwa-v1').trim(),
+          strategy: $('#cfg-strategy').value,
+          includeOffline: $('#opt-include-offline').checked,
+          includeInstallBtn: $('#opt-include-install-btn').checked,
+          installPos: $('#cfg-install-pos').value,
+          installLabel: ($('#cfg-install-label').value || 'Instalar app').trim(),
+          installDismissible: $('#opt-install-dismiss').checked,
+          installIosHint: $('#opt-install-ios').checked,
+          includeOg: $('#opt-include-og').checked,
+          ogUrl: ($('#cfg-og-url').value || '').trim(),
+          ogType: $('#cfg-og-type').value || 'website',
+          twitterCard: $('#cfg-twitter-card').value || 'summary_large_image',
+          twitterSite: ($('#cfg-twitter-site').value || '').trim(),
+          generateOgImage: $('#opt-generate-og-image').checked,
+          includeSeo: $('#opt-include-seo').checked,
+          includeJsonLd: $('#opt-include-jsonld').checked,
+          schemaCategory: $('#cfg-schema-category').value || 'UtilitiesApplication',
+          cleanConflicts: $('#opt-clean-conflicts').checked
+        };
+      }
+
+      function updateOgHealthAndPreview() {
+        const cfg = getConfig();
+        const ogTitle = cfg.name;
+        const ogDesc = cfg.description || `Acesse ${cfg.name} direto no navegador.`;
+        const ogImgUrl = cfg.ogUrl
+          ? cfg.ogUrl.replace(/\/+$/, '') + '/icons/og-image.png'
+          : (cfg.generateOgImage ? './icons/og-image.png' : './icons/icon-512.png');
+
+        let domain = 'seu-dominio.com';
+        if (cfg.ogUrl) {
+          try { domain = new URL(cfg.ogUrl).hostname; } catch (e) { domain = cfg.ogUrl; }
+        }
+        $('#preview-og-domain').textContent = domain.toUpperCase();
+        $('#preview-og-title').textContent = ogTitle;
+        $('#preview-og-desc').textContent = ogDesc;
+
+        const required = [
+          { key: 'og:title', ok: Boolean(cfg.includeOg && ogTitle) },
+          { key: 'og:description', ok: Boolean(cfg.includeOg && ogDesc) },
+          { key: 'og:image', ok: Boolean(cfg.includeOg && ogImgUrl) },
+          { key: 'twitter:card', ok: Boolean(cfg.includeOg && cfg.twitterCard) }
+        ];
+        const okCount = required.filter((r) => r.ok).length;
+        const score = Math.round((okCount / required.length) * 100);
+        const scoreEl = $('#og-health-score');
+        scoreEl.textContent = `${score}/100`;
+        scoreEl.className = 'px-2 py-0.5 rounded-full font-mono font-bold ' +
+          (score === 100
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300');
+
+        $('#og-health-tags').innerHTML = required.map((r) =>
+          `<span class="px-2 py-0.5 rounded border ${r.ok ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'}">${r.ok ? '✓' : '×'} ${r.key}</span>`
+        ).join('');
+      }
+
+      function updateValidationChecklist() {
+        const cfg = getConfig();
+        const items = [
+          { ok: Boolean(cfg.name), text: 'Nome do aplicativo preenchido' },
+          { ok: /^#[0-9a-f]{3,8}$/i.test(cfg.themeColor), text: 'Cor do tema válida' },
+          { ok: state.files.some((f) => f.isHtml), text: 'Pelo menos 1 arquivo HTML encontrado' },
+          { ok: cfg.startUrl.startsWith('./') && cfg.scope.startsWith('./'), text: 'Caminhos relativos (./) prontos para subpasta' },
+          { ok: Boolean(cfg.includeOg && cfg.description), text: 'Open Graph & X Cards completos' },
+          { ok: cfg.cleanConflicts || state.conflicts.length === 0, text: 'Sem tags duplicadas no HTML' }
+        ];
+        $('#validation-checklist').innerHTML = items.map((it) => `
+          <li class="flex items-center gap-2 ${it.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+            <span class="font-bold">${it.ok ? '✓' : '!'}</span>
+            <span>${escapeHtml(it.text)}</span>
+          </li>
+        `).join('');
+      }
+
+      // ============================================================
+      // Cache List (Etapa 3)
+      // ============================================================
+      function renderCacheList() {
+        const q = ($('#cache-search').value || '').toLowerCase().trim();
+        const filtered = state.files.filter((f) => !q || f.rel.toLowerCase().includes(q));
+        const listEl = $('#cache-file-list');
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Nenhum arquivo corresponde ao filtro.</div>';
+          updateCacheStats();
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((f) => {
+          const heavy = f.size > AUTO_CACHE_MAX_BYTES;
+          return `
+            <label class="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer text-xs">
+              <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox" data-rel="${escapeHtml(f.rel)}" ${f.includeCache ? 'checked' : ''} class="cache-cb rounded text-indigo-600 focus:ring-indigo-500">
+                <span class="font-mono truncate">${escapeHtml(f.path)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${heavy ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">pesado</span>' : ''}
+                <span class="font-mono text-[11px] text-slate-500">${formatBytes(f.size)}</span>
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        $$('.cache-cb', listEl).forEach((cb) => {
+          cb.addEventListener('change', (e) => {
+            const f = state.files.find((x) => x.rel === e.target.dataset.rel);
+            if (f) f.includeCache = e.target.checked;
+            updateCacheStats();
+          });
+        });
+
+        updateCacheStats();
+      }
+
+      function updateCacheStats() {
+        const selected = state.files.filter((f) => f.includeCache);
+        const total = selected.reduce((sum, f) => sum + f.size, 0);
+        $('#cache-stats').textContent = `${selected.length} arquivos • ${formatBytes(total)}`;
+      }
+
+      // ============================================================
+      // Geradores: manifest.json, sw.js, offline.html, install & HTML
+      // ============================================================
+      function buildManifest(cfg) {
+        const manifest = {
+          name: cfg.name,
+          short_name: cfg.shortName,
+          description: cfg.description || `Acesse ${cfg.name} como aplicativo.`,
+          start_url: cfg.startUrl,
+          scope: cfg.scope,
+          display: cfg.display,
+          orientation: cfg.orientation,
+          background_color: cfg.bgColor,
+          theme_color: cfg.themeColor,
+          icons: [
+            { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: './icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+        return JSON.stringify(manifest, null, 2);
+      }
+
+      function buildServiceWorker(cfg) {
+        const selectedAssets = state.files.filter((f) => f.includeCache).map((f) => f.path);
+        const core = [
+          './',
+          './manifest.json',
+          './icons/icon-192.png',
+          './icons/icon-512.png',
+          './icons/apple-touch-icon.png',
+          ...(cfg.includeOffline ? ['./offline.html'] : [])
+        ];
+        const assets = Array.from(new Set([...core, ...selectedAssets]));
+
+        let fetchLogic = '';
+        if (cfg.strategy === 'network-first') {
+          fetchLogic = `
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true })
+        .then((cached) => cached || ${cfg.includeOffline ? "caches.match('./offline.html')" : 'Response.error()'}))
+  );`;
+        } else if (cfg.strategy === 'stale-while-revalidate') {
+          fetchLogic = `
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      const networkFetch = fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+        }
+        return res;
+      }).catch(() => cached || ${cfg.includeOffline ? "caches.match('./offline.html')" : 'Response.error()'});
+      return cached || networkFetch;
+    })
+  );`;
+        } else {
+          fetchLogic = `
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).catch(() =>
+        event.request.mode === 'navigate'
+          ? ${cfg.includeOffline ? "caches.match('./offline.html')" : 'Response.error()'}
+          : Response.error()
+      );
+    })
+  );`;
+        }
+
+        return `const CACHE_NAME = '${cfg.cacheName.replace(/'/g, "\\'")}';
+const ASSETS = ${JSON.stringify(assets, null, 2)};
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(ASSETS.map((url) => cache.add(url)))
+    )
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
+  ${fetchLogic.trim()}
+});
+`;
+      }
+
+      function buildOfflineHtml(cfg) {
+        const fg = getContrastColor(cfg.bgColor);
+        return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="${escapeHtml(cfg.themeColor)}">
+  <title>Sem conexão — ${escapeHtml(cfg.name)}</title>
+  <style>
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:system-ui,sans-serif; background:${escapeHtml(cfg.bgColor)}; color:${fg}; padding:24px; text-align:center; }
+    .card { max-width:420px; width:100%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:20px; padding:32px; }
+    h1 { font-size:22px; margin:0 0 10px; }
+    p { font-size:14px; opacity:0.8; line-height:1.5; margin:0 0 22px; }
+    button { background:${escapeHtml(cfg.themeColor)}; color:${getContrastColor(cfg.themeColor)}; border:none; padding:12px 22px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; }
+  ${TAG_STYLE_CLOSE}
+${TAG_HEAD_CLOSE}
+<body>
+  <div class="card">
+    <h1>Você está offline</h1>
+    <p>Não foi possível carregar este recurso de <strong>${escapeHtml(cfg.name)}</strong> agora. Verifique sua conexão e tente novamente.</p>
+    <button onclick="location.reload()">Tentar novamente</button>
+  </div>
+${TAG_BODY_CLOSE}
+${TAG_HTML_CLOSE}`;
+      }
+
+      function buildInstallSnippet(cfg, safeThemeCss) {
+        if (!cfg.includeInstallBtn) return '';
+        const safeFg = getContrastColor(safeThemeCss);
+        const safeLabel = JSON.stringify(cfg.installLabel || 'Instalar app');
+        const safePos = JSON.stringify(cfg.installPos || 'auto');
+
+        return `
+    (function() {
+      var deferredPrompt = null;
+      var dismissed = sessionStorage.getItem('pwa_install_dismissed') === '1';
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+      var posMode = ${safePos};
+      var wrap = null;
+
+      window.instalarPWA = function() {
+        if (!deferredPrompt) return Promise.resolve(false);
+        deferredPrompt.prompt();
+        return deferredPrompt.userChoice.then(function(choice) {
+          deferredPrompt = null;
+          removeUI();
+          return choice.outcome === 'accepted';
+        });
+      };
+
+      function removeUI() {
+        if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        wrap = null;
+      }
+
+      function isInteractiveEl(el) {
+        if (!el || el === document.body || el === document.documentElement) return false;
+        if (wrap && wrap.contains(el)) return false;
+        var tag = (el.tagName || '').toLowerCase();
+        if (/^(button|a|input|select|textarea|header|footer|nav|iframe)$/.test(tag)) return true;
+        var cs = getComputedStyle(el);
+        return cs.position === 'fixed' || cs.position === 'sticky' || cs.cursor === 'pointer';
+      }
+
+      function applySmartPosition(el) {
+        if (posMode === 'top-banner') {
+          el.style.cssText += ';top:0;left:0;right:0;border-radius:0;justify-content:center;';
+          return;
+        }
+        var fixedMap = {
+          'bottom-right': { bottom: '16px', right: '16px' },
+          'bottom-left': { bottom: '16px', left: '16px' },
+          'top-right': { top: '16px', right: '16px' },
+          'top-left': { top: '16px', left: '16px' }
+        };
+        if (fixedMap[posMode]) {
+          el.style.top = ''; el.style.bottom = ''; el.style.left = ''; el.style.right = '';
+          Object.assign(el.style, fixedMap[posMode]);
+          return;
+        }
+        var bw = Math.max(el.offsetWidth || 160, 140);
+        var bh = Math.max(el.offsetHeight || 44, 42);
+        var vw = window.innerWidth, vh = window.innerHeight, pad = 16;
+        var cands = [
+          { bottom: pad, right: pad },
+          { bottom: pad, left: pad },
+          { top: pad, right: pad },
+          { top: pad, left: pad },
+          { bottom: 80, right: pad },
+          { bottom: 80, left: pad },
+          { top: 80, right: pad },
+          { top: 80, left: pad },
+          { bottom: pad, left: Math.max(pad, Math.round((vw - bw) / 2)) },
+          { top: pad, left: Math.max(pad, Math.round((vw - bw) / 2)) }
+        ];
+        var best = cands[0], bestScore = Infinity;
+        for (var i = 0; i < cands.length; i++) {
+          var c = cands[i];
+          var x0 = (c.left !== undefined ? c.left : vw - c.right - bw) - 8;
+          var y0 = (c.top !== undefined ? c.top : vh - c.bottom - bh) - 8;
+          var x1 = x0 + bw + 16, y1 = y0 + bh + 16, score = 0;
+          for (var gx = 0; gx < 5; gx++) {
+            for (var gy = 0; gy < 3; gy++) {
+              var px = Math.min(vw - 2, Math.max(2, x0 + ((x1 - x0) * gx) / 4));
+              var py = Math.min(vh - 2, Math.max(2, y0 + ((y1 - y0) * gy) / 2));
+              var stack = document.elementsFromPoint(px, py);
+              for (var k = 0; k < stack.length; k++) {
+                if (isInteractiveEl(stack[k])) { score++; break; }
+              }
+            }
+          }
+          if (score < bestScore) { bestScore = score; best = c; }
+          if (score === 0) break;
+        }
+        el.style.top = ''; el.style.bottom = ''; el.style.left = ''; el.style.right = '';
+        if (best.top !== undefined) el.style.top = best.top + 'px';
+        if (best.bottom !== undefined) el.style.bottom = best.bottom + 'px';
+        if (best.left !== undefined) el.style.left = best.left + 'px';
+        if (best.right !== undefined) el.style.right = best.right + 'px';
+      }
+
+      function showUI(iosMode) {
+        if (isStandalone || dismissed || posMode === 'custom') return;
+        removeUI();
+        wrap = document.createElement('div');
+        wrap.id = 'pwa-install-widget';
+        wrap.style.cssText = 'position:fixed;z-index:99999;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:${safeThemeCss};color:${safeFg};box-shadow:0 8px 24px rgba(0,0,0,.28);font:600 13px/1.2 system-ui,sans-serif;';
+        if (iosMode) {
+          var txt = document.createElement('span');
+          txt.textContent = 'No iPhone/iPad: toque em Compartilhar → Adicionar à Tela de Início';
+          wrap.appendChild(txt);
+        } else {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = ${safeLabel};
+          btn.style.cssText = 'background:transparent;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;';
+          btn.addEventListener('click', window.instalarPWA);
+          wrap.appendChild(btn);
+        }
+        ${cfg.installDismissible ? `
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Fechar');
+        close.textContent = '×';
+        close.style.cssText = 'background:rgba(0,0,0,.18);border:none;color:inherit;width:22px;height:22px;border-radius:999px;cursor:pointer;font-size:15px;line-height:1;';
+        close.addEventListener('click', function() {
+          dismissed = true;
+          sessionStorage.setItem('pwa_install_dismissed', '1');
+          removeUI();
+        });
+        wrap.appendChild(close);` : ''}
+        document.body.appendChild(wrap);
+        applySmartPosition(wrap);
+        setTimeout(function() { if (wrap) applySmartPosition(wrap); }, 400);
+        window.addEventListener('resize', function() { if (wrap) applySmartPosition(wrap); });
+      }
+
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        window.dispatchEvent(new CustomEvent('pwa:installable'));
+        showUI(false);
+      });
+      window.addEventListener('appinstalled', function() { deferredPrompt = null; removeUI(); });
+      ${cfg.installIosHint ? `if (isIOS && !isStandalone && !dismissed) { window.addEventListener('load', function() { setTimeout(function() { showUI(true); }, 1200); }); }` : ''}
+    })();`;
+      }
+
+      function injectIntoHtml(htmlOriginal, cfg) {
+        let html = htmlOriginal;
+
+        if (cfg.cleanConflicts) {
+          const cleanPatterns = [
+            /<link\b[^>]*rel\s*=\s*["']?manifest["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?theme-color["']?[^>]*>\s*/gi,
+            /<link\b[^>]*rel\s*=\s*["']?apple-touch-icon(?:-precomposed)?["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?apple-mobile-web-app-capable["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?mobile-web-app-capable["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?apple-mobile-web-app-title["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?description["']?[^>]*>\s*/gi,
+            /<link\b[^>]*rel\s*=\s*["']?canonical["']?[^>]*>\s*/gi,
+            new RegExp('<script\\b[^>]*type\\s*=\\s*["\']?application/ld\\+json["\']?[^>]*>[\\s\\S]*?' + TAG_SCRIPT_CLOSE + '\\s*', 'gi'),
+            /<meta\b[^>]*property\s*=\s*["']?og:[a-z:_-]+["']?[^>]*>\s*/gi,
+            /<meta\b[^>]*name\s*=\s*["']?twitter:[a-z:_-]+["']?[^>]*>\s*/gi,
+            createSwRegisterRegex(true)
+          ];
+          const headSaved = [];
+          const swSaved = [];
+          html = html.replace(new RegExp(escapeAttrRx(HEAD_START) + '[\\s\\S]*?' + escapeAttrRx(HEAD_END), 'g'), (m) => { headSaved.push(m); return `__PWA_H_${headSaved.length - 1}__`; });
+          html = html.replace(new RegExp(escapeAttrRx(SW_START) + '[\\s\\S]*?' + escapeAttrRx(SW_END), 'g'), (m) => { swSaved.push(m); return `__PWA_S_${swSaved.length - 1}__`; });
+          for (const rx of cleanPatterns) html = html.replace(rx, '');
+          headSaved.forEach((m, i) => { html = html.replace(`__PWA_H_${i}__`, m); });
+          swSaved.forEach((m, i) => { html = html.replace(`__PWA_S_${i}__`, m); });
+        }
+
+        const safeThemeCss = /^#[0-9a-f]{3,8}$/i.test(cfg.themeColor) ? cfg.themeColor : '#0f172a';
+        const baseOgUrl = cfg.ogUrl ? cfg.ogUrl.replace(/\/+$/, '') : '';
+        const ogDesc = cfg.description || `Acesse ${cfg.name} direto no navegador.`;
+        let extraHead = '';
+
+        if (cfg.includeSeo) {
+          const seoLines = [
+            `  <meta name="description" content="${escapeHtml(ogDesc)}">`,
+            ...(baseOgUrl ? [`  <link rel="canonical" href="${escapeHtml(baseOgUrl)}">`] : [])
+          ];
+          extraHead += '\n' + seoLines.join('\n');
+        }
+        if (cfg.includeOg) {
+          const ogImgFile = cfg.generateOgImage ? 'icons/og-image.png' : 'icons/icon-512.png';
+          const ogImgHref = baseOgUrl ? `${baseOgUrl}/${ogImgFile}` : `./${ogImgFile}`;
+          const lines = [
+            `  <meta property="og:type" content="${escapeHtml(cfg.ogType)}">`,
+            `  <meta property="og:title" content="${escapeHtml(cfg.name)}">`,
+            `  <meta property="og:description" content="${escapeHtml(ogDesc)}">`,
+            `  <meta property="og:image" content="${escapeHtml(ogImgHref)}">`,
+            ...(cfg.generateOgImage ? ['  <meta property="og:image:width" content="1200">', '  <meta property="og:image:height" content="630">'] : []),
+            ...(baseOgUrl ? [`  <meta property="og:url" content="${escapeHtml(baseOgUrl)}">`] : []),
+            `  <meta name="twitter:card" content="${escapeHtml(cfg.twitterCard)}">`,
+            `  <meta name="twitter:title" content="${escapeHtml(cfg.name)}">`,
+            `  <meta name="twitter:description" content="${escapeHtml(ogDesc)}">`,
+            `  <meta name="twitter:image" content="${escapeHtml(ogImgHref)}">`,
+            ...(cfg.twitterSite ? [`  <meta name="twitter:site" content="${escapeHtml(cfg.twitterSite)}">`] : [])
+          ];
+          extraHead += '\n' + lines.join('\n');
+        }
+        if (cfg.includeJsonLd) {
+          const jsonLd = {
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: cfg.name,
+            description: ogDesc,
+            applicationCategory: cfg.schemaCategory,
+            operatingSystem: 'All',
+            ...(baseOgUrl ? { url: baseOgUrl } : {})
+          };
+          const jsonLdStr = JSON.stringify(jsonLd, null, 2).replace(/<\//g, '<\\/');
+          extraHead += `\n  <script type="application/ld+json">\n${jsonLdStr}\n  ${TAG_SCRIPT_CLOSE}`;
+        }
+
+        const headBlock = `${HEAD_START}
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="${escapeHtml(cfg.themeColor)}">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="${escapeHtml(cfg.shortName)}">${extraHead}
+  ${HEAD_END}`;
+
+        const installSnippet = buildInstallSnippet(cfg, safeThemeCss);
+        const swBlock = `${SW_START}
+  ${TAG_SCRIPT_OPEN}
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch((err) => console.warn('Falha ao registrar Service Worker:', err));
+      });
+    }${installSnippet}
+  ${TAG_SCRIPT_CLOSE}
+  ${SW_END}`;
+
+        const rxHead = new RegExp(escapeAttrRx(HEAD_START) + '[\\s\\S]*?' + escapeAttrRx(HEAD_END));
+        if (rxHead.test(html)) html = html.replace(rxHead, headBlock);
+        else if (new RegExp(TAG_HEAD_CLOSE, 'i').test(html)) html = html.replace(new RegExp(TAG_HEAD_CLOSE, 'i'), `  ${headBlock}\n${TAG_HEAD_CLOSE}`);
+        else html = headBlock + '\n' + html;
+
+        const rxSw = new RegExp(escapeAttrRx(SW_START) + '[\\s\\S]*?' + escapeAttrRx(SW_END));
+        if (rxSw.test(html)) html = html.replace(rxSw, swBlock);
+        else if (new RegExp(TAG_BODY_CLOSE, 'i').test(html)) html = html.replace(new RegExp(TAG_BODY_CLOSE, 'i'), `  ${swBlock}\n${TAG_BODY_CLOSE}`);
+        else html = html + '\n' + swBlock;
+
+        return html;
+      }
+
+      // ============================================================
+      // Etapa 4: Revisão e Exportação
+      // ============================================================
+      function buildOutputs() {
+        const cfg = getConfig();
+        state.outputFiles = {};
+        state.outputFiles['manifest.json'] = buildManifest(cfg);
+        state.outputFiles['sw.js'] = buildServiceWorker(cfg);
+        if (cfg.includeOffline) state.outputFiles['offline.html'] = buildOfflineHtml(cfg);
+
+        for (const f of state.files) {
+          if (f.isHtml) {
+            state.outputFiles[f.rel] = injectIntoHtml(state.htmlContents[f.rel] || '', cfg);
+          }
+        }
+
+        const keys = Object.keys(state.outputFiles);
+        if (!state.outputFiles[state.activePreviewKey]) state.activePreviewKey = keys[0];
+
+        $('#preview-tabs').innerHTML = keys.map((k) => `
+          <button data-key="${escapeHtml(k)}" type="button" class="preview-tab px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition ${k === state.activePreviewKey ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'}">
+            ${escapeHtml(k)}
+          </button>
+        `).join('');
+
+        $$('.preview-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activePreviewKey = btn.dataset.key;
+            $('#code-preview').textContent = state.outputFiles[state.activePreviewKey] || '';
+            $$('.preview-tab').forEach((b) => {
+              const active = b.dataset.key === state.activePreviewKey;
+              b.className = 'preview-tab px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition ' + (active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800');
+            });
+          });
+        });
+
+        $('#code-preview').textContent = state.outputFiles[state.activePreviewKey] || '';
+
+        const allSummary = [...keys, ...Object.keys(state.generatedIcons)];
+        $('#generated-summary-list').innerHTML = allSummary.map((k) => `<li>• ${escapeHtml(k)}</li>`).join('');
+        $('#btn-write-disk').classList.toggle('hidden', !state.dirHandle);
+      }
+
+      async function exportZip(patchOnly) {
+        if (typeof JSZip === 'undefined') {
+          showToast('JSZip não carregado. Verifique sua conexão.', true);
+          return;
+        }
+        const zip = new JSZip();
+        if (!patchOnly) {
+          for (const f of state.files) zip.file(f.rel, f.blob);
+        }
+        for (const [path, content] of Object.entries(state.outputFiles)) {
+          zip.file(path, content);
+        }
+        for (const [path, blob] of Object.entries(state.generatedIcons)) {
+          zip.file(path, blob);
+        }
+        const blob = await zip.generateAsync({ type: 'blob' });
+        downloadBlob(blob, patchOnly ? 'pwa-patch.zip' : 'projeto-com-pwa.zip');
+        showToast(patchOnly ? 'Patch PWA exportado!' : 'Projeto completo exportado!');
+      }
+
+      async function writeDirectToDisk() {
+        if (!state.dirHandle) return;
+        try {
+          async function writeFileAt(relPath, content) {
+            const parts = relPath.split('/');
+            let dir = state.dirHandle;
+            for (let i = 0; i < parts.length - 1; i++) {
+              dir = await dir.getDirectoryHandle(parts[i], { create: true });
+            }
+            const fh = await dir.getFileHandle(parts[parts.length - 1], { create: true });
+            const w = await fh.createWritable();
+            await w.write(content);
+            await w.close();
+          }
+
+          for (const [path, content] of Object.entries(state.outputFiles)) await writeFileAt(path, content);
+          for (const [path, blob] of Object.entries(state.generatedIcons)) await writeFileAt(path, blob);
+          showToast('Arquivos gravados diretamente na pasta do projeto!');
+        } catch (err) {
+          console.error(err);
+          showToast('Não foi possível gravar na pasta. Use o download em .zip.', true);
+        }
+      }
+
+      // ============================================================
+      // Projeto de exemplo (Demo)
+      // ============================================================
+      async function loadDemoProject() {
+        const demoHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo App Web</title>
+  <meta name="theme-color" content="#0ea5e9">
+  <link rel="stylesheet" href="./css/style.css">
+${TAG_HEAD_CLOSE}
+<body>
+  <main class="container">
+    <h1>Olá, Demo App!</h1>
+    <button id="btn-acao">Ação Principal</button>
+  </main>
+  <script src="./js/app.js">${TAG_SCRIPT_CLOSE}
+${TAG_BODY_CLOSE}
+${TAG_HTML_CLOSE}`;
+        const demoCss = `body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; }`;
+        const demoJs = `console.log('Demo App iniciado');`;
+        const demoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#4f46e5"/><path d="M72 20L36 70h26l-4 38 38-52H70z" fill="#fff"/>${TAG_SVG_CLOSE}`;
+
+        await ingestEntries([
+          { rawPath: 'demo/index.html', blob: new Blob([demoHtml], { type: 'text/html' }) },
+          { rawPath: 'demo/css/style.css', blob: new Blob([demoCss], { type: 'text/css' }) },
+          { rawPath: 'demo/js/app.js', blob: new Blob([demoJs], { type: 'application/javascript' }) },
+          { rawPath: 'demo/assets/logo.svg', blob: new Blob([demoSvg], { type: 'image/svg+xml' }) }
+        ]);
+      }
+
+      // ============================================================
+      // Inicialização de eventos
+      // ============================================================
+      function init() {
+        loadSeoPrefs();
+        if ('showDirectoryPicker' in window) $('#btn-pick-fs').classList.remove('hidden');
+
+        $('#btn-theme').addEventListener('click', () => {
+          document.documentElement.classList.toggle('dark');
+        });
+
+        $('#btn-reset-app').addEventListener('click', () => {
+          state.files = [];
+          state.dirHandle = null;
+          state.htmlContents = {};
+          state.conflicts = [];
+          goToStep(1);
+        });
+
+        $$('.step-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const s = Number(btn.dataset.step);
+            if (s === 4) buildOutputs();
+            goToStep(s);
+          });
+        });
+
+        $$('[data-goto]').forEach((btn) => {
+          btn.addEventListener('click', () => goToStep(Number(btn.dataset.goto)));
+        });
+
+        $('#btn-pick-folder').addEventListener('click', () => $('#input-folder').click());
+        $('#btn-pick-zip').addEventListener('click', () => $('#input-zip').click());
+        $('#btn-load-demo').addEventListener('click', loadDemoProject);
+
+        $('#input-folder').addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          await ingestEntries(files.map((f) => ({ rawPath: f.webkitRelativePath || f.name, blob: f })));
+          e.target.value = '';
+        });
+
+        $('#input-zip').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const zip = await JSZip.loadAsync(file);
+            const entries = [];
+            const tasks = [];
+            zip.forEach((rel, obj) => {
+              if (!obj.dir) {
+                tasks.push(obj.async('blob').then((blob) => entries.push({ rawPath: rel, blob })));
+              }
+            });
+            await Promise.all(tasks);
+            await ingestEntries(entries);
+          } catch (err) {
+            showToast('Arquivo .zip inválido ou corrompido.', true);
+          }
+          e.target.value = '';
+        });
+
+        $('#btn-pick-fs').addEventListener('click', async () => {
+          try {
+            const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            const entries = [];
+            async function walk(dir, prefix) {
+              for await (const [name, entry] of dir.entries()) {
+                const full = prefix ? `${prefix}/${name}` : name;
+                if (IGNORE_PATTERNS.some((rx) => rx.test(full))) continue;
+                if (entry.kind === 'file') {
+                  entries.push({ rawPath: full, blob: await entry.getFile() });
+                } else if (entry.kind === 'directory') {
+                  await walk(entry, full);
+                }
+              }
+            }
+            await walk(handle, '');
+            await ingestEntries(entries, handle);
+          } catch (err) {
+            if (err.name !== 'AbortError') showToast('Não foi possível abrir a pasta.', true);
+          }
+        });
+
+        // Drag & drop de .zip
+        const dz = $('#dropzone');
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drop-active'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
+        dz.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          dz.classList.remove('drop-active');
+          const file = e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file && /\.zip$/i.test(file.name)) {
+            const zip = await JSZip.loadAsync(file);
+            const entries = [];
+            const tasks = [];
+            zip.forEach((rel, obj) => {
+              if (!obj.dir) tasks.push(obj.async('blob').then((blob) => entries.push({ rawPath: rel, blob })));
+            });
+            await Promise.all(tasks);
+            await ingestEntries(entries);
+          } else {
+            showToast('Solte um arquivo .zip ou use os botões acima.', true);
+          }
+        });
+
+        // Sincronizar color pickers
+        $('#cfg-theme-picker').addEventListener('input', (e) => { $('#cfg-theme-color').value = e.target.value; regenerateIcons(); });
+        $('#cfg-theme-color').addEventListener('input', (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) $('#cfg-theme-picker').value = e.target.value; regenerateIcons(); });
+        $('#cfg-bg-picker').addEventListener('input', (e) => { $('#cfg-bg-color').value = e.target.value; regenerateIcons(); });
+        $('#cfg-bg-color').addEventListener('input', (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) $('#cfg-bg-picker').value = e.target.value; regenerateIcons(); });
+
+        // Ícones
+        $('#cfg-icon-source').addEventListener('change', regenerateIcons);
+        $('#cfg-initials').addEventListener('input', regenerateIcons);
+        $('#cfg-mask-pad').addEventListener('input', (e) => { $('#lbl-mask-pad').textContent = e.target.value + '%'; regenerateIcons(); });
+        $('#cfg-ios-pad').addEventListener('input', (e) => { $('#lbl-ios-pad').textContent = e.target.value + '%'; regenerateIcons(); });
+        $('#btn-upload-icon').addEventListener('click', () => $('#input-custom-icon').click());
+        $('#input-custom-icon').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          state.customIconFile = f;
+          const sel = $('#cfg-icon-source');
+          let opt = sel.querySelector('option[value="custom"]');
+          if (!opt) {
+            opt = document.createElement('option');
+            opt.value = 'custom';
+            sel.appendChild(opt);
+          }
+          opt.textContent = '★ Enviado: ' + f.name;
+          sel.value = 'custom';
+          regenerateIcons();
+        });
+
+        // Botão de instalar
+        $('#opt-include-install-btn').addEventListener('change', (e) => {
+          $('#install-btn-options').classList.toggle('hidden', !e.target.checked);
+        });
+        $('#cfg-install-pos').addEventListener('change', (e) => {
+          $('#install-custom-tip').classList.toggle('hidden', e.target.value !== 'custom');
+        });
+
+        // Campos SEO / OG / Validação
+        ['#cfg-name', '#cfg-desc', '#cfg-start-url', '#cfg-scope', '#opt-clean-conflicts', '#cfg-og-url', '#cfg-og-type', '#cfg-twitter-card', '#cfg-twitter-site', '#opt-include-og', '#opt-include-seo', '#opt-include-jsonld', '#cfg-schema-category'].forEach((sel) => {
+          $(sel).addEventListener('input', () => { updateValidationChecklist(); updateOgHealthAndPreview(); saveSeoPrefs(); });
+          $(sel).addEventListener('change', () => { updateValidationChecklist(); updateOgHealthAndPreview(); saveSeoPrefs(); });
+        });
+        $('#opt-include-og').addEventListener('change', (e) => {
+          $('#og-options-wrap').classList.toggle('hidden', !e.target.checked);
+          updateOgHealthAndPreview();
+        });
+        $('#opt-generate-og-image').addEventListener('change', regenerateIcons);
+
+        // Cache
+        $('#cache-search').addEventListener('input', renderCacheList);
+        $('#btn-cache-all').addEventListener('click', () => { state.files.forEach((f) => { f.includeCache = true; }); renderCacheList(); });
+        $('#btn-cache-none').addEventListener('click', () => { state.files.forEach((f) => { f.includeCache = false; }); renderCacheList(); });
+
+        // Revisar & Exportar
+        $('#btn-build-review').addEventListener('click', () => { buildOutputs(); goToStep(4); });
+        $('#btn-export-patch').addEventListener('click', () => exportZip(true));
+        $('#btn-export-full').addEventListener('click', () => exportZip(false));
+        $('#btn-write-disk').addEventListener('click', writeDirectToDisk);
+        $('#btn-copy-code').addEventListener('click', () => copyToClipboard(state.outputFiles[state.activePreviewKey] || ''));
+
+        goToStep(1);
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
