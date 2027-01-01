@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Programação de TV ao vivo — guia de todos os canais da NetCodeBR TV.">
+  <title>Programação — NetCodeBR TV</title>
+
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+
+  <style>
+    /* Logo no cabeçalho; se a imagem falhar, volta o texto */
+    .brand { position: relative; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-logo { display: block; width: 36px; height: 36px; border-radius: 9px; }
+    .brand-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .brand.sem-logo .brand-logo { display: none; }
+    .brand.sem-logo .brand-texto { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: flex; align-items: baseline; gap: 8px; }
+
+    .previa-grade {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .previa-video {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #000;
+      border-radius: 10px;
+    }
+
+    .previa-msg {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 16px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+
+    .previa-info small {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      color: var(--accent);
+    }
+
+    .previa-info h2 { margin: 6px 0; font-size: 20px; font-weight: 650; }
+    .previa-info p { margin: 0; color: var(--muted); }
+
+    .previa-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .previa-acoes a { text-decoration: none; }
+
+    @media (max-width: 760px) {
+      .previa-grade { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="nf-app">
+
+  <header class="nf-header">
+
+    <div class="nf-header-left">
+      <a href="./" class="brand">
+        <img
+          class="brand-logo"
+          src="./icons/icon-192.png"
+          alt="NetCodeBR TV"
+          width="36"
+          height="36"
+          onerror="this.parentElement.classList.add('sem-logo')"
+        >
+        <span class="brand-texto">
+          <span class="brand-wordmark">NETCODEBR</span>
+          <span class="brand-sub">TV</span>
+        </span>
+      </a>
+
+      <nav class="main-navigation" aria-label="Navegação principal">
+        <a class="nav-link" href="./">Canais</a>
+        <a class="nav-link active" href="./guia.html" aria-current="page">Programação</a>
+      </nav>
+    </div>
+
+    <div class="nf-header-right">
+      <label class="search-box" aria-label="Buscar canal ou programa">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="guia-busca" type="search" placeholder="Buscar programa ou canal..." autocomplete="off">
+      </label>
+    </div>
+
+  </header>
+
+  <main class="guia-page">
+
+    <div class="guia-toolbar">
+      <div class="day-tabs" id="guia-dias"></div>
+
+      <div class="guia-actions">
+        <button id="guia-agora-btn" class="secondary-button" type="button" aria-pressed="false">
+          No ar agora
+        </button>
+
+        <span id="guia-status" role="status">Carregando...</span>
+
+        <label id="guia-abrir" class="secondary-button" hidden>
+          Carregar arquivo do guia
+          <input id="guia-file" type="file" accept=".gz,.xml" hidden>
+        </label>
+      </div>
+    </div>
+
+    <div class="guia-wrap" id="guia-wrap">
+      <div class="guia-grid" id="guia-grid"></div>
+    </div>
+
+    <section class="guia-detalhe" id="guia-detalhe" hidden></section>
+
+  </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+<script src="./links.js"></script>
+<script src="./guia.js"></script>
+
+</body>
+</html>
