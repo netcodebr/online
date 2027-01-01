@@ -1,4 +1,4 @@
-const CACHE_NAME = "netcodebr-tv-v13";
+const CACHE_NAME = "netcodebr-tv-v1";
 
 const ARQUIVOS = [
   "./",
