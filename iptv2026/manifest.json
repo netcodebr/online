@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "Canais de TV — By Nel",
-  "short_name": "Canais By Nel",
-  "description": "Canais de TV e reprodução de playlists M3U/M3U8.",
+  "name": "NetCodeBR TV",
+  "short_name": "NetCodeBR TV",
+  "description": "Canais de TV ao vivo e reprodução de playlists M3U/M3U8, da NetCodeBR.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#141414",
-  "theme_color": "#141414",
+  "background_color": "#111318",
+  "theme_color": "#111318",
   "icons": [
     {
       "src": "icons/icon-192.png",

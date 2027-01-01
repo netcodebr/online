@@ -1,5 +1,5 @@
 /*
-  CANAIS DE TV — BY NEL
+  NETCODEBR TV — CANAIS
 
   false = utiliza o endereço completo cadastrado.
   true  = utiliza BASE_URL + último trecho do caminho.
@@ -7,7 +7,7 @@
 
 const USAR_BASE_URL = true;
 
-const BASE_URL = "https://rdcanais.cc/";
+const BASE_URL = "https://rdcanais.pro/";
 
 /* Opcional: URLs de logos externas por slug caso queira sobrescrever o logo vetorial embutido */
 window.LOGOS_EXTERNAS = {
@@ -18,125 +18,125 @@ window.LOGOS_EXTERNAS = {
 /* COLE SEUS LINKS ABAIXO */
 
 const linksTexto = `
-https://reidoscanais.im/canal/adultswim
-https://reidoscanais.im/canal/ae
-https://reidoscanais.im/canal/agromais
-https://reidoscanais.im/canal/amc
-https://reidoscanais.im/canal/animalplanet
-https://reidoscanais.im/canal/arte1
-https://reidoscanais.im/canal/axn
-https://reidoscanais.im/canal/band
-https://reidoscanais.im/canal/bandnews
-https://reidoscanais.im/canal/bandsports
-https://reidoscanais.im/canal/bis
-https://reidoscanais.im/canal/canal-brasil
-https://reidoscanais.im/canal/canaloff
-https://reidoscanais.im/canal/cartoonnetwork
-https://reidoscanais.im/canal/cartoonito
-https://reidoscanais.im/canal/cazetv
-https://reidoscanais.im/canal/cazetv2
-https://reidoscanais.im/canal/cazetv3
-https://reidoscanais.im/canal/cinemax
-https://reidoscanais.im/canal/cnnbrasil
-https://reidoscanais.im/canal/combate
-https://reidoscanais.im/canal/curta
-https://reidoscanais.im/canal/discoverychannel
-https://reidoscanais.im/canal/discoveryheh
-https://reidoscanais.im/canal/discoveryid
-https://reidoscanais.im/canal/discoverykids
-https://reidoscanais.im/canal/discoveryscience
-https://reidoscanais.im/canal/discoverytheater
-https://reidoscanais.im/canal/discoveryturbo
-https://reidoscanais.im/canal/discoveryworld
-https://reidoscanais.im/canal/dreamworks
-https://reidoscanais.im/canal/dumdum
-https://reidoscanais.im/canal/e
-https://reidoscanais.im/canal/espn
-https://reidoscanais.im/canal/espn2
-https://reidoscanais.im/canal/espn3
-https://reidoscanais.im/canal/espn4
-https://reidoscanais.im/canal/fashiontv
-https://reidoscanais.im/canal/fishtv
-https://reidoscanais.im/canal/foodnetwork
-https://reidoscanais.im/canal/futura
-https://reidoscanais.im/canal/getv
-https://reidoscanais.im/canal/globorj
-https://reidoscanais.im/canal/globonews
-https://reidoscanais.im/canal/globoplaynovelas
-https://reidoscanais.im/canal/gloob
-https://reidoscanais.im/canal/gloobinho
-https://reidoscanais.im/canal/gnt
-https://reidoscanais.im/canal/hbo
-https://reidoscanais.im/canal/hbo2
-https://reidoscanais.im/canal/hbofamily
-https://reidoscanais.im/canal/hbomundi
-https://reidoscanais.im/canal/hbopop
-https://reidoscanais.im/canal/hbosignature
-https://reidoscanais.im/canal/hboxtreme
-https://reidoscanais.im/canal/hboplus
-https://reidoscanais.im/canal/hgtv
-https://reidoscanais.im/canal/history
-https://reidoscanais.im/canal/history2
-https://reidoscanais.im/canal/jpnews
-https://reidoscanais.im/canal/lifetime
-https://reidoscanais.im/canal/megapix
-https://reidoscanais.im/canal/modoviagem
-https://reidoscanais.im/canal/multishow
-https://reidoscanais.im/canal/nsports
-https://reidoscanais.im/canal/paramountplus
-https://reidoscanais.im/canal/paramountplus2
-https://reidoscanais.im/canal/paramountplus3
-https://reidoscanais.im/canal/paramountplus4
-https://reidoscanais.im/canal/premiereclubes
-https://reidoscanais.im/canal/premiere2
-https://reidoscanais.im/canal/premiere3
-https://reidoscanais.im/canal/premiere4
-https://reidoscanais.im/canal/premiere5
-https://reidoscanais.im/canal/premiere6
-https://reidoscanais.im/canal/premiere7
-https://reidoscanais.im/canal/premiere8
-https://reidoscanais.im/canal/rbtv
-https://reidoscanais.im/canal/record
-https://reidoscanais.im/canal/recordnews
-https://reidoscanais.im/canal/redetv
-https://reidoscanais.im/canal/rit
-https://reidoscanais.im/canal/saborearte
-https://reidoscanais.im/canal/sbt
-https://reidoscanais.im/canal/sbtnews
-https://reidoscanais.im/canal/sonychannel
-https://reidoscanais.im/canal/sonymovies
-https://reidoscanais.im/canal/space
-https://reidoscanais.im/canal/sportv
-https://reidoscanais.im/canal/sportv2
-https://reidoscanais.im/canal/sportv3
-https://reidoscanais.im/canal/sportynet
-https://reidoscanais.im/canal/sportynetplus
-https://reidoscanais.im/canal/sportynetplus2
-https://reidoscanais.im/canal/sportynetplus3
-https://reidoscanais.im/canal/studiouniversal
-https://reidoscanais.im/canal/telecineaction
-https://reidoscanais.im/canal/telecinecult
-https://reidoscanais.im/canal/telecinefun
-https://reidoscanais.im/canal/telecinepipoca
-https://reidoscanais.im/canal/telecinepremium
-https://reidoscanais.im/canal/telecinetouch
-https://reidoscanais.im/canal/tlc
-https://reidoscanais.im/canal/tnt
-https://reidoscanais.im/canal/tntnovelas
-https://reidoscanais.im/canal/tntseries
-https://reidoscanais.im/canal/tooncast
-https://reidoscanais.im/canal/aparecida
-https://reidoscanais.im/canal/tvbrasil
-https://reidoscanais.im/canal/tvcultura
-https://reidoscanais.im/canal/tvgazeta
-https://reidoscanais.im/canal/tvnovotempo
-https://reidoscanais.im/canal/tvratimbum
-https://reidoscanais.im/canal/universaltv
-https://reidoscanais.im/canal/usa
-https://reidoscanais.im/canal/warnertv
-https://reidoscanais.im/canal/woohoo
-https://reidoscanais.im/canal/xsports
-https://reidoscanais.im/canal/globosp
+https://reidoscanais.love/canal/adultswim
+https://reidoscanais.love/canal/ae
+https://reidoscanais.love/canal/agromais
+https://reidoscanais.love/canal/amc
+https://reidoscanais.love/canal/animalplanet
+https://reidoscanais.love/canal/arte1
+https://reidoscanais.love/canal/axn
+https://reidoscanais.love/canal/band
+https://reidoscanais.love/canal/bandnews
+https://reidoscanais.love/canal/bandsports
+https://reidoscanais.love/canal/bis
+https://reidoscanais.love/canal/canal-brasil
+https://reidoscanais.love/canal/canaloff
+https://reidoscanais.love/canal/cartoonnetwork
+https://reidoscanais.love/canal/cartoonito
+https://reidoscanais.love/canal/cazetv
+https://reidoscanais.love/canal/cazetv2
+https://reidoscanais.love/canal/cazetv3
+https://reidoscanais.love/canal/cinemax
+https://reidoscanais.love/canal/cnnbrasil
+https://reidoscanais.love/canal/combate
+https://reidoscanais.love/canal/curta
+https://reidoscanais.love/canal/discoverychannel
+https://reidoscanais.love/canal/discoveryheh
+https://reidoscanais.love/canal/discoveryid
+https://reidoscanais.love/canal/discoverykids
+https://reidoscanais.love/canal/discoveryscience
+https://reidoscanais.love/canal/discoverytheater
+https://reidoscanais.love/canal/discoveryturbo
+https://reidoscanais.love/canal/discoveryworld
+https://reidoscanais.love/canal/dreamworks
+https://reidoscanais.love/canal/dumdum
+https://reidoscanais.love/canal/e
+https://reidoscanais.love/canal/espn
+https://reidoscanais.love/canal/espn2
+https://reidoscanais.love/canal/espn3
+https://reidoscanais.love/canal/espn4
+https://reidoscanais.love/canal/fashiontv
+https://reidoscanais.love/canal/fishtv
+https://reidoscanais.love/canal/foodnetwork
+https://reidoscanais.love/canal/futura
+https://reidoscanais.love/canal/getv
+https://reidoscanais.love/canal/globorj
+https://reidoscanais.love/canal/globonews
+https://reidoscanais.love/canal/globoplaynovelas
+https://reidoscanais.love/canal/gloob
+https://reidoscanais.love/canal/gloobinho
+https://reidoscanais.love/canal/gnt
+https://reidoscanais.love/canal/hbo
+https://reidoscanais.love/canal/hbo2
+https://reidoscanais.love/canal/hbofamily
+https://reidoscanais.love/canal/hbomundi
+https://reidoscanais.love/canal/hbopop
+https://reidoscanais.love/canal/hbosignature
+https://reidoscanais.love/canal/hboxtreme
+https://reidoscanais.love/canal/hboplus
+https://reidoscanais.love/canal/hgtv
+https://reidoscanais.love/canal/history
+https://reidoscanais.love/canal/history2
+https://reidoscanais.love/canal/jpnews
+https://reidoscanais.love/canal/lifetime
+https://reidoscanais.love/canal/megapix
+https://reidoscanais.love/canal/modoviagem
+https://reidoscanais.love/canal/multishow
+https://reidoscanais.love/canal/nsports
+https://reidoscanais.love/canal/paramountplus
+https://reidoscanais.love/canal/paramountplus2
+https://reidoscanais.love/canal/paramountplus3
+https://reidoscanais.love/canal/paramountplus4
+https://reidoscanais.love/canal/premiereclubes
+https://reidoscanais.love/canal/premiere2
+https://reidoscanais.love/canal/premiere3
+https://reidoscanais.love/canal/premiere4
+https://reidoscanais.love/canal/premiere5
+https://reidoscanais.love/canal/premiere6
+https://reidoscanais.love/canal/premiere7
+https://reidoscanais.love/canal/premiere8
+https://reidoscanais.love/canal/rbtv
+https://reidoscanais.love/canal/record
+https://reidoscanais.love/canal/recordnews
+https://reidoscanais.love/canal/redetv
+https://reidoscanais.love/canal/rit
+https://reidoscanais.love/canal/saborearte
+https://reidoscanais.love/canal/sbt
+https://reidoscanais.love/canal/sbtnews
+https://reidoscanais.love/canal/sonychannel
+https://reidoscanais.love/canal/sonymovies
+https://reidoscanais.love/canal/space
+https://reidoscanais.love/canal/sportv
+https://reidoscanais.love/canal/sportv2
+https://reidoscanais.love/canal/sportv3
+https://reidoscanais.love/canal/sportynet
+https://reidoscanais.love/canal/sportynetplus
+https://reidoscanais.love/canal/sportynetplus2
+https://reidoscanais.love/canal/sportynetplus3
+https://reidoscanais.love/canal/studiouniversal
+https://reidoscanais.love/canal/telecineaction
+https://reidoscanais.love/canal/telecinecult
+https://reidoscanais.love/canal/telecinefun
+https://reidoscanais.love/canal/telecinepipoca
+https://reidoscanais.love/canal/telecinepremium
+https://reidoscanais.love/canal/telecinetouch
+https://reidoscanais.love/canal/tlc
+https://reidoscanais.love/canal/tnt
+https://reidoscanais.love/canal/tntnovelas
+https://reidoscanais.love/canal/tntseries
+https://reidoscanais.love/canal/tooncast
+https://reidoscanais.love/canal/aparecida
+https://reidoscanais.love/canal/tvbrasil
+https://reidoscanais.love/canal/tvcultura
+https://reidoscanais.love/canal/tvgazeta
+https://reidoscanais.love/canal/tvnovotempo
+https://reidoscanais.love/canal/tvratimbum
+https://reidoscanais.love/canal/universaltv
+https://reidoscanais.love/canal/usa
+https://reidoscanais.love/canal/warnertv
+https://reidoscanais.love/canal/woohoo
+https://reidoscanais.love/canal/xsports
+https://reidoscanais.love/canal/globosp
 `;
 
 const NOMES_CUSTOM = {
@@ -310,7 +310,7 @@ window.CANAIS = linksTexto
 window.PLAYLISTS_M3U = [
   {
     id: "lista-tv-principal",
-    nome: "TV Ao Vivo — By Nel",
+    nome: "Canais ao vivo — NetCodeBR TV",
     descricao: "Lista de canais ao vivo",
     conteudo: `
 #EXTM3U
@@ -320,7 +320,7 @@ https://d25usgadphhwvr.cloudfront.net/hls/stv-plus1920x1080/playlist.m3u8
 https://sbtnews.maissbt.com/index.m3u8
 #EXTINF:-1 group-title="Notícias",Record News (Samsung TV Plus)
 https://rnw-rn-samsungtvplus.otteravision.com/rnw/rn/rnw_rn.m3u8
-#EXTINF:-1 group-title="TV Aberta",Globo HD
+#EXTINF:-1 group-title="TV Aberta",Globo SP
 http://138.204.86.4:8080/GLOBO_HD/index.m3u8
 #EXTINF:-1 group-title="TV Aberta",SBT Ao Vivo
 https://aovivo.maissbt.com/indexMobile.m3u8

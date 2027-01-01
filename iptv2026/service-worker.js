@@ -1,12 +1,14 @@
-const CACHE_NAME = "canais-by-nel-v11";
+const CACHE_NAME = "netcodebr-tv-v13";
 
 const ARQUIVOS = [
   "./",
   "./index.html",
+  "./guia.html",
   "./style.css",
   "./links.js",
   "./script.js",
   "./epg.js",
+  "./guia.js",
   "./logos.js",
   "./manifest.json",
   "./icons/icon-192.png",
@@ -50,16 +52,15 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(requisicao)
         .then(resposta => {
-          const copia = resposta.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copia));
+          if (resposta.ok) {
+            const copia = resposta.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(requisicao, copia));
+          }
           return resposta;
         })
-        .catch(async () => {
-          return (
-            await caches.match(requisicao) ||
-            await caches.match("./index.html")
-          );
-        })
+        .catch(async () =>
+          (await caches.match(requisicao)) || (await caches.match("./index.html"))
+        )
     );
     return;
   }

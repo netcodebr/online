@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="theme-color" content="#141414">
-  <meta name="description" content="Canais de TV e player M3U/M3U8 — By Nel">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="NetCodeBR TV: canais de TV ao vivo e player M3U/M3U8 direto no navegador.">
 
   <!-- SEO -->
   <meta name="robots" content="index, follow">
-  <meta name="author" content="Nel dos Canais">
+  <meta name="author" content="NetCodeBR">
 
   <!-- OPEN GRAPH - FACEBOOK, WHATSAPP E TELEGRAM -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:site_name" content="Canais de TV — By Nel">
-  <meta property="og:title" content="Canais de TV — By Nel">
+  <meta property="og:site_name" content="NetCodeBR TV">
+  <meta property="og:title" content="NetCodeBR TV">
   <meta property="og:description" content="Assista canais de TV ao vivo e reproduza suas playlists M3U/M3U8 diretamente no navegador.">
   <meta property="og:url" content="https://netcodebr.github.io/online/iptv2026/">
   <meta property="og:image" content="https://netcodebr.github.io/online/iptv2026/icons/icon-192.png">
@@ -23,22 +23,22 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="192">
   <meta property="og:image:height" content="192">
-  <meta property="og:image:alt" content="Canais de TV — By Nel">
+  <meta property="og:image:alt" content="NetCodeBR TV">
 
   <!-- TWITTER / X CARDS -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Canais de TV — By Nel">
+  <meta name="twitter:title" content="NetCodeBR TV">
   <meta name="twitter:description" content="Assista TV ao vivo e reproduza playlists M3U/M3U8 diretamente no navegador.">
   <meta name="twitter:image" content="https://netcodebr.github.io/online/iptv2026/icons/icon-192.png">
-  <meta name="twitter:image:alt" content="Canais de TV — By Nel">
+  <meta name="twitter:image:alt" content="NetCodeBR TV">
 
   <!-- PWA -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Canais de TV">
+  <meta name="apple-mobile-web-app-title" content="NetCodeBR TV">
 
-  <title>Canais de TV — By Nel</title>
+  <title>NetCodeBR TV</title>
 
   <link rel="canonical" href="https://netcodebr.github.io/online/iptv2026/">
   <link rel="stylesheet" href="./style.css">
@@ -46,6 +46,15 @@
 
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <style>
+    /* Logo no cabeçalho; se a imagem falhar, volta o texto */
+    .brand { position: relative; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-logo { display: block; width: 36px; height: 36px; border-radius: 9px; }
+    .brand-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .brand.sem-logo .brand-logo { display: none; }
+    .brand.sem-logo .brand-texto { position: static; width: auto; height: auto; overflow: visible; clip: auto; display: flex; align-items: baseline; gap: 8px; }
+  </style>
 
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 </head>
@@ -59,20 +68,25 @@
 
     <div class="nf-header-left">
       <a href="#topo" class="brand" id="brand-home">
-        <span class="brand-wordmark">CANAIS</span>
-        <span class="brand-sub">BY NEL</span>
+        <img
+          class="brand-logo"
+          src="./icons/icon-192.png"
+          alt="NetCodeBR TV"
+          width="36"
+          height="36"
+          onerror="this.parentElement.classList.add('sem-logo')"
+        >
+        <span class="brand-texto">
+          <span class="brand-wordmark">NETCODEBR</span>
+          <span class="brand-sub">TV</span>
+        </span>
       </a>
 
       <nav class="main-navigation" aria-label="Navegação principal">
-        <button class="nav-button active" data-tab="canais" type="button">
-          Início
-        </button>
-        <button class="nav-button" data-tab="favoritos" type="button">
-          Minha Lista
-        </button>
-        <button class="nav-button" data-tab="m3u" type="button">
-          M3U / M3U8
-        </button>
+        <button class="nav-button active" data-tab="canais" type="button">Início</button>
+        <button class="nav-button" data-tab="favoritos" type="button">Minha Lista</button>
+        <button class="nav-button" data-tab="m3u" type="button">M3U / M3U8</button>
+        <a class="nav-link" href="./guia.html">Programação</a>
       </nav>
     </div>
 
@@ -87,12 +101,7 @@
         >
       </label>
 
-      <button
-        id="install-app-button"
-        class="install-button"
-        type="button"
-        hidden
-      >
+      <button id="install-app-button" class="install-button" type="button" hidden>
         <span>📲</span>
         <span>Instalar</span>
       </button>
@@ -131,59 +140,27 @@
 
             <div class="player-actions">
 
-              <button
-                id="prev-channel-button"
-                class="secondary-button"
-                type="button"
-                title="Canal anterior (Seta esquerda)"
-              >
+              <button id="prev-channel-button" class="secondary-button" type="button" title="Canal anterior (Seta esquerda)">
                 ‹ Anterior
               </button>
 
-              <button
-                id="next-channel-button"
-                class="secondary-button"
-                type="button"
-                title="Próximo canal (Seta direita)"
-              >
+              <button id="next-channel-button" class="secondary-button" type="button" title="Próximo canal (Seta direita)">
                 Próximo ›
               </button>
 
-              <button
-                id="favorite-button"
-                class="icon-button"
-                title="Adicionar à Minha Lista"
-                type="button"
-                disabled
-              >
+              <button id="favorite-button" class="icon-button" title="Adicionar à Minha Lista" type="button" disabled>
                 +
               </button>
 
-              <button
-                id="theater-button"
-                class="secondary-button"
-                type="button"
-                title="Expandir player em largura total"
-              >
+              <button id="theater-button" class="secondary-button" type="button" title="Expandir player em largura total">
                 ◫ Cinema
               </button>
 
-              <button
-                id="fullscreen-button"
-                class="secondary-button"
-                type="button"
-                disabled
-                title="Tela cheia (Tecla F)"
-              >
+              <button id="fullscreen-button" class="secondary-button" type="button" disabled title="Tela cheia (Tecla F)">
                 ⛶ Tela cheia
               </button>
 
-              <button
-                id="close-player-button"
-                class="icon-button"
-                title="Fechar player (Esc)"
-                type="button"
-              >
+              <button id="close-player-button" class="icon-button" title="Fechar player (Esc)" type="button">
                 ×
               </button>
 
@@ -202,9 +179,7 @@
 
           <div class="player-toolbar">
             <span id="player-status">Aguardando seleção</span>
-            <span class="player-hint">
-              Atalhos: ← / → troca de canal • F tela cheia • Esc fecha
-            </span>
+            <span class="player-hint">Atalhos: ← / → troca de canal • F tela cheia • Esc fecha</span>
           </div>
 
         </div>
@@ -222,18 +197,16 @@
 
       </section>
 
-      <!-- HERO BILLBOARD -->
+      <!-- DESTAQUE -->
       <section class="hero-billboard" id="hero-billboard">
-
-        <div class="hero-backdrop" id="hero-backdrop"></div>
 
         <div class="hero-grid">
 
           <div class="hero-content">
 
             <div class="hero-series-tag">
-              <span class="nf-n-mark">N</span>
-              <span>AO VIVO NO AR</span>
+              <span class="live-dot"></span>
+              <span>Ao vivo agora</span>
             </div>
 
             <h1 id="hero-title" class="hero-title">TV Globo SP</h1>
@@ -260,12 +233,7 @@
                 <span>Minha Lista</span>
               </button>
 
-              <button
-                id="hero-next-button"
-                class="nf-btn-icon"
-                type="button"
-                title="Próximo destaque"
-              >
+              <button id="hero-next-button" class="nf-btn-icon" type="button" title="Próximo destaque">
                 ↻
               </button>
 
@@ -277,7 +245,7 @@
             <div id="hero-logo-wrap" class="hero-logo-showcase"></div>
 
             <div class="hero-quick-picks">
-              <div class="hero-quick-label">DESTAQUES RÁPIDOS</div>
+              <div class="hero-quick-label">DESTAQUES</div>
               <div id="hero-preview-list" class="hero-preview-list"></div>
             </div>
 
@@ -287,27 +255,26 @@
       </section>
 
       <!-- GUIA DE PROGRAMAÇÃO -->
-<div class="epg-bar">
-  <span id="epg-status" role="status">Guia de programação</span>
+      <div class="epg-bar">
+        <span id="epg-status" role="status">Guia de programação</span>
 
-  <label id="epg-abrir" class="secondary-button" hidden>
-    Carregar guia manualmente
-    <input id="epg-file" type="file" accept=".gz,.xml" hidden>
-  </label>
-</div>
+        <span class="epg-bar-actions">
+          <label id="epg-abrir" class="secondary-button" hidden>
+            Carregar guia manualmente
+            <input id="epg-file" type="file" accept=".gz,.xml" hidden>
+          </label>
+          <a class="secondary-button" href="./guia.html">Ver programação completa</a>
+        </span>
+      </div>
 
       <!-- FILTROS -->
       <section class="filter-bar">
 
         <div class="category-pills" id="category-pills">
 
-          <button class="category-button active" data-category="Todos" type="button">
-            Todos
-          </button>
+          <button class="category-button active" data-category="Todos" type="button">Todos</button>
 
-          <button class="category-button" data-category="Favoritos" type="button">
-            ★ Minha Lista
-          </button>
+          <button class="category-button" data-category="Favoritos" type="button">★ Minha Lista</button>
 
           <div id="category-list" class="category-list-inline"></div>
 
@@ -315,22 +282,12 @@
 
         <div class="view-switcher" role="group" aria-label="Modo de visualização">
 
-          <button
-            id="view-rows-btn"
-            class="view-btn active"
-            type="button"
-            title="Fileiras estilo Netflix"
-          >
-            ▤ Fileiras
+          <button id="view-rows-btn" class="view-btn active" type="button" title="Fileiras por categoria">
+            Fileiras
           </button>
 
-          <button
-            id="view-grid-btn"
-            class="view-btn"
-            type="button"
-            title="Grade completa"
-          >
-            ⊞ Grade
+          <button id="view-grid-btn" class="view-btn" type="button" title="Grade completa">
+            Grade
           </button>
 
         </div>
@@ -373,12 +330,7 @@
                 <h2 id="playlist-current-title">Selecione uma transmissão</h2>
               </div>
 
-              <button
-                id="m3u-fullscreen"
-                class="secondary-button"
-                type="button"
-                disabled
-              >
+              <button id="m3u-fullscreen" class="secondary-button" type="button" disabled>
                 ⛶ Tela cheia
               </button>
 
@@ -392,13 +344,7 @@
                 <p>Escolha um canal da lista abaixo ou reproduza um link M3U8 direto.</p>
               </div>
 
-              <video
-                id="m3u-video"
-                controls
-                playsinline
-                preload="none"
-                hidden
-              ></video>
+              <video id="m3u-video" controls playsinline preload="none" hidden></video>
 
             </div>
 
@@ -409,23 +355,13 @@
             <!-- REPRODUÇÃO DIRETA -->
             <div class="direct-stream">
 
-              <label for="direct-stream-url">
-                Reprodução direta (M3U8 / MP4)
-              </label>
+              <label for="direct-stream-url">Reprodução direta (M3U8 / MP4)</label>
 
               <div class="input-with-button">
 
-                <input
-                  type="url"
-                  id="direct-stream-url"
-                  placeholder="https://exemplo.com/stream.m3u8"
-                >
+                <input type="url" id="direct-stream-url" placeholder="https://exemplo.com/stream.m3u8">
 
-                <button
-                  id="direct-stream-button"
-                  class="primary-button"
-                  type="button"
-                >
+                <button id="direct-stream-button" class="primary-button" type="button">
                   ▶ Reproduzir
                 </button>
 
@@ -439,62 +375,28 @@
           <section class="import-panel">
 
             <div class="section-heading">
-
               <div>
                 <div class="eyebrow">GERENCIADOR DE LISTAS</div>
                 <h3>Importar M3U / M3U8</h3>
               </div>
-
-              <span class="import-icon">📡</span>
-
             </div>
 
             <div class="import-tabs" id="import-tabs" role="tablist">
-
-              <button
-                class="import-tab-btn active"
-                data-import-tab="arquivo"
-                type="button"
-              >
-                📁 Arquivo
-              </button>
-
-              <button
-                class="import-tab-btn"
-                data-import-tab="url"
-                type="button"
-              >
-                🌐 URL
-              </button>
-
-              <button
-                class="import-tab-btn"
-                data-import-tab="texto"
-                type="button"
-              >
-                📋 Colar texto
-              </button>
-
+              <button class="import-tab-btn active" data-import-tab="arquivo" type="button">Arquivo</button>
+              <button class="import-tab-btn" data-import-tab="url" type="button">URL</button>
+              <button class="import-tab-btn" data-import-tab="texto" type="button">Colar texto</button>
             </div>
 
             <!-- ARQUIVO -->
             <div class="import-tab-panel active" data-import-panel="arquivo">
 
               <p class="import-help">
-                Selecione um arquivo <strong>.m3u</strong> ou
-                <strong>.m3u8</strong> do seu dispositivo para salvar no navegador.
+                Selecione um arquivo <strong>.m3u</strong> ou <strong>.m3u8</strong> do seu dispositivo para salvar no navegador.
               </p>
 
               <label class="file-button full-button">
-                <span>📁</span>
                 Escolher arquivo M3U / M3U8
-
-                <input
-                  type="file"
-                  id="playlist-file"
-                  accept=".m3u,.m3u8,text/plain"
-                  hidden
-                >
+                <input type="file" id="playlist-file" accept=".m3u,.m3u8,text/plain" hidden>
               </label>
 
             </div>
@@ -502,27 +404,15 @@
             <!-- URL -->
             <div class="import-tab-panel" data-import-panel="url" hidden>
 
-              <div class="input-group compact-top">
+              <div class="input-group">
 
-                <label for="playlist-url">
-                  Endereço HTTP/HTTPS da lista M3U
-                </label>
+                <label for="playlist-url">Endereço HTTP/HTTPS da lista M3U</label>
 
                 <div class="input-with-button">
 
-                  <input
-                    type="url"
-                    id="playlist-url"
-                    placeholder="https://exemplo.com/playlist.m3u"
-                  >
+                  <input type="url" id="playlist-url" placeholder="https://exemplo.com/playlist.m3u">
 
-                  <button
-                    id="load-url-button"
-                    class="primary-button"
-                    type="button"
-                  >
-                    Carregar
-                  </button>
+                  <button id="load-url-button" class="primary-button" type="button">Carregar</button>
 
                 </div>
 
@@ -533,23 +423,15 @@
             <!-- TEXTO -->
             <div class="import-tab-panel" data-import-panel="texto" hidden>
 
-              <div class="input-group compact-top">
+              <div class="input-group">
 
                 <label for="playlist-text">Cole o conteúdo M3U</label>
 
-                <textarea
-                  id="playlist-text"
-                  rows="5"
-                  placeholder="#EXTM3U
+                <textarea id="playlist-text" rows="5" placeholder="#EXTM3U
 #EXTINF:-1 group-title=&quot;TV&quot;,Nome do canal
-https://exemplo.com/stream.m3u8"
-                ></textarea>
+https://exemplo.com/stream.m3u8"></textarea>
 
-                <button
-                  id="load-text-button"
-                  class="primary-button full-button"
-                  type="button"
-                >
+                <button id="load-text-button" class="primary-button full-button" type="button">
                   Importar conteúdo
                 </button>
 
@@ -557,19 +439,14 @@ https://exemplo.com/stream.m3u8"
 
             </div>
 
-            <div id="import-status" class="import-status">
-              Aguardando uma playlist.
-            </div>
+            <div id="import-status" class="import-status">Aguardando uma playlist.</div>
 
           </section>
 
         </div>
 
         <!-- CANAIS DA PLAYLIST -->
-        <section
-          class="nf-section m3u-channels-section"
-          id="playlist-sidebar"
-        >
+        <section class="nf-section m3u-channels-section" id="playlist-sidebar">
 
           <div id="playlist-selector" class="playlist-selector" hidden></div>
 
@@ -581,16 +458,8 @@ https://exemplo.com/stream.m3u8"
             </div>
 
             <label class="search-box compact-search">
-
               <span class="search-icon" aria-hidden="true">⌕</span>
-
-              <input
-                id="playlist-search"
-                type="search"
-                placeholder="Filtrar na playlist..."
-                autocomplete="off"
-              >
-
+              <input id="playlist-search" type="search" placeholder="Filtrar na playlist..." autocomplete="off">
             </label>
 
           </div>
@@ -609,10 +478,9 @@ https://exemplo.com/stream.m3u8"
       <div class="info-icon">i</div>
 
       <div>
-        <strong>Sobre este portal</strong>
-
+        <strong>Sobre este serviço</strong>
         <p>
-          Este aplicativo não hospeda arquivos de mídia.
+          A NetCodeBR TV não hospeda arquivos de mídia.
           A reprodução utiliza endereços fornecidos pelo usuário
           e depende da disponibilidade e permissões dos provedores.
         </p>
@@ -622,17 +490,9 @@ https://exemplo.com/stream.m3u8"
 
     <!-- RODAPÉ -->
     <footer>
-
-      <strong>Canais de TV — By Nel</strong>
-
-      <span>
-        Interface streaming com player ao vivo e leitor M3U/M3U8.
-      </span>
-
-      <small>
-        © 2026 Nel dos Canais. Todos os direitos reservados.
-      </small>
-
+      <strong>NetCodeBR TV</strong>
+      <span>Uma empresa NetCodeBR · Player ao vivo e leitor M3U/M3U8 no navegador.</span>
+      <small>© 2026 NetCodeBR. Todos os direitos reservados.</small>
     </footer>
 
   </main>
@@ -644,6 +504,23 @@ https://exemplo.com/stream.m3u8"
 <script src="./logos.js"></script>
 <script src="./script.js"></script>
 <script src="./epg.js"></script>
+
+<script>
+  /* Abre o canal vindo da página de programação: index.html?canal=slug */
+  (() => {
+    const slug = new URLSearchParams(location.search).get("canal");
+    if (!slug) return;
+    history.replaceState(null, "", location.pathname);
+
+    let tentativas = 0;
+    const tentar = setInterval(() => {
+      const alvo = [...document.querySelectorAll(".nf-card [data-epg]")]
+        .find(el => el.dataset.epg.split("|")[0] === slug);
+      if (alvo || ++tentativas > 50) clearInterval(tentar);
+      if (alvo) alvo.closest(".nf-card").click();
+    }, 200);
+  })();
+</script>
 
 </body>
 </html>
