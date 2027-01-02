@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Nexa TV - Player de mídia.">
+  <title>Nexa TV - Player</title>
+
+  <link rel="stylesheet" href="./style.css">
+
+  <script src="./auth-guard.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">
+      <span class="brand-icon">N</span>
+      <span>NEXA <strong>TV</strong></span>
+    </a>
+
+    <div class="header-status">
+      <span class="status-dot"></span>
+      Player de mídia
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="page-heading">
+      <div>
+        <span class="eyebrow">CENTRAL DE ENTRETENIMENTO</span>
+        <h1>Seu conteúdo, <span>em um só lugar.</span></h1>
+        <p>Entre e aproveite seus canais e conteúdos.</p>
+      </div>
+    </section>
+
+    <section class="playlist-panel">
+      <div class="section-heading">
+        <div>
+          <h2>Conexão Nexa TV</h2>
+          <p>Sua playlist será carregada automaticamente.</p>
+        </div>
+        <span class="panel-icon">☷</span>
+      </div>
+
+      <label class="field-label" for="playlistUrl">
+        Endereço da playlist M3U
+      </label>
+
+      <div class="url-row">
+        <input
+          id="playlistUrl"
+          type="url"
+          placeholder="Endereço da playlist"
+          autocomplete="off"
+        >
+
+        <button id="connectButton" class="primary-button" type="button">
+          Conectar
+        </button>
+      </div>
+
+      <div class="upload-row">
+        <label class="upload-button" for="playlistFile">
+          <span>＋</span> Selecionar arquivo M3U
+        </label>
+
+        <input
+          id="playlistFile"
+          type="file"
+          accept=".m3u,.m3u8,.txt"
+        >
+
+        <span id="playlistStatus" class="playlist-status">
+          Preparando conexão...
+        </span>
+      </div>
+
+      <div id="playlistMessage" class="message-box" role="status"></div>
+    </section>
+
+    <section class="player-layout">
+      <div class="player-column">
+        <div class="player-header">
+          <div>
+            <span class="eyebrow">REPRODUZINDO AGORA</span>
+            <h2 id="nowPlaying">Nenhum conteúdo selecionado</h2>
+          </div>
+
+          <span id="streamType" class="stream-badge">AGUARDANDO</span>
+        </div>
+
+        <div class="video-container" id="videoContainer">
+          <video id="video" controls playsinline preload="metadata"></video>
+
+          <div id="playerPlaceholder" class="player-placeholder">
+            <div class="play-symbol">▶</div>
+            <strong>Nexa TV</strong>
+            <span>Selecione um canal para começar</span>
+          </div>
+
+          <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <span id="loadingText">Carregando transmissão...</span>
+          </div>
+        </div>
+
+        <div class="player-information">
+          <div>
+            <span class="info-label">STATUS</span>
+            <strong id="playbackStatus">Aguardando reprodução</strong>
+          </div>
+
+          <button
+            id="fullscreenButton"
+            class="secondary-button"
+            type="button"
+          >
+            ⛶ Tela cheia
+          </button>
+        </div>
+
+        <div id="playerError" class="error-box" role="alert"></div>
+      </div>
+
+      <aside class="channels-panel">
+        <div class="channels-heading">
+          <div>
+            <h2>Minha playlist</h2>
+            <p id="channelCount">0 conteúdos</p>
+          </div>
+
+          <span class="list-icon">☰</span>
+        </div>
+
+        <div class="filter-row">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Pesquisar conteúdo..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="category-row">
+          <select id="categoryFilter">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
+
+        <div id="channelList" class="channel-list">
+          <div class="empty-list">
+            <span>☷</span>
+            <strong>Sua lista está vazia</strong>
+            <p>Carregue uma playlist para visualizar os conteúdos.</p>
+          </div>
+        </div>
+
+        <div class="list-footer">
+          <span id="visibleCount">0 exibidos</span>
+
+          <button
+            id="loadMoreButton"
+            class="load-more-button"
+            type="button"
+            hidden
+          >
+            Carregar mais
+          </button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>NEXA TV</span>
+    <span>Player de mídia pessoal</span>
+  </footer>
+
+  <script src="./player.js"></script>
+  <script src="./shared-playlist.js"></script>
+</body>
+</html>

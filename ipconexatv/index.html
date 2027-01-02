@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Acesse o Nexa TV.">
+  <title>Nexa TV - Entrar</title>
+  <link rel="stylesheet" href="./login.css">
+  <script src="./login.js" defer></script>
+</head>
+<body>
+  <main class="login-container">
+    <div class="brand">NEXA <strong>TV</strong></div>
+
+    <div class="login-heading">
+      <span class="eyebrow">CENTRAL DE ENTRETENIMENTO</span>
+      <h1>Bem-vindo de volta.</h1>
+      <p>Entre com seus dados para acessar o Nexa TV.</p>
+    </div>
+
+    <form id="loginForm">
+      <label for="username">Usuário</label>
+      <input
+        id="username"
+        name="username"
+        type="text"
+        placeholder="Seu usuário"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Senha</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        placeholder="Sua senha"
+        autocomplete="current-password"
+        required
+      >
+
+      <button id="loginButton" type="submit">Entrar</button>
+
+      <div id="loginMessage" role="status"></div>
+    </form>
+
+    <footer>NEXA TV · Acesso autorizado</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>Nexa TV - Gerador de configuração</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      background: #101114;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 620px;
+      margin: 35px auto;
+      padding: 28px;
+      background: #191b20;
+      border: 1px solid #30323a;
+      border-radius: 14px;
+    }
+
+    h1 {
+      font-size: 24px;
+    }
+
+    p {
+      color: #a5a7b0;
+      line-height: 1.6;
+    }
+
+    label {
+      display: block;
+      margin: 20px 0 8px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 13px;
+      background: #101114;
+      color: #fff;
+      border: 1px solid #363943;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #e9a52b;
+      color: #171717;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    #output {
+      min-height: 220px;
+      margin-top: 20px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    #message {
+      margin-top: 15px;
+      color: #f0d59b;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .warning {
+      margin-top: 20px;
+      padding: 12px;
+      border: 1px solid #745b2b;
+      border-radius: 8px;
+      color: #f0d59b;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Nexa TV · Criptografia</h1>
+
+    <p>
+      Criptografe os dados de acesso da sua playlist IPTV.
+      O servidor, usuário e senha serão armazenados juntos
+      em um arquivo protegido.
+    </p>
+
+    <form id="form">
+
+      <label for="server">URL do servidor</label>
+      <input
+        id="server"
+        type="url"
+        placeholder="https://servidor.com/get.php"
+        required
+        spellcheck="false"
+      >
+
+      <label for="username">Usuário IPTV</label>
+      <input
+        id="username"
+        type="text"
+        autocomplete="off"
+        required
+        spellcheck="false"
+      >
+
+      <label for="iptvPassword">Senha IPTV</label>
+      <input
+        id="iptvPassword"
+        type="password"
+        autocomplete="new-password"
+        required
+      >
+
+      <label for="encryptionPassword">
+        Senha de criptografia
+      </label>
+
+      <input
+        id="encryptionPassword"
+        type="password"
+        minlength="16"
+        autocomplete="new-password"
+        required
+      >
+
+      <button type="submit" id="generate">
+        Criptografar dados
+      </button>
+    </form>
+
+    <div id="message"></div>
+
+    <label for="output">Resultado criptografado</label>
+    <textarea id="output" readonly></textarea>
+
+    <button id="download" type="button">
+      Baixar config.enc.json
+    </button>
+
+    <div class="warning">
+      <strong>Importante:</strong> o arquivo config.enc.json
+      não exibirá servidor, usuário ou senha em texto aberto.
+
+      Entretanto, a senha de criptografia colocada no
+      shared-playlist.js ficará acessível no código público.
+      Portanto, esta solução dificulta a leitura casual, mas
+      não impede que alguém com conhecimento técnico recupere
+      os dados durante a execução do player.
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const ITERATIONS = 310000;
+
+    const form = document.getElementById("form");
+    const server = document.getElementById("server");
+    const username = document.getElementById("username");
+    const iptvPassword = document.getElementById("iptvPassword");
+    const encryptionPassword = document.getElementById("encryptionPassword");
+    const output = document.getElementById("output");
+    const message = document.getElementById("message");
+    const generate = document.getElementById("generate");
+    const download = document.getElementById("download");
+
+    let generated = null;
+
+    function toBase64(bytes) {
+      let binary = "";
+
+      for (const byte of bytes) {
+        binary += String.fromCharCode(byte);
+      }
+
+      return btoa(binary);
+    }
+
+    async function deriveKey(secret, salt) {
+      const imported = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(secret),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt,
+          iterations: ITERATIONS,
+          hash: "SHA-256"
+        },
+        imported,
+        {
+          name: "AES-GCM",
+          length: 256
+        },
+        false,
+        ["encrypt"]
+      );
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      generated = null;
+      output.value = "";
+      message.textContent = "";
+
+      const serverValue = server.value.trim();
+      const usernameValue = username.value.trim();
+      const iptvPasswordValue = iptvPassword.value;
+      const secret = encryptionPassword.value;
+
+      try {
+        if (!crypto.subtle) {
+          throw new Error(
+            "Abra esta ferramenta em HTTPS ou localhost."
+          );
+        }
+
+        const parsed = new URL(serverValue);
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          throw new Error("Protocolo do servidor inválido.");
+        }
+
+        if (
+          parsed.searchParams.has("username") ||
+          parsed.searchParams.has("password")
+        ) {
+          throw new Error(
+            "Informe somente o endereço do servidor. Usuário e senha devem ficar nos campos separados."
+          );
+        }
+
+        if (!usernameValue || !iptvPasswordValue) {
+          throw new Error("Preencha o usuário e a senha IPTV.");
+        }
+
+        if (secret.length < 16) {
+          throw new Error(
+            "A senha de criptografia precisa ter pelo menos 16 caracteres."
+          );
+        }
+
+        generate.disabled = true;
+        generate.textContent = "Criptografando...";
+
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+
+        const key = await deriveKey(secret, salt);
+
+        const payload = {
+          serverUrl: parsed.origin + parsed.pathname,
+          username: usernameValue,
+          password: iptvPasswordValue
+        };
+
+        const encrypted = await crypto.subtle.encrypt(
+          {
+            name: "AES-GCM",
+            iv
+          },
+          key,
+          new TextEncoder().encode(JSON.stringify(payload))
+        );
+
+        generated = {
+          version: 2,
+          algorithm: "AES-256-GCM",
+          kdf: "PBKDF2-SHA256",
+          iterations: ITERATIONS,
+          salt: toBase64(salt),
+          iv: toBase64(iv),
+          data: toBase64(new Uint8Array(encrypted))
+        };
+
+        output.value = JSON.stringify(generated, null, 2);
+
+        message.textContent =
+          "Servidor, usuário e senha IPTV criptografados com sucesso.";
+
+      } catch (error) {
+        message.textContent = error.message;
+
+      } finally {
+        generate.disabled = false;
+        generate.textContent = "Criptografar dados";
+      }
+    });
+
+    download.addEventListener("click", () => {
+      if (!generated) {
+        message.textContent = "Gere a configuração antes de baixar.";
+        return;
+      }
+
+      const blob = new Blob(
+        [JSON.stringify(generated, null, 2)],
+        { type: "application/json" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "config.enc.json";
+      link.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
