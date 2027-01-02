@@ -1,6 +1,6 @@
 "use strict";
 
-const NEXA_CONFIG_PASSWORD = "SUBSTITUA_PELA_SENHA_DO_GERADOR";
+const NEXA_CONFIG_PASSWORD = "acesso@2027!@#$%¨&*()";
 const NEXA_CONFIG_FILE = "./config.enc.json";
 
 function nexaBase64ToBytes(value) {
