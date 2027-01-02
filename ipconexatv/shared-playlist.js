@@ -1,6 +1,6 @@
 "use strict";
 
-const NEXA_CONFIG_PASSWORD = "acesso@2027!@#$%¨&*()";
+const NEXA_CONFIG_PASSWORD = "SUBSTITUA_PELA_SENHA_DO_GERADOR";
 const NEXA_CONFIG_FILE = "./config.enc.json";
 
 function nexaBase64ToBytes(value) {
@@ -65,6 +65,40 @@ async function nexaDecryptConfig(config) {
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
 
+function nexaBuildServerUrl(config) {
+  const server = new URL(config.serverUrl.trim());
+
+  if (!["http:", "https:"].includes(server.protocol)) {
+    throw new Error("Protocolo do servidor inválido.");
+  }
+
+  server.searchParams.set("username", config.username);
+  server.searchParams.set("password", config.password);
+  server.searchParams.set("type", "m3u_plus");
+
+  if (!server.searchParams.has("output")) {
+    server.searchParams.set("output", "mpegts");
+  }
+
+  return server.toString();
+}
+
+async function nexaFetchSecurePlaylist(url) {
+  const response = await fetch(url, { cache: "no-store" });
+
+  if (!response.ok) {
+    throw new Error("Não foi possível baixar a playlist.");
+  }
+
+  const text = await response.text();
+
+  // Na página HTTPS, o navegador bloqueia links http:// dos canais.
+  const secureText = text.replace(/http:\/\//gi, "https://");
+
+  const blob = new Blob([secureText], { type: "audio/x-mpegurl" });
+  return URL.createObjectURL(blob);
+}
+
 async function nexaLoadSharedPlaylist() {
   const status = document.getElementById("playlistStatus");
   const message = document.getElementById("playlistMessage");
@@ -99,27 +133,20 @@ async function nexaLoadSharedPlaylist() {
       throw new Error("Dados da playlist inválidos.");
     }
 
-    const server = new URL(config.serverUrl.trim());
-
-    if (!["http:", "https:"].includes(server.protocol)) {
-      throw new Error("Protocolo do servidor inválido.");
-    }
-
-    server.searchParams.set("username", config.username);
-    server.searchParams.set("password", config.password);
-    server.searchParams.set("type", "m3u_plus");
-
-    if (!server.searchParams.has("output")) {
-      server.searchParams.set("output", "mpegts");
-    }
-
     const input = document.getElementById("playlistUrl");
+    const button = document.getElementById("connectButton");
 
-    if (!input) {
-      throw new Error("Campo de playlist não encontrado.");
+    if (!input || !button) {
+      throw new Error("Elementos da página não encontrados.");
     }
 
-    input.value = server.toString();
+    updateStatus("Baixando playlist...");
+
+    const playlistUrl = await nexaFetchSecurePlaylist(
+      nexaBuildServerUrl(config)
+    );
+
+    input.value = playlistUrl;
 
     document.querySelectorAll(
       ".field-label, .url-row, .upload-row"
@@ -128,19 +155,12 @@ async function nexaLoadSharedPlaylist() {
     });
 
     updateStatus("Conectando...");
-
-    const button = document.getElementById("connectButton");
-
-    if (!button) {
-      throw new Error("Botão de conexão não encontrado.");
-    }
-
     button.click();
 
     updateStatus("Playlist configurada.");
 
   } catch (error) {
-    console.error("Nexa TV:", error);
+    console.error("Nexa TV:", error.message);
     updateStatus("Falha na conexão.");
 
     if (message) {
