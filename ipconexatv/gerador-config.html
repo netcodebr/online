@@ -109,37 +109,19 @@
     <h1>Nexa TV · Criptografia</h1>
 
     <p>
-      Criptografe os dados de acesso da sua playlist IPTV.
-      O servidor, usuário e senha serão armazenados juntos
-      em um arquivo protegido.
+      Cole o link completo da lista IPTV. O usuário e a senha
+      são separados do link e armazenados em um arquivo protegido.
     </p>
 
     <form id="form">
 
-      <label for="server">URL do servidor</label>
+      <label for="listUrl">Link completo da lista</label>
       <input
-        id="server"
+        id="listUrl"
         type="url"
-        placeholder="https://servidor.com/get.php"
+        placeholder="http://servidor/get.php?username=...&password=...&type=m3u_plus&output=mpegts"
         required
         spellcheck="false"
-      >
-
-      <label for="username">Usuário IPTV</label>
-      <input
-        id="username"
-        type="text"
-        autocomplete="off"
-        required
-        spellcheck="false"
-      >
-
-      <label for="iptvPassword">Senha IPTV</label>
-      <input
-        id="iptvPassword"
-        type="password"
-        autocomplete="new-password"
-        required
       >
 
       <label for="encryptionPassword">
@@ -186,9 +168,7 @@
     const ITERATIONS = 310000;
 
     const form = document.getElementById("form");
-    const server = document.getElementById("server");
-    const username = document.getElementById("username");
-    const iptvPassword = document.getElementById("iptvPassword");
+    const listUrl = document.getElementById("listUrl");
     const encryptionPassword = document.getElementById("encryptionPassword");
     const output = document.getElementById("output");
     const message = document.getElementById("message");
@@ -240,9 +220,6 @@
       output.value = "";
       message.textContent = "";
 
-      const serverValue = server.value.trim();
-      const usernameValue = username.value.trim();
-      const iptvPasswordValue = iptvPassword.value;
       const secret = encryptionPassword.value;
 
       try {
@@ -252,23 +229,19 @@
           );
         }
 
-        const parsed = new URL(serverValue);
+        const parsed = new URL(listUrl.value.trim());
 
         if (!["http:", "https:"].includes(parsed.protocol)) {
-          throw new Error("Protocolo do servidor inválido.");
+          throw new Error("Protocolo do link inválido.");
         }
 
-        if (
-          parsed.searchParams.has("username") ||
-          parsed.searchParams.has("password")
-        ) {
+        const username = parsed.searchParams.get("username");
+        const password = parsed.searchParams.get("password");
+
+        if (!username || !password) {
           throw new Error(
-            "Informe somente o endereço do servidor. Usuário e senha devem ficar nos campos separados."
+            "O link precisa conter username e password."
           );
-        }
-
-        if (!usernameValue || !iptvPasswordValue) {
-          throw new Error("Preencha o usuário e a senha IPTV.");
         }
 
         if (secret.length < 16) {
@@ -276,6 +249,9 @@
             "A senha de criptografia precisa ter pelo menos 16 caracteres."
           );
         }
+
+        parsed.searchParams.delete("username");
+        parsed.searchParams.delete("password");
 
         generate.disabled = true;
         generate.textContent = "Criptografando...";
@@ -286,9 +262,9 @@
         const key = await deriveKey(secret, salt);
 
         const payload = {
-          serverUrl: parsed.origin + parsed.pathname,
-          username: usernameValue,
-          password: iptvPasswordValue
+          serverUrl: parsed.toString(),
+          username,
+          password
         };
 
         const encrypted = await crypto.subtle.encrypt(
@@ -313,7 +289,7 @@
         output.value = JSON.stringify(generated, null, 2);
 
         message.textContent =
-          "Servidor, usuário e senha IPTV criptografados com sucesso.";
+          "Link criptografado com sucesso.";
 
       } catch (error) {
         message.textContent = error.message;
