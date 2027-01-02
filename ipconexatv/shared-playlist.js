@@ -65,7 +65,7 @@ async function nexaDecryptConfig(config) {
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
 
-function nexaBuildServerUrl(config) {
+function nexaBuildPlaylistUrl(config) {
   const server = new URL(config.serverUrl.trim());
 
   if (!["http:", "https:"].includes(server.protocol)) {
@@ -83,25 +83,11 @@ function nexaBuildServerUrl(config) {
   return server.toString();
 }
 
-async function nexaFetchSecurePlaylist(url) {
-  const response = await fetch(url, { cache: "no-store" });
-
-  if (!response.ok) {
-    throw new Error("Não foi possível baixar a playlist.");
-  }
-
-  const text = await response.text();
-
-  // Na página HTTPS, o navegador bloqueia links http:// dos canais.
-  const secureText = text.replace(/http:\/\//gi, "https://");
-
-  const blob = new Blob([secureText], { type: "audio/x-mpegurl" });
-  return URL.createObjectURL(blob);
-}
-
 async function nexaLoadSharedPlaylist() {
   const status = document.getElementById("playlistStatus");
   const message = document.getElementById("playlistMessage");
+  const input = document.getElementById("playlistUrl");
+  const button = document.getElementById("connectButton");
 
   function updateStatus(text) {
     if (status) status.textContent = text;
@@ -118,8 +104,7 @@ async function nexaLoadSharedPlaylist() {
       throw new Error("Não foi possível carregar a configuração.");
     }
 
-    const encryptedConfig = await response.json();
-    const config = await nexaDecryptConfig(encryptedConfig);
+    const config = await nexaDecryptConfig(await response.json());
 
     if (
       !config ||
@@ -133,20 +118,11 @@ async function nexaLoadSharedPlaylist() {
       throw new Error("Dados da playlist inválidos.");
     }
 
-    const input = document.getElementById("playlistUrl");
-    const button = document.getElementById("connectButton");
-
     if (!input || !button) {
       throw new Error("Elementos da página não encontrados.");
     }
 
-    updateStatus("Baixando playlist...");
-
-    const playlistUrl = await nexaFetchSecurePlaylist(
-      nexaBuildServerUrl(config)
-    );
-
-    input.value = playlistUrl;
+    input.value = nexaBuildPlaylistUrl(config);
 
     document.querySelectorAll(
       ".field-label, .url-row, .upload-row"
@@ -156,8 +132,6 @@ async function nexaLoadSharedPlaylist() {
 
     updateStatus("Conectando...");
     button.click();
-
-    updateStatus("Playlist configurada.");
 
   } catch (error) {
     console.error("Nexa TV:", error.message);

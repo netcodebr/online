@@ -1,9 +1,7 @@
-
 "use strict";
 
 /* =========================================================
    NEXA TV - PLAYER
-   Versão otimizada para estabilidade de reprodução
    HLS + MPEG-TS + mídia direta + playlist M3U
 ========================================================= */
 
@@ -20,8 +18,8 @@ const CONFIG = {
   // Buffer MPEG-TS
   MPEGTS_BUFFER_INICIAL: 512 * 1024,
 
-  // Diagnóstico
-  ATIVAR_LOGS: true
+  // Diagnóstico (sem URLs ou credenciais)
+  ATIVAR_LOGS: false
 };
 
 /* =========================================================
@@ -97,20 +95,6 @@ function normalizeText(value) {
     .trim();
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => {
-    const entities = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    };
-
-    return entities[character];
-  });
-}
-
 function setMessage(message, type = "info") {
   elements.playlistMessage.textContent = message;
   elements.playlistMessage.className = `message-box visible ${type}`;
@@ -163,18 +147,18 @@ function isAbortError(error) {
   );
 }
 
-function getSafeUrl(value) {
-  try {
-    const url = new URL(value, window.location.href);
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
 
-    if (!["http:", "https:"].includes(url.protocol)) {
-      return null;
-    }
-
-    return url.href;
-  } catch {
-    return null;
-  }
+    return entities[character];
+  });
 }
 
 function clearPlaybackTimeout() {
@@ -182,9 +166,69 @@ function clearPlaybackTimeout() {
   playbackTimeout = null;
 }
 
+/*
+  Converte o endereço para http/https válido.
+  Se a página estiver em HTTPS, troca http:// por https://,
+  para o navegador não bloquear o conteúdo (Mixed Content).
+*/
+function toSecureUrl(value) {
+  if (!value) {
+    return null;
+  }
+
+  try {
+    const url = new URL(value, window.location.href);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      return null;
+    }
+
+    if (window.location.protocol === "https:" && url.protocol === "http:") {
+      url.protocol = "https:";
+
+      if (url.port === "80") {
+        url.port = "";
+      }
+    }
+
+    return url.href;
+
+  } catch {
+    return null;
+  }
+}
+
+function getLogoUrl(value) {
+  if (/^data:image\//i.test(value || "")) {
+    return value;
+  }
+
+  return toSecureUrl(value);
+}
+
 /* =========================================================
    LEITURA M3U
 ========================================================= */
+
+/*
+  Encontra a vírgula que separa os atributos do nome.
+  Vírgulas dentro de aspas (ex.: logo em base64) são ignoradas.
+*/
+function findNameSeparator(line) {
+  let insideQuotes = false;
+
+  for (let index = 0; index < line.length; index++) {
+    const character = line[index];
+
+    if (character === '"') {
+      insideQuotes = !insideQuotes;
+    } else if (character === "," && !insideQuotes) {
+      return index;
+    }
+  }
+
+  return -1;
+}
 
 function parseAttributes(line) {
   const attributes = {};
@@ -226,15 +270,15 @@ function parseM3U(content) {
     }
 
     if (line.startsWith("#EXTINF:")) {
-      const commaPosition = line.indexOf(",");
+      const separator = findNameSeparator(line);
 
-      const metadata = commaPosition >= 0
-        ? line.slice(0, commaPosition)
+      const metadata = separator >= 0
+        ? line.slice(0, separator)
         : line;
 
-      const name = commaPosition >= 0
-        ? line.slice(commaPosition + 1).trim()
-        : "Conteúdo sem nome";
+      const name = separator >= 0
+        ? line.slice(separator + 1).trim()
+        : "";
 
       const durationMatch = metadata.match(
         /^#EXTINF:\s*(-?\d+(?:\.\d+)?)/i
@@ -263,7 +307,7 @@ function parseM3U(content) {
       continue;
     }
 
-    const url = getSafeUrl(line);
+    const url = toSecureUrl(line);
 
     if (!url) {
       currentInfo = null;
@@ -273,7 +317,7 @@ function parseM3U(content) {
     result.push({
       id: result.length,
       name: currentInfo.name,
-      logo: getSafeUrl(currentInfo.logo),
+      logo: getLogoUrl(currentInfo.logo),
       group: currentInfo.group || "Sem categoria",
       tvgId: currentInfo.tvgId,
       tvgName: currentInfo.tvgName,
@@ -288,27 +332,31 @@ function parseM3U(content) {
   return result;
 }
 
+function isM3UContent(content) {
+  const start = String(content || "")
+    .replace(/^\uFEFF/, "")
+    .trimStart()
+    .slice(0, 500)
+    .toUpperCase();
+
+  return start.startsWith("#EXTM3U") || start.includes("#EXTINF:");
+}
+
 /* =========================================================
    IMPORTAR PLAYLIST POR URL
 ========================================================= */
 
 window.connectPlaylist = async function connectPlaylist() {
-  const url = elements.playlistUrl.value.trim();
+  const rawValue = elements.playlistUrl.value.trim();
 
-  if (!url) {
+  if (!rawValue) {
     setMessage("Informe o endereço da playlist M3U.", "error");
     return;
   }
 
-  let safeUrl;
+  const url = toSecureUrl(rawValue);
 
-  try {
-    safeUrl = new URL(url);
-
-    if (!["http:", "https:"].includes(safeUrl.protocol)) {
-      throw new Error("Protocolo inválido.");
-    }
-  } catch {
+  if (!url) {
     setMessage("Informe um endereço HTTP ou HTTPS válido.", "error");
     return;
   }
@@ -331,7 +379,7 @@ window.connectPlaylist = async function connectPlaylist() {
   setMessage("Conectando ao servidor e lendo a playlist...", "info");
 
   try {
-    const response = await fetch(safeUrl.href, {
+    const response = await fetch(url, {
       method: "GET",
       cache: "no-store",
       signal: controller.signal
@@ -347,16 +395,7 @@ window.connectPlaylist = async function connectPlaylist() {
       throw new Error("O servidor retornou uma playlist vazia.");
     }
 
-    const firstContent = content
-      .replace(/^\uFEFF/, "")
-      .trimStart()
-      .slice(0, 500)
-      .toUpperCase();
-
-    if (
-      !firstContent.startsWith("#EXTM3U") &&
-      !firstContent.includes("#EXTINF:")
-    ) {
+    if (!isM3UContent(content)) {
       throw new Error("O endereço não retornou uma playlist M3U válida.");
     }
 
@@ -382,10 +421,10 @@ window.connectPlaylist = async function connectPlaylist() {
         "error"
       );
     } else {
-      logError("Erro ao carregar playlist:", error);
+      logError("Erro ao carregar playlist:", error.message);
 
       setMessage(
-        `${error.message || "Não foi possível carregar a playlist."} Verifique também se o servidor permite CORS.`,
+        `${error.message || "Não foi possível carregar a playlist."} Verifique também se o servidor permite acesso do site.`,
         "error"
       );
     }
@@ -422,16 +461,7 @@ async function importPlaylistFile(event) {
   try {
     const content = await file.text();
 
-    const firstContent = content
-      .replace(/^\uFEFF/, "")
-      .trimStart()
-      .slice(0, 500)
-      .toUpperCase();
-
-    if (
-      !firstContent.startsWith("#EXTM3U") &&
-      !firstContent.includes("#EXTINF:")
-    ) {
+    if (!isM3UContent(content)) {
       throw new Error(
         "O arquivo selecionado não parece ser uma M3U válida."
       );
@@ -449,7 +479,7 @@ async function importPlaylistFile(event) {
       `${file.name} — ${parsed.length.toLocaleString("pt-BR")} conteúdos`;
 
   } catch (error) {
-    logError("Erro ao importar arquivo:", error);
+    logError("Erro ao importar arquivo:", error.message);
 
     elements.playlistStatus.textContent = "Falha ao importar arquivo";
 
@@ -678,7 +708,7 @@ function destroyPlayer() {
       oldHls.detachMedia();
       oldHls.destroy();
     } catch (error) {
-      log("Falha ao limpar HLS:", error);
+      log("Falha ao limpar HLS.");
     }
   }
 
@@ -689,7 +719,7 @@ function destroyPlayer() {
       oldMpegts.detachMediaElement();
       oldMpegts.destroy();
     } catch (error) {
-      log("Falha ao limpar MPEG-TS:", error);
+      log("Falha ao limpar MPEG-TS.");
     }
   }
 
@@ -698,7 +728,7 @@ function destroyPlayer() {
     elements.video.removeAttribute("src");
     elements.video.load();
   } catch (error) {
-    log("Falha ao limpar vídeo:", error);
+    log("Falha ao limpar vídeo.");
   }
 
   setLoading(false);
@@ -714,20 +744,9 @@ function getStreamType(url) {
 
     const pathname = parsed.pathname.toLowerCase();
 
-    const output = (
-      parsed.searchParams.get("output") ||
-      ""
-    ).toLowerCase();
-
-    const format = (
-      parsed.searchParams.get("format") ||
-      ""
-    ).toLowerCase();
-
-    const type = (
-      parsed.searchParams.get("type") ||
-      ""
-    ).toLowerCase();
+    const output = (parsed.searchParams.get("output") || "").toLowerCase();
+    const format = (parsed.searchParams.get("format") || "").toLowerCase();
+    const type = (parsed.searchParams.get("type") || "").toLowerCase();
 
     if (
       pathname.endsWith(".m3u8") ||
@@ -829,7 +848,7 @@ async function playStream(channel) {
       return;
     }
 
-    logError("Erro na reprodução:", error);
+    logError("Erro na reprodução:", error.message);
 
     handlePlaybackError(error, session);
   }
@@ -865,7 +884,7 @@ function startPlaybackWatchdog(session) {
 }
 
 /* =========================================================
-   HLS OTIMIZADO PARA ESTABILIDADE
+   HLS
 ========================================================= */
 
 async function playHLS(url, session) {
@@ -948,16 +967,14 @@ async function playHLS(url, session) {
       }
 
       if (!data.fatal) {
-        if (
-          data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR
-        ) {
+        if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR) {
           log("HLS aguardando mais dados do servidor.");
         }
 
         return;
       }
 
-      logError("Erro fatal HLS:", data);
+      logError("Erro fatal HLS:", data.type, data.details);
 
       if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
         setPlaybackStatus("Recuperando conexão");
@@ -984,9 +1001,7 @@ async function playHLS(url, session) {
       }
 
       handlePlaybackError(
-        new Error(
-          "Ocorreu uma falha fatal na transmissão HLS."
-        ),
+        new Error("Ocorreu uma falha fatal na transmissão HLS."),
         session
       );
     });
@@ -996,9 +1011,7 @@ async function playHLS(url, session) {
     return;
   }
 
-  if (
-    elements.video.canPlayType("application/vnd.apple.mpegurl")
-  ) {
+  if (elements.video.canPlayType("application/vnd.apple.mpegurl")) {
     elements.video.src = url;
     elements.video.load();
 
@@ -1014,13 +1027,11 @@ async function playHLS(url, session) {
     return;
   }
 
-  throw new Error(
-    "Este navegador não oferece suporte à reprodução HLS."
-  );
+  throw new Error("Este navegador não oferece suporte à reprodução HLS.");
 }
 
 /* =========================================================
-   MPEG-TS OTIMIZADO PARA ESTABILIDADE
+   MPEG-TS
 ========================================================= */
 
 async function playMPEGTS(url, session) {
@@ -1030,18 +1041,10 @@ async function playMPEGTS(url, session) {
 
   setStreamType("MPEG-TS");
 
-  setLoading(
-    true,
-    "Preparando transmissão MPEG-TS..."
-  );
+  setLoading(true, "Preparando transmissão MPEG-TS...");
 
-  if (
-    !window.mpegts ||
-    !mpegts.isSupported()
-  ) {
-    throw new Error(
-      "Este navegador não oferece suporte à reprodução MPEG-TS."
-    );
+  if (!window.mpegts || !mpegts.isSupported()) {
+    throw new Error("Este navegador não oferece suporte à reprodução MPEG-TS.");
   }
 
   const player = mpegts.createPlayer({
@@ -1078,28 +1081,20 @@ async function playMPEGTS(url, session) {
 
   mpegtsInstance = player;
 
-  player.on(
-    mpegts.Events.ERROR,
-    (errorType, errorDetail, errorInfo) => {
-      if (!isCurrentSession(session)) {
-        return;
-      }
-
-      logError(
-        "Erro MPEG-TS:",
-        errorType,
-        errorDetail,
-        errorInfo
-      );
-
-      handlePlaybackError(
-        new Error(
-          `Falha na transmissão MPEG-TS: ${errorDetail || errorType || "erro desconhecido"}`
-        ),
-        session
-      );
+  player.on(mpegts.Events.ERROR, (errorType, errorDetail) => {
+    if (!isCurrentSession(session)) {
+      return;
     }
-  );
+
+    logError("Erro MPEG-TS:", errorType, errorDetail);
+
+    handlePlaybackError(
+      new Error(
+        `Falha na transmissão MPEG-TS: ${errorDetail || errorType || "erro desconhecido"}`
+      ),
+      session
+    );
+  });
 
   player.on(mpegts.Events.LOADING_COMPLETE, () => {
     if (!isCurrentSession(session)) {
@@ -1110,14 +1105,6 @@ async function playMPEGTS(url, session) {
 
     setLoading(false);
     setPlaybackStatus("Transmissão finalizada");
-  });
-
-  player.on(mpegts.Events.MEDIA_INFO, info => {
-    if (!isCurrentSession(session)) {
-      return;
-    }
-
-    log("Informações de mídia:", info);
   });
 
   player.on(mpegts.Events.STATISTICS_INFO, statistics => {
@@ -1298,7 +1285,7 @@ function handlePlaybackError(error, session) {
   setPlaybackStatus("Falha na reprodução");
   setStreamType("ERRO");
 
-  logError("Erro no player:", error);
+  logError("Erro no player:", error.message);
 
   showError(
     error.message ||
@@ -1432,21 +1419,13 @@ function getBufferSeconds() {
 elements.video.addEventListener("waiting", () => {
   const buffer = getBufferSeconds();
 
-  log(
-    "Buffer disponível no momento da pausa:",
-    buffer.toFixed(2),
-    "segundos"
-  );
+  log("Buffer disponível no momento da pausa:", buffer.toFixed(2), "segundos");
 });
 
 elements.video.addEventListener("playing", () => {
   const buffer = getBufferSeconds();
 
-  log(
-    "Buffer disponível após iniciar:",
-    buffer.toFixed(2),
-    "segundos"
-  );
+  log("Buffer disponível após iniciar:", buffer.toFixed(2), "segundos");
 });
 
 /* =========================================================
@@ -1468,7 +1447,7 @@ async function toggleFullscreen() {
     }
 
   } catch (error) {
-    logError("Erro ao abrir tela cheia:", error);
+    logError("Erro ao abrir tela cheia:", error.message);
   }
 }
 
@@ -1477,10 +1456,7 @@ async function toggleFullscreen() {
 ========================================================= */
 
 function initializePlayer() {
-  elements.connectButton.addEventListener(
-    "click",
-    connectPlaylist
-  );
+  elements.connectButton.addEventListener("click", connectPlaylist);
 
   elements.playlistUrl.addEventListener("keydown", event => {
     if (event.key === "Enter") {
@@ -1488,47 +1464,19 @@ function initializePlayer() {
     }
   });
 
-  elements.playlistFile.addEventListener(
-    "change",
-    importPlaylistFile
-  );
+  elements.playlistFile.addEventListener("change", importPlaylistFile);
 
-  elements.searchInput.addEventListener(
-    "input",
-    filterPlaylist
-  );
+  elements.searchInput.addEventListener("input", filterPlaylist);
 
-  elements.categoryFilter.addEventListener(
-    "change",
-    filterPlaylist
-  );
+  elements.categoryFilter.addEventListener("change", filterPlaylist);
 
-  elements.loadMoreButton.addEventListener(
-    "click",
-    loadMoreChannels
-  );
+  elements.loadMoreButton.addEventListener("click", loadMoreChannels);
 
-  elements.fullscreenButton.addEventListener(
-    "click",
-    toggleFullscreen
-  );
+  elements.fullscreenButton.addEventListener("click", toggleFullscreen);
 
-  elements.video.addEventListener(
-    "dblclick",
-    toggleFullscreen
-  );
+  elements.video.addEventListener("dblclick", toggleFullscreen);
 
   log("Nexa TV inicializado.");
-
-  log(
-    "HLS disponível:",
-    Boolean(window.Hls && Hls.isSupported())
-  );
-
-  log(
-    "MPEG-TS disponível:",
-    Boolean(window.mpegts && mpegts.isSupported())
-  );
 }
 
 initializePlayer();
