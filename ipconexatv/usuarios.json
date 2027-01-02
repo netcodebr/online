@@ -8,6 +8,14 @@
       "iterations": 310000,
       "active": true,
       "createdAt": "2027-01-02T17:29:04.374Z"
+    },
+    {
+      "username": "junior",
+      "salt": "dsFYgG0CblgT7dmeKMbLZg==",
+      "hash": "164d44c7b13c2a6ef147c439a4490d95bc82a4fc40a6b754ffed09fc08e3ae7d",
+      "iterations": 310000,
+      "active": true,
+      "createdAt": "2027-01-02T17:31:52.695Z"
     }
   ]
 }
