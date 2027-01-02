@@ -3,8 +3,8 @@
   "users": [
     {
       "username": "jean",
-      "salt": "DsPIitJaViy3JBhCu43Zwg==",
-      "hash": "f03e1abe71d78b962486eede8f58a9f178f5a9da983366fc9c8cff9ee3431405",
+      "salt": "CHGAZewlYGm6Gku+rLFKlw==",
+      "hash": "97d464c61b229436268b36f8cfb9693b6093533e5b7c0497379c1e04c13527d2",
       "iterations": 310000,
       "active": true,
       "createdAt": "2027-01-02T17:29:04.374Z"
