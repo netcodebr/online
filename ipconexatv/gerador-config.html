@@ -109,20 +109,20 @@
     <h1>Nexa TV · Criptografia</h1>
 
     <p>
-      Cole o link completo da lista IPTV. O usuário e a senha
-      são separados do link e armazenados em um arquivo protegido.
+      Cole um link completo por linha, na ordem de preferência.
+      Cada link precisa ter username e password. Se o primeiro
+      não funcionar, o site tenta o próximo.
     </p>
 
     <form id="form">
 
-      <label for="listUrl">Link completo da lista</label>
-      <input
-        id="listUrl"
-        type="url"
-        placeholder="http://servidor/get.php?username=...&password=...&type=m3u_plus&output=mpegts"
+      <label for="listUrls">Links completos da lista (um por linha)</label>
+      <textarea
+        id="listUrls"
+        placeholder="https://servidor1/get.php?username=...&password=...&type=m3u_plus&output=hls&#10;https://servidor2/get.php?username=...&password=...&type=m3u_plus&output=mpegts"
         required
         spellcheck="false"
-      >
+      ></textarea>
 
       <label for="encryptionPassword">
         Senha de criptografia
@@ -168,7 +168,7 @@
     const ITERATIONS = 310000;
 
     const form = document.getElementById("form");
-    const listUrl = document.getElementById("listUrl");
+    const listUrls = document.getElementById("listUrls");
     const encryptionPassword = document.getElementById("encryptionPassword");
     const output = document.getElementById("output");
     const message = document.getElementById("message");
@@ -213,6 +213,43 @@
       );
     }
 
+    function parseServers(text) {
+      const lines = text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      if (!lines.length) {
+        throw new Error("Informe pelo menos um link.");
+      }
+
+      return lines.map((line, index) => {
+        const parsed = new URL(line);
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          throw new Error(`Link ${index + 1}: protocolo inválido.`);
+        }
+
+        const username = parsed.searchParams.get("username");
+        const password = parsed.searchParams.get("password");
+
+        if (!username || !password) {
+          throw new Error(
+            `Link ${index + 1}: o link precisa conter username e password.`
+          );
+        }
+
+        parsed.searchParams.delete("username");
+        parsed.searchParams.delete("password");
+
+        return {
+          serverUrl: parsed.toString(),
+          username,
+          password
+        };
+      });
+    }
+
     form.addEventListener("submit", async event => {
       event.preventDefault();
 
@@ -224,34 +261,16 @@
 
       try {
         if (!crypto.subtle) {
-          throw new Error(
-            "Abra esta ferramenta em HTTPS ou localhost."
-          );
+          throw new Error("Abra esta ferramenta em HTTPS ou localhost.");
         }
 
-        const parsed = new URL(listUrl.value.trim());
-
-        if (!["http:", "https:"].includes(parsed.protocol)) {
-          throw new Error("Protocolo do link inválido.");
-        }
-
-        const username = parsed.searchParams.get("username");
-        const password = parsed.searchParams.get("password");
-
-        if (!username || !password) {
-          throw new Error(
-            "O link precisa conter username e password."
-          );
-        }
+        const servers = parseServers(listUrls.value);
 
         if (secret.length < 16) {
           throw new Error(
             "A senha de criptografia precisa ter pelo menos 16 caracteres."
           );
         }
-
-        parsed.searchParams.delete("username");
-        parsed.searchParams.delete("password");
 
         generate.disabled = true;
         generate.textContent = "Criptografando...";
@@ -261,19 +280,13 @@
 
         const key = await deriveKey(secret, salt);
 
-        const payload = {
-          serverUrl: parsed.toString(),
-          username,
-          password
-        };
-
         const encrypted = await crypto.subtle.encrypt(
           {
             name: "AES-GCM",
             iv
           },
           key,
-          new TextEncoder().encode(JSON.stringify(payload))
+          new TextEncoder().encode(JSON.stringify({ servers }))
         );
 
         generated = {
@@ -289,7 +302,7 @@
         output.value = JSON.stringify(generated, null, 2);
 
         message.textContent =
-          "Link criptografado com sucesso.";
+          `${servers.length} link(s) criptografado(s) com sucesso.`;
 
       } catch (error) {
         message.textContent = error.message;
