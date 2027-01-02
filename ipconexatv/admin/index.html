@@ -1,1 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>Nexa TV - Administração</title>
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="brand">NEXA <strong>TV</strong></div>
+      <span>PAINEL ADMINISTRATIVO</span>
+    </header>
 
+    <section class="panel">
+      <h1>Conexão com GitHub</h1>
+      <p>Informe seu token para permitir a publicação automática.</p>
+
+      <label for="githubToken">Fine-grained Personal Access Token</label>
+      <input
+        id="githubToken"
+        type="password"
+        placeholder="Cole seu token do GitHub"
+        autocomplete="off"
+      >
+
+      <div class="button-row">
+        <button id="connectButton">Conectar e carregar usuários</button>
+        <button id="disconnectButton" class="secondary">Desconectar</button>
+      </div>
+
+      <p id="githubStatus" class="status">Aguardando conexão.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Cadastro de usuário</h2>
+
+      <form id="userForm">
+        <label for="username">Nome de usuário</label>
+        <input id="username" required maxlength="40" autocomplete="off">
+
+        <label for="userPassword">Senha do usuário</label>
+        <input
+          id="userPassword"
+          type="password"
+          minlength="8"
+          autocomplete="new-password"
+        >
+
+        <label class="checkbox">
+          <input id="userActive" type="checkbox" checked>
+          Usuário ativo
+        </label>
+
+        <button id="saveUserButton" type="submit">Cadastrar usuário</button>
+        <button id="cancelEditButton" type="button" class="secondary" hidden>
+          Cancelar edição
+        </button>
+      </form>
+
+      <p id="userStatus" class="status"></p>
+    </section>
+
+    <section class="panel">
+      <div class="heading-row">
+        <h2>Usuários cadastrados</h2>
+        <span id="userCount">0 usuários</span>
+      </div>
+
+      <div id="usersList">
+        <p class="empty">Conecte ao GitHub para carregar os usuários.</p>
+      </div>
+    </section>
+
+    <footer>NEXA TV · Administração</footer>
+  </main>
+</body>
+</html>
